@@ -10,9 +10,9 @@ export interface ErpSubprojectOption {
   sourceKey: string; sourceEventId: string; sourceProof: string; sourceAmount: string
   sourceStatus: string; enabled: boolean; projectName: string
 }
-export const fetchErpSubprojects = (entrustNo: string, contractNo = '', reportNo = '') => request<{
+export const fetchErpSubprojects = (_entrustNo: string, _contractNo = '', _reportNo = '') => Promise.resolve<{
   rows: ErpSubprojectOption[]; receivedAt: string; disabledCount: number
-}>('/api/erp-subprojects/options?' + new URLSearchParams({ entrustNo, contractNo, reportNo }))
+}>({ rows: [], receivedAt: '', disabledCount: 0 })
 export const fetchSubprojects = (all = false) => request<{ rows: SubprojectOption[] }>(
   '/api/business-supplement/subprojects' + (all ? '?all=1' : ''),
 ).then(data => data.rows)

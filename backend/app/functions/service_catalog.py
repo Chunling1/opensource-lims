@@ -24,18 +24,11 @@ from ..extensions import db
 from ..models import CapabilityEntry, Project
 
 BUSINESS_DEPARTMENTS = (
-    "热工系统检测部",
-    "建筑光学检测部",
-    "净化技术检测部",
-    "建筑热工检测部",
-    "空调及净化系统工程检测部",
-    "绿建检测一部",
-    "围护结构检测部",
+    "模拟客户检测中心",
     "综合检测部",
-    "建筑智能电气检测部",
-    "空调设备检测部",
-    "供暖设备检测部",
-    "热工设备检测部",
+    "环境可靠性室",
+    "材料物理检测部",
+    "声学检测部",
 )
 MAX_OBJECTS_PER_DEPARTMENT = 6
 MAX_PUBLIC_ITEMS = 6

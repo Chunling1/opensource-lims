@@ -8,6 +8,6 @@ export const workspaceRoutes: RouteRecordRaw[] = [
   { path: '/', redirect: '/dashboard' },
   ...[ ['dashboard', '工作台'], ['work', '我的待办'] ].map(([path, title]) => ({ path: `/${path}`, component: () => import('../../views/workspace/DashboardView.vue'), meta: { title } })),
   { path: '/identity', component: () => import('../../platformSession').then(m => m.SessionDetails), meta: { title: '账号信息' } },
-  { path: '/notifications', redirect: { path: '/platform-availability', query: { destination: '/notifications' } } },
+  { path: '/notifications', redirect: '/dashboard' },
   { path: '/platform-availability', component: () => import('../../platformAvailabilityPage').then(m => m.PlatformAvailabilityPage), meta: { title: '入口状态' } },
 ]

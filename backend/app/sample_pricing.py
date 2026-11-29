@@ -107,5 +107,12 @@ def price_error(detail, *, report=None, derived=False):
 
 
 def contract_completion_error(detail, entrust=None):
-    """Validate sample pricing upon completion (no contract exemption in OSS edition)."""
+    """Validate sample pricing upon completion; blank pricing/subitems are allowed in OSS edition (D-150)."""
+    raw = (detail or {}).get('rawSample')
+    rows = raw.get('subItems') if isinstance(raw, dict) else None
+    price_val = standard_price(detail)
+    price_blank = price_val is None or str(price_val).strip() in ('', '—', '-')
+    rows_empty = rows is None or rows == []
+    if price_blank and rows_empty:
+        return None
     return completion_error(detail, allow_empty=False)

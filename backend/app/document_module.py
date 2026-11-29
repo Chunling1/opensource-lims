@@ -102,6 +102,13 @@ def convert_upload(upload, converter):
     return result
 
 
+def _vendor_file_sha256(path: Path) -> str:
+    data = path.read_bytes()
+    if path.suffix.lower() in {'.py', '.json', '.txt', '.md', '.xml'}:
+        data = data.replace(b'\r\n', b'\n')
+    return sha256(data).hexdigest()
+
+
 def verify_vendor():
     manifest = json.loads(MANIFEST.read_text(encoding='utf-8'))
     actual = {}
@@ -111,7 +118,7 @@ def verify_vendor():
         if '__pycache__' in path.parts or '%SystemDrive%' in path.parts or path.suffix in {'.pyc', '.pyo'}:
             continue
         if path.is_file():
-            actual[path.relative_to(VENDOR).as_posix()] = sha256(path.read_bytes()).hexdigest()
+            actual[path.relative_to(VENDOR).as_posix()] = _vendor_file_sha256(path)
     if actual != manifest['files']:
         raise ValueError('DocParser 原包文件校验不一致，已停止调用')
     return manifest['archiveSha256']

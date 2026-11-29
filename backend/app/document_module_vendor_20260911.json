@@ -26,12 +26,12 @@
     "assets/templates/LAB-Report-Sampling-CN-Standard-202609_tpl.docx": "b0b0efa08943a750af397af7f80dd6ca5840d7f4c9e6b0bd895a127c7f9a2517",
     "assets/templates/LAB-Report-Sampling-EN-Extended-202609_tpl.docx": "241a56f52d6afa7c2515da8c4f9244a62eb1cb402259cf107c230a11e126c1f0",
     "assets/templates/LAB-Report-Sampling-EN-Standard-202609_tpl.docx": "08c81bdb773979cea03ed60a72a70bd10473f39c89e5cbf1647fd91f958eef21",
-    "entrust_demo.py": "225d0905bf8cd5a92664ce99c43e81205c6067c51ce126426cbc9da0070a9220",
-    "pdf_demo.py": "1e851e6587ed665c0afa007541ffd588340749c990f46d589d9d475f724eacde",
-    "pdf_helper.py": "d6e749cf4cdf6d0213840a64ae05f8e182198bc9e33094cab55ddb36c23b6d98",
-    "record_demo.py": "6789cd4d9b38a364e63016334adb43d2aaa8d09fb879df8ac01c5835f0955e4f",
-    "report_demo.py": "b07bffa45b3d3b8cd47064b34fce9a1104e3dbb99d38095c8e189afd30d607e0",
+    "entrust_demo.py": "fc7e0efd9daa50fe322d858a50e8f63cb69cf24546b54958e4ceb76cf7126182",
+    "pdf_demo.py": "089ddf087481e879a5cee78981a6aa48795a77d7ac4d793857f3622b030d5cdf",
+    "pdf_helper.py": "57fae946c914b606330bd6c8a895c2616d49660f812083022501b77d73f4c72f",
+    "record_demo.py": "c7c231249e5583bdcbf3edd0fa08c6878d894165d46f4a33bf2de7b6b6145145",
+    "report_demo.py": "426b3f8b46be2b547331d5b87d7f3c4df41a022d092ec91017bd184b24a74aa3",
     "template_helper.py": "dd6c712f0f411eaf4e8dac83bfbd3926aeca3a0c7dd1d50c5ed82e638af3724f",
-    "template_utils.py": "c991f062ae0fe4a345f0803e0c197503e9baac967bab517c86f7ba1fcfaabdf3"
+    "template_utils.py": "7d3b4dd96c95d7fb4f01108ec9c9274adcea1998a8edf55efffb858b2ffe5685"
   }
 }
