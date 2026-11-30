@@ -14,6 +14,15 @@
         <el-button native-type="submit" type="primary">搜索客户</el-button>
         <el-button @click="refresh">刷新客户库</el-button>
       </form>
+      <form class="d-flex flex-wrap gap-2 mb-3 p-2 bg-light rounded border" @submit.prevent="addLocalCustomer">
+        <div class="flex-grow-1">
+          <el-input v-model="newCustomerName" placeholder="快速新增客户名称到客户库" maxlength="200" clearable />
+        </div>
+        <div style="min-width: 220px">
+          <el-input v-model="newCustomerAddr" placeholder="客户地址（选填）" maxlength="300" clearable />
+        </div>
+        <el-button native-type="submit" type="success" :loading="addingCustomer" :disabled="disabled">新增并选中</el-button>
+      </form>
       <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon />
       <p role="status" class="text-muted small my-3">共 {{ total }} 家客户 · 已选 {{ selected.length }} 家 <span v-if="loading">· 正在更新</span><span v-else-if="updatedAt">· 最近刷新 {{ updatedAt }}</span></p>
       <div class="d-flex flex-wrap align-items-center gap-2 mb-3" aria-label="已选客户">
@@ -47,6 +56,7 @@ import { useLiveSearch } from '@/composables/liveSearch'
 import { ref, watch, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { Customer } from '@/services/pipeline'
+import { request } from '@/services/http'
 import { fetchCustomerPage, splitCustomerNames } from '@/services/customerDirectory'
 
 const props = withDefaults(defineProps<{ modelValue: string; label: string; multiple?: boolean; disabled?: boolean; allowManual?: boolean }>(), { multiple: false, disabled: false, allowManual: false })
@@ -54,6 +64,28 @@ const emit = defineEmits<{ 'update:modelValue': [string]; picked: [Customer[]] }
 const pageSizes = [20, 50, 100]
 const visible = ref(false), query = ref(''), activeQuery = ref(''), page = ref(1), size = ref(20), total = ref(0)
 const rows = ref<Customer[]>([]), selected = ref<Customer[]>([]), loading = ref(false), error = ref(''), updatedAt = ref('')
+const newCustomerName = ref(''), newCustomerAddr = ref(''), addingCustomer = ref(false)
+async function addLocalCustomer() {
+  const name = newCustomerName.value.trim()
+  if (!name) { ElMessage.warning('请输入要新增的客户名称'); return }
+  addingCustomer.value = true
+  try {
+    const created = await request<Customer>('/api/customers', {
+      method: 'POST',
+      body: JSON.stringify({ name, addr: newCustomerAddr.value.trim() }),
+    })
+    newCustomerName.value = ''
+    newCustomerAddr.value = ''
+    if (!props.multiple) selected.value = [created]
+    else if (!selected.value.some(c => c.name === created.name)) selected.value = [...selected.value, created]
+    ElMessage.success(`已添加到客户库：${created.name}`)
+    await load(true)
+  } catch (e) {
+    ElMessage.error(e instanceof Error ? e.message : '新增客户失败')
+  } finally {
+    addingCustomer.value = false
+  }
+}
 let generation = 0
 let controller: AbortController | undefined
 function stopRefresh() { controller?.abort(); generation++; loading.value = false }

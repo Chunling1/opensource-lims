@@ -194,6 +194,11 @@ def create():
         category="workflow", after=entrust_business_row(e),
     )
     db.session.commit()
+    from .customers import remember_customers
+    remember_customers(
+        e.client, (e.info or {}).get("contractPartyA"), (e.info or {}).get("otherPartyA"),
+        addr=(e.info or {}).get("clientAddr") or "", phone=(e.info or {}).get("clientPhone") or "", dept=e.department or "",
+    )
     return jsonify({"code": 0, "message": f"委托单 {no} 已保存（委托登记中）", "data": e.to_row()})
 
 
@@ -330,6 +335,11 @@ def update(eid):
     db.session.flush()
     saved_row = e.to_row()
     db.session.commit()
+    from .customers import remember_customers
+    remember_customers(
+        e.client, (e.info or {}).get("contractPartyA"), (e.info or {}).get("otherPartyA"),
+        addr=(e.info or {}).get("clientAddr") or "", phone=(e.info or {}).get("clientPhone") or "", dept=e.department or "",
+    )
     return jsonify({"code": 0, "message": f"委托单 {e.entrust_no} 已保存", "data": saved_row})
 
 

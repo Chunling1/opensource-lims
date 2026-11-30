@@ -78,10 +78,10 @@
       <div class="row g-3 mb-3">
         <div class="row g-3 m-0 p-0">
           <div class="col-12 col-lg-6"><label class="form-label d-block">合同甲方</label>
-            <CustomerPicker v-model="f.contractPartyA" label="合同甲方" :allow-manual="selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || contractPartyALocked" />
+            <CustomerPicker v-model="f.contractPartyA" label="合同甲方" :allow-manual="!selectedContractType || selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || contractPartyALocked" />
           </div>
           <div class="col-12 col-lg-6"><label class="form-label d-block">其他甲方（付款方）</label>
-            <CustomerPicker v-model="f.otherPartyA" label="其他甲方（付款方）" :allow-manual="selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" />
+            <CustomerPicker v-model="f.otherPartyA" label="其他甲方（付款方）" :allow-manual="!selectedContractType || selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" />
           </div>
           <div data-field="client" class="col-12 col-lg-6" :class="{ 'text-danger': entrustErrors.client }"><label class="form-label d-block">委托单位</label>
             <CustomerPicker v-model="f.client" label="委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickClient" />
@@ -142,8 +142,8 @@
         <details v-if="sampleEntrustNo" class="card" open>
           <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">委托单位信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
           <div class="row g-3">
-            <div class="col-12"><label class="form-label d-block">合同甲方</label><CustomerPicker v-model="sampleEntrust.contractPartyA" label="样品合同甲方" :allow-manual="sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || sampleContractPartyALocked" /></div>
-            <div class="col-12"><label class="form-label d-block">其他甲方（付款方）</label><CustomerPicker v-model="sampleEntrust.otherPartyA" label="样品其他甲方（付款方）" :allow-manual="sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" /></div>
+            <div class="col-12"><label class="form-label d-block">合同甲方</label><CustomerPicker v-model="sampleEntrust.contractPartyA" label="样品合同甲方" :allow-manual="!sampleContractType || sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || sampleContractPartyALocked" /></div>
+            <div class="col-12"><label class="form-label d-block">其他甲方（付款方）</label><CustomerPicker v-model="sampleEntrust.otherPartyA" label="样品其他甲方（付款方）" :allow-manual="!sampleContractType || sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" /></div>
             <div class="col-12"><label class="form-label d-block">委托单位</label><CustomerPicker v-model="sampleEntrust.client" label="样品委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickSampleClient" /></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">单位地址</label><div class="col"><el-input v-model="sampleEntrust.clientAddr" /></div></div></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">法人</label><div class="col"><el-input v-model="sampleEntrust.clientLegal" /></div></div></div>
