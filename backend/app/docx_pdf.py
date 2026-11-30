@@ -151,11 +151,103 @@ def _convert_with_office_com(src, tmp):
     return None
 
 
+def _prepare_docx_for_soffice(src, tmp):
+    """Apply gentle vertical metric compensation for Linux LibreOffice layout parity.
+
+    Ubuntu LibreOffice uses open-source fallback fonts (AR PL UMing CN / Liberation
+    Serif) whose glyph bounding boxes are slightly taller than Windows SimSun/Times
+    New Roman, causing fixed-geometry templates (Report Cover/Home/Notice and
+    4204d Entrust) to spill 1-2 lines onto extra pages. Compensate margins, cell
+    padding, line spacing, row height, and font size by ~0.5pt on a temp copy
+    only — never touching stored templates or Windows WPS/Word output.
+    """
+    if not str(src).lower().endswith(".docx"):
+        return src
+    try:
+        from zipfile import ZipFile
+        from lxml import etree
+
+        W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        W = f"{{{W_NS}}}"
+        parser = etree.XMLParser(resolve_entities=False, no_network=True)
+
+        def _scale_int(elem, attr, factor, *, min_val=0, when_ge=0):
+            raw = elem.get(attr)
+            if raw is None:
+                return
+            try:
+                val = int(raw)
+            except (TypeError, ValueError):
+                return
+            if val >= when_ge:
+                elem.set(attr, str(max(min_val, int(val * factor))))
+
+        def _compensate_xml(xml_bytes):
+            root = etree.fromstring(xml_bytes, parser=parser)
+            for mar in root.iter(W + "pgMar"):
+                for side in ("top", "bottom"):
+                    raw = mar.get(W + side)
+                    if raw is None:
+                        continue
+                    try:
+                        val = int(raw)
+                    except (TypeError, ValueError):
+                        continue
+                    if val >= 800:
+                        mar.set(W + side, str(int(val * 0.55)))
+                    elif val >= 300:
+                        mar.set(W + side, str(int(val * 0.72)))
+                    elif val > 120:
+                        mar.set(W + side, str(max(120, int(val * 0.80))))
+            for grid in root.iter(W + "docGrid"):
+                _scale_int(grid, W + "linePitch", 0.86, min_val=200, when_ge=220)
+            for sp in root.iter(W + "spacing"):
+                _scale_int(sp, W + "before", 0.65, min_val=0, when_ge=20)
+                _scale_int(sp, W + "after", 0.65, min_val=0, when_ge=20)
+                rule = sp.get(W + "lineRule")
+                if rule in (None, "", "auto"):
+                    _scale_int(sp, W + "line", 0.85, min_val=180, when_ge=200)
+                else:
+                    _scale_int(sp, W + "line", 0.88, min_val=180, when_ge=200)
+            for tag in ("tcMar", "tblCellMar"):
+                for container in root.iter(W + tag):
+                    for side in ("top", "bottom"):
+                        cell_m = container.find(W + side)
+                        if cell_m is not None:
+                            _scale_int(cell_m, W + "w", 0.55, min_val=0, when_ge=20)
+            for trh in root.iter(W + "trHeight"):
+                _scale_int(trh, W + "val", 0.88, min_val=200, when_ge=220)
+            for sz_tag in ("sz", "szCs"):
+                for sz in root.iter(W + sz_tag):
+                    raw = sz.get(W + "val")
+                    if raw is None:
+                        continue
+                    try:
+                        val = int(raw)
+                    except (TypeError, ValueError):
+                        continue
+                    if val >= 18:
+                        sz.set(W + "val", str(val - 1))
+            return etree.tostring(root, encoding="UTF-8", xml_declaration=True, standalone=True)
+
+        out_path = os.path.join(tmp, "in_lo.docx")
+        with ZipFile(src, "r") as zin, ZipFile(out_path, "w") as zout:
+            for item in zin.infolist():
+                payload = zin.read(item.filename)
+                if item.filename in ("word/document.xml", "word/styles.xml"):
+                    payload = _compensate_xml(payload)
+                zout.writestr(item, payload)
+        return out_path
+    except Exception:
+        return src
+
+
 def _convert_with_soffice(src, tmp):
     prof = os.path.join(tmp, "prof").replace("\\", "/")
+    target_src = _prepare_docx_for_soffice(src, tmp)
     return _run_convert(
         [_soffice(), "--headless", f"-env:UserInstallation=file:///{prof}",
-         "--convert-to", "pdf", "--outdir", tmp, src],
+         "--convert-to", "pdf", "--outdir", tmp, target_src],
         tmp,
         strip=True,  # LibreOffice 分页与 Word 不一致会排出空白页，需补偿；WPS/Word 路径不删
     )
