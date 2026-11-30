@@ -60,7 +60,7 @@ export const reportQueryColumns: readonly TableColumn<keyof ReportQueryRow>[] = 
   { key: 'contact', label: '委托人' },
   { key: 'commissionDate', label: '委托日期', sort: 'commissionDate' },
   { key: 'engineeringName', label: '项目名称', truncate: 14, fullTitle: true },
-  { key: 'projectAddress', label: '工程地址', truncate: 18, fullTitle: true },
+  { key: 'projectAddress', label: '项目地址', truncate: 18, fullTitle: true },
   { key: 'testStartDate', label: '试验开始日期' },
   { key: 'testEndDate', label: '试验结束日期' },
   { key: 'tester1', label: '试验人1' },

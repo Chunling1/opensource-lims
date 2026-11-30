@@ -55,7 +55,7 @@ export interface RegistrationContract {
 export const contractSearchFields = [
   { value: 'all', label: '全部' }, { value: 'code', label: '合同编号' }, { value: 'name', label: '合同名称' },
   { value: 'customer', label: '委托方' }, { value: 'projectName', label: '工程名称' },
-  { value: 'projectAddress', label: '工程地址' }, { value: 'constructionCompany', label: '施工单位' },
+  { value: 'projectAddress', label: '项目地址' }, { value: 'constructionCompany', label: '施工单位' },
   { value: 'registrationStatus', label: '登记状态' },
 ] as const
 export interface RegistrationContractQuery {

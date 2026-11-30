@@ -11,9 +11,9 @@ export const commissionSections: { title: string; fields: CommissionField[] }[] 
     { key: 'customer', label: '委托单位', width: 'col-md-6' }, { key: 'customerAddress', label: '委托单位地址', width: 'col-md-6' },
     { key: 'customerLegalRepresentative', label: '委托单位法人' }, { key: 'customerPhone', label: '委托单位电话', type: 'tel', max: 40 }, { key: 'customerPostcode', label: '委托单位邮编', max: 20 },
   ] },
-  { title: '工程基本属性', fields: [
-    { key: 'projectRegistrationCode', label: '工程备案编号', width: 'col-md-6' }, { key: 'projectTradingCode', label: '工程编码（交易中心）', width: 'col-md-6' },
-    { key: 'name', label: '项目名称', width: 'col-md-6', max: 150 }, { key: 'projectAddress', label: '工程地址', width: 'col-md-6' },
+  { title: '项目扩展信息', fields: [
+    { key: 'projectRegistrationCode', label: '项目编号 / 备案号', width: 'col-md-6' }, { key: 'projectTradingCode', label: '外部关联编码', width: 'col-md-6' },
+    { key: 'name', label: '项目名称', width: 'col-md-6', max: 150 }, { key: 'projectAddress', label: '项目 / 现场地址', width: 'col-md-6' },
   ] },
   { title: '业务办理信息', fields: [
     { key: 'handlingDepartmentId', label: '经办部门' }, { key: 'owner', label: '经办人', locked: true }, { key: 'handlerPhone', label: '经办人联系电话', type: 'tel', max: 40 },

@@ -304,7 +304,7 @@ const detailLabels: Record<string, string> = {
   contactPhone: '委托人电话',
   contactMobile: '委托人电话',
   projectName: '工程/项目名称',
-  projectAddress: '工程地址',
+  projectAddress: '项目地址',
   sampleName: '样品/工程名称',
   sampleModel: '规格型号',
   manufacturer: '生产厂家',

@@ -96,9 +96,9 @@
 
       <div class="row g-3 mb-3">
         <div class="row g-3 m-0 p-0">
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">工程备案编号</label><div class="col"><el-input v-model="f.projectRecordNo" placeholder="手动填写" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">工程编码(交易中心)</label><div class="col"><el-input v-model="f.projectTradeCode" placeholder="手动填写" /></div></div></div>
-          <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">工程地址</label><div class="col"><el-input v-model="f.projectAddr" placeholder="手动填写" /></div></div></div>
+          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="f.projectRecordNo" placeholder="选填，如项目或任务编号" /></div></div></div>
+          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="f.projectTradeCode" placeholder="选填，如外部平台或合同编码" /></div></div></div>
+          <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="f.projectAddr" placeholder="选填，检测项目或现场地址" /></div></div></div>
         </div>
       </div>
 
@@ -152,11 +152,11 @@
           </div>
         </div></details>
         <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">工程基本属性</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
+          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">项目扩展信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
           <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">工程备案编号</label><div class="col"><el-input v-model="sampleEntrust.projectRecordNo" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">交易中心工程编号</label><div class="col"><el-input v-model="sampleEntrust.projectTradeCode" /></div></div></div>
-            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">工程地址</label><div class="col"><el-input v-model="sampleEntrust.projectAddr" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="sampleEntrust.projectRecordNo" placeholder="选填" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="sampleEntrust.projectTradeCode" placeholder="选填" /></div></div></div>
+            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="sampleEntrust.projectAddr" placeholder="选填" /></div></div></div>
           </div>
         </div></details>
         <details v-if="sampleEntrustNo" class="card" open>
@@ -2985,7 +2985,7 @@ function buildDetail(item: SampleItem) {
     trademark: item.trademark,
     trademarkImage: item.trademarkImage,
     summary: [
-      { title: '委托信息', fields: [['委托单', snapshot.entrustNo], ['委托日期', entrustInfo.entrustDate || ''], ['合同甲方', entrustInfo.contractPartyA || ''], ['其他甲方（付款方）', entrustInfo.otherPartyA || ''], ['委托单位', snapshot.client], ['委托人', entrustInfo.consignor || ''], ['委托人电话', entrustInfo.consignorPhone || ''], ['工程名称', snapshot.projectName], ['工程地址', entrustInfo.projectAddr || ''], ['外部ERP合同编号', snapshot.contractNo], ['项目类型', snapshot.projectType], ['样品登记部门', snapshot.department], ['样品登记人', snapshot.owner], ['经办人电话', entrustInfo.handlerPhone || ''], ['盖章要求', item.seal]] as [string, string][] },
+      { title: '委托信息', fields: [['委托单', snapshot.entrustNo], ['委托日期', entrustInfo.entrustDate || ''], ['合同甲方', entrustInfo.contractPartyA || ''], ['其他甲方（付款方）', entrustInfo.otherPartyA || ''], ['委托单位', snapshot.client], ['委托人', entrustInfo.consignor || ''], ['委托人电话', entrustInfo.consignorPhone || ''], ['项目名称', snapshot.projectName], ['项目地址', entrustInfo.projectAddr || ''], ['外部ERP合同编号', snapshot.contractNo], ['项目类型', snapshot.projectType], ['样品登记部门', snapshot.department], ['样品登记人', snapshot.owner], ['经办人电话', entrustInfo.handlerPhone || ''], ['盖章要求', item.seal]] as [string, string][] },
       { title: '送样信息', fields: [['样品编号', item.sampleNo], ['样品名称', dash(item.sampleName)], ['样品/工程名称', dash(item.sampleName)], ['工程名称（幕墙）', dash(item.engineeringName)], ['规格型号', dash(item.spec)], ['生产厂家', dash(item.manufacturer)], ['检测部门', dash(item.testDept)], ['检测室', dash(item.testRoom)], ['是否加急', item.urgent], ['检测期限', dash(item.deadline)], ['外观', dash(item.appearance)], ['铭牌', dash(item.nameplate)], ['商标', dash(item.trademark)], ['检测地点', dash(item.testLocation)], ['样品数量', dash(item.sampleAmount)], ['数量单位', dash(item.unit)], ['出厂编号', dash(item.factoryNo)], ['生产日期', dash(item.produceDate)], ['送样日期', dash(item.sendDate)], ['报告类型', item.reportType], ['检测类别', dash(item.testCategory)], ['流转状态', '待入库']] as [string, string][] },
       { title: '项目信息', fields: [['委托单备注', dash(item.remark)], ['报告首页备注', dash(item.homepageRemark)]] as [string, string][] },
       { title: '抽样信息', fields: [['抽样单位', dash(item.sampleUnit)], ['抽样人', dash(item.sampler)], ['抽样时间', dash(item.sampleTime)], ['抽样数量', dash(item.sampleQty)], ['基数', dash(item.entrustQty)], ['受检单位', dash(item.inspectedUnit)], ['任务来源', dash(item.taskSource)], ['抽样地点', dash(item.samplingLocation)], ['样品/抽样单编号', dash(item.sampleNo)], ['样品到达日期', dash(item.sampleArrivalDate)], ['样品等级', dash(item.sampleGrade)], ['封样状态', dash(item.sealStatus)], ['检查封样人员', dash(item.sealChecker)]] as [string, string][] },

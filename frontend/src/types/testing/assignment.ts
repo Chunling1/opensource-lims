@@ -7,7 +7,7 @@ export const assignmentConclusions = ['不判定', '复检', '合格', '不合�
 export const assignmentSearchFields = [
   { value: 'code', label: '样品编号' }, { value: 'commissionCode', label: '委托编号' },
   { value: 'customer', label: '委托单位' }, { value: 'engineeringName', label: '项目名称' },
-  { value: 'projectAddress', label: '工程地址' }, { value: 'contact', label: '委托人' },
+  { value: 'projectAddress', label: '项目地址' }, { value: 'contact', label: '委托人' },
   { value: 'dataEntryPerson', label: '数据录入人' }, { value: 'reportTitle', label: '报告标题' },
 ] as const
 export const assignmentDateFields = [{ value: 'commissionDate', label: '委托日期' }, { value: 'requestedTestDate', label: '要求试验日期' }] as const
@@ -57,7 +57,7 @@ export const assignmentColumns = [
   { key: 'appointmentDate', label: '约定检测日期', default: false },
   { key: 'customer', label: '委托单位', default: true, truncate: 14, fullTitle: true },
   { key: 'engineeringName', label: '项目名称', default: false, truncate: 14, fullTitle: true },
-  { key: 'projectAddress', label: '工程地址', default: false, truncate: 18, fullTitle: true },
+  { key: 'projectAddress', label: '项目地址', default: false, truncate: 18, fullTitle: true },
   { key: 'assignedBy', label: '分配人', default: false },
   { key: 'dataEntryPerson', label: '数据录入人', default: false },
   { key: 'tester1', label: '检测人1', default: false },

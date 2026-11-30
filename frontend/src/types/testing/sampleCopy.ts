@@ -79,7 +79,7 @@ export const sampleCopyColumns = [
   { key: 'contact', label: '委托人', default: false },
   { key: 'commissionDate', label: '委托日期', default: false, sort: 'commissionDate' },
   { key: 'engineeringName', label: '项目名称', default: false, truncate: 14, fullTitle: true },
-  { key: 'projectAddress', label: '工程地址', default: false, truncate: 18, fullTitle: true },
+  { key: 'projectAddress', label: '项目地址', default: false, truncate: 18, fullTitle: true },
   { key: 'testStartDate', label: '试验开始日期', default: false },
   { key: 'testEndDate', label: '试验结束日期', default: false },
   { key: 'tester1', label: '试验人1', default: false },

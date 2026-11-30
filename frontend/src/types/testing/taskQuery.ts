@@ -23,6 +23,6 @@ export const taskQueryColumns = [
   { key: 'commissionDate', label: '委托日期', default: true, sort: 'commissionDate' },
   { key: 'customer', label: '委托单位', default: false, truncate: 14, fullTitle: true },
   { key: 'engineeringName', label: '项目名称', default: false, truncate: 14, fullTitle: true },
-  { key: 'projectAddress', label: '工程地址', default: false, truncate: 18, fullTitle: true },
+  { key: 'projectAddress', label: '项目地址', default: false, truncate: 18, fullTitle: true },
   { key: 'requestedTestDate', label: '要求试验日期', default: false },
 ] as const satisfies readonly TableColumn<keyof TaskQueryRow>[]

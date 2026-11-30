@@ -1,9 +1,11 @@
 <template>
   <div class="w-100">
-    <div class="input-group">
-    <el-input :model-value="modelValue" :readonly="!allowManual || disabled" :clearable="allowManual && !disabled" :aria-label="label" maxlength="500" :placeholder="allowManual ? '可选择客户，也可直接填写单位名称' : '请从客户数据库选择'" @update:model-value="onManualInput" />
-    <el-button :disabled="disabled" :aria-label="`选择${label}`" @click="open">选择客户</el-button>
-    <el-button v-if="modelValue && !disabled" :aria-label="`清除${label}`" @click="clearValue">清除</el-button>
+    <div class="d-flex align-items-center gap-2">
+      <div class="flex-grow-1">
+        <el-input :model-value="modelValue" :readonly="!allowManual || disabled" :clearable="allowManual && !disabled" :aria-label="label" maxlength="500" :placeholder="allowManual ? '可选择客户，也可直接填写单位名称' : '请从客户数据库选择'" @update:model-value="onManualInput" />
+      </div>
+      <el-button class="flex-shrink-0" :disabled="disabled" :aria-label="`选择${label}`" @click="open">选择客户</el-button>
+      <el-button v-if="modelValue && !disabled && !allowManual" class="flex-shrink-0" :aria-label="`清除${label}`" @click="clearValue">清除</el-button>
     </div>
     <el-dialog v-model="visible" :title="`${label} · 客户数据库`" width="1100px" top="6vh" append-to-body :close-on-click-modal="false" @closed="stopRefresh">
       <p class="text-muted small">按名称或编码搜索，每页显示20家起；{{ multiple ? '可跨页多选，最多20家' : '只能选择一家' }}。</p>

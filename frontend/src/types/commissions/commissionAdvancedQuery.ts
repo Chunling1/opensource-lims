@@ -5,8 +5,8 @@ import type { RegistrationCommission } from './registration'
 export const commissionAdvancedFields = [
   ...commissionSearchFields.filter(field => field.value !== 'all').map(field => ({ key: field.value, label: field.label })),
   { key: 'contract', label: '合同号' },
-  { key: 'projectRegistrationCode', label: '工程备案编号' },
-  { key: 'projectTradingCode', label: '工程编码（交易中心）' },
+  { key: 'projectRegistrationCode', label: '项目编号 / 备案号' },
+  { key: 'projectTradingCode', label: '外部关联编码' },
 ] as const satisfies readonly { key: keyof RegistrationCommission; label: string }[]
 export type CommissionAdvancedFields = Partial<Record<typeof commissionAdvancedFields[number]['key'], string>>
 export interface CommissionAdvancedDraft {
