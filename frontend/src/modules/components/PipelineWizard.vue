@@ -239,52 +239,56 @@
         <details class="card" open>
           <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">检测与报告配置</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body d-flex flex-column gap-3">
           <!-- 1. 报告基础设置 -->
-          <div class="border rounded-2 p-3 bg-light-lt">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <span class="fw-semibold text-body"><i class="ti ti-file-settings me-1 text-primary" aria-hidden="true"></i>1. 报告基础设置</span>
+          <div class="border rounded-2 overflow-hidden bg-white">
+            <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-file-settings me-1 text-primary" aria-hidden="true"></i>1. 报告基础设置</span>
               <span class="text-muted small">决定报告模板、编号前缀与版式</span>
             </div>
-            <div class="row g-3">
-              <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告标题</label><div class="col"><el-select v-model="s.centerPrefix" :disabled="readOnly" @change="s.seal = sealByCenter($event)" placeholder="决定报告编号前缀与报告标题"><el-option v-for="c in centers" :key="c.prefix" :label="`${c.name}（${c.prefix}）`" :value="c.prefix" /></el-select></div></div></div>
-              <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告格式</label><div class="col"><el-select v-model="s.reportType" :disabled="!s.centerPrefix" placeholder="先选报告标题"><el-option v-for="rt in centerTypes" :key="rt" :label="rt" :value="rt" /></el-select></div></div></div>
-              <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告语言</label><div class="col"><el-select :model-value="s.reportCategory === '英文' ? 'EN' : s.reportLanguage" :disabled="readOnly || !s.centerPrefix || s.reportType.includes('校准') || s.reportCategory === '英文'" @change="s.reportLanguage = $event"><el-option label="中文" value="CN" /><el-option label="英文" value="EN" /></el-select></div></div></div>
-              <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封面首页版式</label><div class="col"><el-select v-model="s.reportTemplateVariant" :disabled="readOnly || !s.centerPrefix"><el-option label="标准版" value="Standard" /><el-option v-if="['产品报告', '抽样报告'].includes(s.reportType)" label="扩展版（长首页／两页）" value="Extended" /></el-select></div></div></div>
-              <div class="col-12 col-lg-4"><label for="sample-test-category" class="form-label mb-1">检测类别</label>
-                <el-select id="sample-test-category" v-model="s.testCategory" :disabled="readOnly" aria-label="检测类别">
-                  <el-option v-if="s.testCategory && !sampleTestCategories.includes(s.testCategory)" :label="s.testCategory" :value="s.testCategory" disabled />
-                  <el-option v-for="category in sampleTestCategories" :key="category" :label="category" :value="category" />
-                </el-select>
+            <div class="p-3">
+              <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告标题</label><div class="col"><el-select v-model="s.centerPrefix" :disabled="readOnly" @change="s.seal = sealByCenter($event)" placeholder="决定报告编号前缀与报告标题"><el-option v-for="c in centers" :key="c.prefix" :label="`${c.name}（${c.prefix}）`" :value="c.prefix" /></el-select></div></div></div>
+                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告格式</label><div class="col"><el-select v-model="s.reportType" :disabled="!s.centerPrefix" placeholder="先选报告标题"><el-option v-for="rt in centerTypes" :key="rt" :label="rt" :value="rt" /></el-select></div></div></div>
+                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告语言</label><div class="col"><el-select :model-value="s.reportCategory === '英文' ? 'EN' : s.reportLanguage" :disabled="readOnly || !s.centerPrefix || s.reportType.includes('校准') || s.reportCategory === '英文'" @change="s.reportLanguage = $event"><el-option label="中文" value="CN" /><el-option label="英文（免费版不支持）" value="EN" disabled /></el-select></div></div></div>
+                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封面首页版式</label><div class="col"><el-select v-model="s.reportTemplateVariant" :disabled="readOnly || !s.centerPrefix"><el-option label="标准版" value="Standard" /><el-option v-if="['产品报告', '抽样报告'].includes(s.reportType)" label="扩展版（免费版不支持）" value="Extended" disabled /></el-select></div></div></div>
+                <div class="col-12 col-lg-4"><label for="sample-test-category" class="form-label mb-1">检测类别</label>
+                  <el-select id="sample-test-category" v-model="s.testCategory" :disabled="readOnly" aria-label="检测类别">
+                    <el-option v-if="s.testCategory && !sampleTestCategories.includes(s.testCategory)" :label="s.testCategory" :value="s.testCategory" disabled />
+                    <el-option v-for="category in sampleTestCategories" :key="category" :label="category" :value="category" />
+                  </el-select>
+                </div>
               </div>
             </div>
           </div>
 
           <!-- 2. 检测依据 -->
-          <section class="border rounded-2 p-3 bg-white" aria-label="检测依据">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
-              <h6 class="mb-0 fw-semibold"><i class="ti ti-book me-1 text-primary" aria-hidden="true"></i>2. 检测依据 <span class="badge bg-primary-lt text-primary ms-1">{{ commissionBasisRecords.length }} 项</span></h6>
-              <el-button type="primary" plain :disabled="readOnly" @click="openBasisDialog"><i class="ti ti-search me-1" aria-hidden="true"></i>选择检测依据</el-button>
+          <section class="border rounded-2 overflow-hidden bg-white" aria-label="检测依据">
+            <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-book me-1 text-primary" aria-hidden="true"></i>2. 检测依据 <span class="badge bg-primary-lt text-primary ms-1">{{ commissionBasisRecords.length }} 项</span></span>
+              <el-button type="primary" plain size="small" :disabled="readOnly" @click="openBasisDialog"><i class="ti ti-search me-1" aria-hidden="true"></i>选择检测依据</el-button>
             </div>
-            <div class="row g-3">
-              <div class="col-12 col-xl-7"><StandardTitleChoices id="commission-standard" v-model="s.basisTitleStyles" :codes="commissionBasisRecords.map(row => row.key)" :names="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.name]))" :labels="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.code]))" default-style="none" :readonly="readOnly" /></div>
-              <div class="col-12 col-xl-5"><CommissionTextPreview id="commission-basis-text" label="检测依据模板文字" :text="commissionBasisText"
-                v-model:separator="s.basisSeparator" :readonly="readOnly" placeholder="选择检测依据后，按委托单文字格式显示。" /></div>
+            <div class="p-3">
+              <div class="row g-3">
+                <div class="col-12 col-xl-7"><StandardTitleChoices id="commission-standard" v-model="s.basisTitleStyles" :codes="commissionBasisRecords.map(row => row.key)" :names="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.name]))" :labels="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.code]))" default-style="none" :readonly="readOnly" /></div>
+                <div class="col-12 col-xl-5"><CommissionTextPreview id="commission-basis-text" label="检测依据模板文字" :text="commissionBasisText"
+                  v-model:separator="s.basisSeparator" :readonly="readOnly" placeholder="选择检测依据后，按委托单文字格式显示。" /></div>
+              </div>
             </div>
           </section>
 
           <!-- 3. 检测项目 / 参数与地点 -->
-          <section class="border rounded-2 p-3 bg-white" aria-label="能力项目/参数">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
-              <h6 class="mb-0 fw-semibold"><i class="ti ti-list-check me-1 text-primary" aria-hidden="true"></i>3. 检测项目 / 参数与地点 <span class="badge bg-primary-lt text-primary ms-1">{{ selectedTestItemRows.length }} 项</span></h6>
-              <el-button type="primary" plain :disabled="readOnly" @click="openCapabilityDialog"><i class="ti ti-list-check me-1" aria-hidden="true"></i>选择检测项目</el-button>
+          <section class="border rounded-2 overflow-hidden bg-white" aria-label="能力项目/参数">
+            <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-list-check me-1 text-primary" aria-hidden="true"></i>3. 检测项目 / 参数与地点 <span class="badge bg-primary-lt text-primary ms-1">{{ selectedTestItemRows.length }} 项</span></span>
+              <el-button type="primary" plain size="small" :disabled="readOnly" @click="openCapabilityDialog"><i class="ti ti-list-check me-1" aria-hidden="true"></i>选择检测项目</el-button>
             </div>
-            <div class="d-flex flex-column gap-3">
+            <div class="p-3 d-flex flex-column gap-3">
               <CommissionTextPreview id="commission-items-text" label="检测项目模板文字" :text="commissionItemsText"
                 v-model:separator="s.itemsSeparator" :readonly="readOnly" placeholder="选择库内项目或添加库外参数后，按委托单文字格式显示。" />
               <el-alert v-if="capabilityUnavailable" type="warning" :closable="false" show-icon
                 title="该标准暂未匹配到已启用的能力项目"
                 description="可在“选择检测项目”中添加库外参数。库外参数不影响流程流转；CMA/CNAS 授权按所选标准核对。" />
-              <div class="p-3 rounded-2 bg-light-lt border">
-                <label class="form-label fw-medium mb-1">检测地点</label>
+              <div class="p-3 rounded-2 border text-body" style="background-color: #f8fafc;">
+                <label class="form-label fw-medium mb-1 text-body">检测地点</label>
                 <el-input v-if="s.isOnsiteTesting" v-model="s.onsiteTestLocation" :disabled="readOnly" placeholder="请输入实际现场检测完整地址，可与标准认可场所不同" @input="syncParameterLocations" />
                 <el-input v-else :model-value="s.testLocation" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }" readonly placeholder="选择检测参数后自动汇总完整地址，多个地点全部列出" />
               </div>
@@ -307,30 +311,38 @@
           </section>
 
           <!-- 4. 判定标准与报告编号 -->
-          <div class="border rounded-2 p-3 bg-light-lt">
-            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
-              <span class="fw-semibold text-body"><i class="ti ti-certificate me-1 text-primary" aria-hidden="true"></i>4. 判定标准、签章与报告编号</span>
+          <div class="border rounded-2 overflow-hidden bg-white">
+            <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-certificate me-1 text-primary" aria-hidden="true"></i>4. 判定标准、签章与报告编号</span>
             </div>
-            <div class="row g-3">
-              <div class="col-12"><label class="form-label d-block">判定标准</label>
+            <div class="p-3 d-flex flex-column gap-3">
+              <div>
+                <label class="form-label fw-medium d-block mb-2">判定标准</label>
                 <JudgmentBasisInput :key="`${props.modelValue}:${props.changeReportNo || ''}`" ref="judgmentInput"
                   :model-value="s.judgmentEntries" :legacy="s.standardJudge" :disabled="readOnly" @update:model-value="setJudgmentEntries" />
                 <JudgmentStandardDisplay class="mt-3" id="commission-judgment" :source="s.judgmentEntries ?? s.standardJudge" :records="commissionBasisRecords" :settings="s.judgmentDisplay" :language="s.reportLanguage" :readonly="readOnly" />
               </div>
-              <el-alert v-if="cmaScopeWarn" type="warning" :closable="false" show-icon class="col-12"
+              <el-alert v-if="cmaScopeWarn" type="warning" :closable="false" show-icon
                 title="盖章含 CMA，但检测依据不在「一单一库」范围内，请核实（合同评审及后续阶段会持续提示）" />
-              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">盖章要求</label><div class="col"><el-select v-if="['NCSA', 'NCAS'].includes(s.centerPrefix)" v-model="s.seal" :disabled="readOnly"><el-option label="不加 CMA（保留 CNAS）" value="CNAS" /><el-option label="加 CMA + CNAS" value="CMA + CNAS" /></el-select><el-input v-else :model-value="s.seal" disabled placeholder="由检测中心决定" /></div></div></div>
-              <div v-if="!isChange" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告类别</label><div class="col">
-                <el-select v-model="s.reportCategory" :disabled="!!effectiveReportNo || sampleFormLoading">
-                  <el-option label="普通委托" value="普通" /><el-option label="补充报告(原号+BC)" value="补充" />
-                  <el-option label="英文报告(原号+(E))" value="英文" /><el-option label="分项报告(原号+-后缀)" value="分项" />
-                </el-select>
-              </div></div></div>
-              <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" :model-value="sampleReportNo" @update:model-value="correctedReportNo = $event" /><el-input v-else :model-value="sampleReportNo" disabled placeholder="选择报告标题和检测方案后显示编号代码" /></div></div></div>
-              <div v-if="s.reportCategory !== '普通'" class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原报告(继承委托+样品信息)</label><div class="col">
-                <SourceReportSelect v-model="s.baseReportNo" @selected="selectSourceReport" :category="s.reportCategory" :disabled="readOnly || submitting || !!effectiveReportNo" />
-              </div></div></div>
-              <div v-if="s.reportCategory === '分项'" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">分项后缀</label><div class="col"><el-input v-model="s.subSuffix" placeholder="如 1 / 主体结构" /></div></div></div>
+              <div class="border-top pt-3">
+                <div class="row g-3">
+                  <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">盖章要求</label><div class="col"><el-select v-if="['NCSA', 'NCAS'].includes(s.centerPrefix)" v-model="s.seal" :disabled="readOnly"><el-option label="不加 CMA（保留 CNAS）" value="CNAS" /><el-option label="加 CMA + CNAS" value="CMA + CNAS" /></el-select><el-input v-else :model-value="s.seal" disabled placeholder="由检测中心决定" /></div></div></div>
+                  <div v-if="!isChange" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告类别</label><div class="col">
+                    <el-select v-model="s.reportCategory" :disabled="!!effectiveReportNo || sampleFormLoading">
+                      <el-option label="普通委托" value="普通" />
+                      <el-option label="补充报告(原号+BC)（免费版不支持）" value="补充" disabled />
+                      <el-option label="英文报告(原号+(E))（免费版不支持）" value="英文" disabled />
+                      <el-option label="分项报告(原号+-后缀)（免费版不支持）" value="分项" disabled />
+                    </el-select>
+                    <small class="text-muted d-block mt-1">免费开源版支持普通委托；补充/英文/分项衍生报告为商业版功能</small>
+                  </div></div></div>
+                  <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" :model-value="sampleReportNo" @update:model-value="correctedReportNo = $event" /><el-input v-else :model-value="sampleReportNo" disabled placeholder="选择报告标题和检测方案后显示编号代码" /></div></div></div>
+                  <div v-if="s.reportCategory !== '普通'" class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原报告(继承委托+样品信息)</label><div class="col">
+                    <SourceReportSelect v-model="s.baseReportNo" @selected="selectSourceReport" :category="s.reportCategory" :disabled="readOnly || submitting || !!effectiveReportNo" />
+                  </div></div></div>
+                  <div v-if="s.reportCategory === '分项'" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">分项后缀</label><div class="col"><el-input v-model="s.subSuffix" placeholder="如 1 / 主体结构" /></div></div></div>
+                </div>
+              </div>
             </div>
           </div>
         </div></details>
