@@ -38,13 +38,13 @@ ENTRUST_FILES = {
     'engineering': 'LAB-Entrust-4204g-202601_tpl.docx',
 }
 CENTERS = {
-    'LAB': '', 'NCSA': '国家空调设备质量检验检测中心',
-    'NCAS': '国家空调设备质量检验检测中心',
+    'LAB': '', 'NCSA': '开源示例专业检测中心',
+    'NCAS': '开源示例专业检测中心',
 }
 CENTER_ENGLISH = {
     'LAB': '',
-    'NCSA': 'National Center of Quality Inspection and Testing for Air Conditioning Equipment',
-    'NCAS': 'National Center of Quality Inspection and Testing for Air Conditioning Equipment',
+    'NCSA': 'Open-LIMS Example Testing Center',
+    'NCAS': 'Open-LIMS Example Testing Center',
 }
 DEFAULT_DEPARTMENT_RULES = (
     {'center': 'NCSA', 'keywords': ('空调', '通风', '净化', '热湿')},

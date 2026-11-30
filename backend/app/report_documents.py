@@ -49,7 +49,7 @@ from .models import (
 
 NCSA_PROFILE = {
     "code": "LAB-2026JF",
-    "name": "空调中心热湿检验报告",
+    "name": "示例专业检验报告",
     "report_no_pattern": r"^LAB-\d{4}JF-\d+$",
     "center_prefix": "NCSA",
     "report_type": "检验报告",
