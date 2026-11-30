@@ -88,7 +88,7 @@ describe('testing task query', () => {
     }
     expect(taskQueryRows([{ ...source, status: 'void_pending' }], {})).toEqual([])
     expect(taskQueryRows([{ ...source, status: 'voided' }], {})).toEqual([])
-    expect(taskQueryColumns.map(column => column.label)).toEqual(['样品编号', '报告编号', '样品类型', '样品/工程名称', '检测参数', '当前数据状态', '检测方案', '报告标题', '分配人', '指定主检人', '委托人', '委托人电话', '委托日期', '委托单位', '项目名称', '工程地址', '要求试验日期'])
+    expect(taskQueryColumns.map(column => column.label)).toEqual(['样品编号', '报告编号', '样品类型', '样品/工程名称', '检测参数', '当前数据状态', '检测方案', '报告标题', '分配人', '指定主检人', '委托人', '委托人电话', '委托日期', '委托单位', '项目名称', '项目地址', '要求试验日期'])
     expect(() => parseTaskQuery({ status: 'invalid' })).toThrow()
     expect(() => parseTaskQuery({ from: '2026-02-30' })).toThrow()
   })

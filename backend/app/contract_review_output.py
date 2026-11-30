@@ -85,8 +85,11 @@ def _registry():
         return {}
 
 
-@lru_cache(maxsize=160)
 def account_image(account, name):
+    from .user_signatures import get_user_signature_data_uri
+    uploaded = get_user_signature_data_uri(str(account or ''), str(name or ''))
+    if uploaded:
+        return uploaded
     entry = _registry().get(account)
     if not entry or entry['name'] != name:
         return ''

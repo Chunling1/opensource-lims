@@ -231,12 +231,25 @@ def office_to_pdf(file_bytes, suffix=".docx"):
     ), policy='compatible')
 
 
+def _allow_libreoffice_fallback():
+    val = str(os.environ.get("ALLOW_LIBREOFFICE_FALLBACK", "") or "").strip().lower()
+    if val in {"1", "true", "yes", "on"}:
+        return True
+    if val in {"0", "false", "no", "off"}:
+        return False
+    return os.environ.get("DEMO_MODE") == "1"
+
+
 def office_to_pdf_wps(file_bytes, suffix=".docx"):
-    """只使用 WPS 转换；失败即返回 None，避免用其他引擎产生错误预览。"""
+    """只使用 WPS 转换；未配置 WPS 且显式允许回退时允许本机 Office/LibreOffice。"""
     # A configured service owns the single WPS instance. A timed-out HTTP call
     # does NOT mean its worker stopped. Do not launch a competing CLI fallback.
-    converters = ((_convert_with_wps_service,) if os.environ.get('WPS_SERVICE_URL')
-                  else (_convert_with_wps_service, _convert_with_wps))
+    if os.environ.get('WPS_SERVICE_URL'):
+        converters = (_convert_with_wps_service,)
+    elif _allow_libreoffice_fallback():
+        converters = (_convert_with_wps_service, _convert_with_wps, _convert_with_office_com, _convert_with_soffice)
+    else:
+        converters = (_convert_with_wps_service, _convert_with_wps)
     from .wps_pdf_cache import convert_once
     return convert_once(file_bytes, suffix, lambda: _office_to_pdf_with(file_bytes, suffix, converters))
 

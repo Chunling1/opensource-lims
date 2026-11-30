@@ -194,6 +194,43 @@ def profile():
     return jsonify({"code": 0, "message": "ok", "data": _auth_payload(g.current_user)})
 
 
+def _extract_signature_upload():
+    import base64
+    if "file" in request.files and request.files["file"]:
+        return request.files["file"].read()
+    body = request.get_json(silent=True) or {}
+    val = str(body.get("dataUri") or body.get("image") or "").strip()
+    if val.startswith("data:image/") and "," in val:
+        return base64.b64decode(val.split(",", 1)[1], validate=True)
+    return b""
+
+
+@bp.route("/signature-image", methods=["GET", "POST", "DELETE"])
+@require_auth
+def signature_image():
+    from ..user_signatures import (
+        delete_user_signature,
+        get_user_signature_info,
+        save_user_signature,
+    )
+    user = g.current_user
+    if request.method == "GET":
+        info = get_user_signature_info(user_id=user.id)
+        return jsonify({"code": 0, "message": "ok", "data": info or {"dataUri": "", "sha256": "", "updatedAt": ""}})
+    if request.method == "DELETE":
+        delete_user_signature(user.id)
+        return jsonify({"code": 0, "message": "个人签名图片已清除", "data": {"dataUri": "", "sha256": "", "updatedAt": ""}})
+    try:
+        raw = _extract_signature_upload()
+        info = save_user_signature(user, raw)
+        return jsonify({"code": 0, "message": "手写签名图片已上传（已自动去白底）", "data": info})
+    except ValueError as exc:
+        return jsonify({"code": 1, "message": str(exc), "data": None}), 200
+    except Exception:
+        db.session.rollback()
+        return jsonify({"code": 1, "message": "签名图片解析失败，请上传有效的 PNG/JPG 图片", "data": None}), 200
+
+
 @bp.get("/captcha")
 def captcha():
     return create_challenge()

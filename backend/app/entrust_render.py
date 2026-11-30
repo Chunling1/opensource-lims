@@ -251,7 +251,7 @@ def _business_values(entrust, report=None, project_no="", language="CN"):
         info.get("projectCode"),
         info.get("projectRecordNo"),
         info.get("projectTradeCode"),
-        d("项目信息", "项目编号", "工程备案编号", "工程编码(交易中心)"),
+        d("项目信息", "项目编号", "项目编号 / 备案号", "工程备案编号", "外部关联编码", "工程编码(交易中心)"),
     )
     from .sample_identity import sample_number
     sample_identifier = _first(
@@ -312,7 +312,7 @@ def _business_values(entrust, report=None, project_no="", language="CN"):
         "trademark_image": _clean(raw.get("trademarkImage")),
         "basis": commission_text["basis"] if isinstance(commission_text.get("basis"), str) else _standard_display(basis_source, standard_department, raw.get("standardItemIds")),
         "judgment": judgment_source,
-        "test_project": commission_text["items"] if isinstance(commission_text.get("items"), str) else test_items(detail, _first(raw.get("project"), getattr(report, "project", "") if report else "",
+        "test_project": commission_text["items"] if isinstance(commission_text.get("items"), str) else test_items(detail, _first(raw.get("project"), raw.get("testItems"), getattr(report, "project", "") if report else "",
                                d("实验信息", "检测项目"))),
         "remark": _first(raw.get("remark"), info.get("notes"), info.get("remark"),
                           d("项目信息", "委托单备注")),
@@ -334,13 +334,13 @@ def _business_values(entrust, report=None, project_no="", language="CN"):
         "sample_handle": sample_handle,
         "deliver_way": deliver_way,
         "deliver_count": _report_copy_count(_first(
-            raw.get("deliverStd"), info.get("reportCopies"), d("报告发送", "报告交付份数"),
+            raw.get("deliverStd"), raw.get("deliverCount"), raw.get("reportCopies"), info.get("reportCopies"), d("报告发送", "报告交付份数"),
         )),
         "deliver_date": _first(raw.get("sendOutTime"), info.get("expectedDate"),
                                 d("报告发送", "报告承诺时间(外部)")),
         "amount": amount,
         "amount_upper": _first(info.get("amountUpper"), _upper_money(amount)),
-        "pay_status": _first(raw.get("payStatus"), d("结算信息", "缴费情况")),
+        "pay_status": _first(raw.get("payStatus"), raw.get("paymentStatus"), d("结算信息", "缴费情况")),
         "paid": _first(raw.get("paid"), d("结算信息", "已缴费")),
         "other_payment": _first(raw.get("otherSettle"), d("结算信息", "其他")),
         "laboratory": standard_department,
@@ -1054,7 +1054,11 @@ def build_entrust_doc(entrust, report=None, template_kind=None, project_no="", l
         raise ValueError('历史模板不支持扩展版，请使用新版原包委托单')
     path = _select_template(kind)
     if not path:
-        return None
+        # Open-source distribution omits private legacy entrust_templates/;
+        # fall back to the built-in vendor package templates seamlessly.
+        from .entrust_source_cache import render
+        blob, _audit = render(entrust, report, kind, project_no, language)
+        return blob
     from .contract_review_output import attach_legacy_signature
     blob = _render_package(path, kind, _business_values(entrust, report, project_no, language))
     return attach_legacy_signature(blob, report) if blob else blob

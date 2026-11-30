@@ -2,27 +2,19 @@
 import hashlib
 import pytest
 
-from app import create_app
 from app.applications.report_lifecycle.commands import apply_return_plan
 from app.extensions import db
 from app.models import Department, Entrust, Report, ReportDocumentVersion, User
 from app.preview_cache import _locked, status as preview_status
 from app.report_preview_revision import revision_key
 
+pytest_plugins = ('testkit.fixtures',)
+
 
 @pytest.fixture
-def app_ctx(tmp_path):
-    app = create_app({
-        'TESTING': True,
-        'SQLALCHEMY_DATABASE_URI': f'sqlite:///{tmp_path / "test.db"}',
-        'STORAGE_ROOT': str(tmp_path / 'storage'),
-        'AUTO_BOOTSTRAP': False,
-    })
-    with app.app_context():
-        db.create_all()
-        yield app
-        db.session.remove()
-        db.engine.dispose()
+def app_ctx(isolated_client):
+    with isolated_client.application.app_context():
+        yield isolated_client.application
 
 
 def test_apply_return_plan_clears_stale_document_version_pointers(app_ctx):

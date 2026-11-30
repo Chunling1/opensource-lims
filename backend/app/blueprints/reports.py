@@ -3012,11 +3012,19 @@ def update_testinfo(report_no):
     detail["dataEntryStarted"] = True
     # 指定审核/批准人单独留存
     detail["assigned"] = {"reviewer": assigned_reviewer, "approver": assigned_approver, "people": people}
-    # 检测录入完成 → 记录主检电子签名（取当前用户签名，缺省用姓名）
+    # 检测录入完成 → 记录主检电子签名（取当前用户签名，缺省用姓名）及手写签名图片快照
     if validate_for_completion and not correcting("reports"):
+        from ..user_signatures import get_user_signature_data_uri
         sigs = dict(detail.get("signatures") or {})
         sigs["主检"] = (g.current_user.e_signature or g.current_user.name or "").strip()
         detail["signatures"] = sigs
+        sig_imgs = dict(detail.get("signatureImages") or {})
+        img_uri = get_user_signature_data_uri(user_id=g.current_user.id)
+        if img_uri:
+            sig_imgs["主检"] = img_uri
+        else:
+            sig_imgs.pop("主检", None)
+        detail["signatureImages"] = sig_imgs
     status_text = result_status or "—"
     conc_full = conclusion or result_status or "—"
     raw_sample["homepageRemark"] = remark
@@ -3146,6 +3154,16 @@ def complete_testinfo(report_no):
     eln_error = eln_completion_error(r)
     if eln_error:
         return jsonify({"code": 1, "message": eln_error, "data": None}), 200
+    from ..user_signatures import get_user_signature_data_uri
+    img_uri = get_user_signature_data_uri(user_id=user.id)
+    if img_uri:
+        detail = dict(r.detail or {})
+        sig_imgs = dict(detail.get("signatureImages") or {})
+        if sig_imgs.get("主检") != img_uri:
+            sig_imgs["主检"] = img_uri
+            detail["signatureImages"] = sig_imgs
+            r.detail = detail
+            db.session.flush()
     result = complete_test_data(
         user,
         r.report_no,

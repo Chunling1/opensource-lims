@@ -169,7 +169,7 @@ def create_app(config_object=None):
                 target = db.session.get(User, int(parts[3]))
                 if target and target.account in protected_accounts:
                     body = request.get_json(silent=True) or {}
-                    if method == "DELETE" or path.endswith("/reset-password") or body.get("enabled") is False:
+                    if (method == "DELETE" and not path.endswith("/signature-image")) or path.endswith("/reset-password") or body.get("enabled") is False:
                         return jsonify({"code": 1, "message": "在线体验环境不允许停用、删除或重置预置体验账号", "data": None}), 200
         return None
 
@@ -213,4 +213,8 @@ def create_app(config_object=None):
     if app.config.get("AUTO_BOOTSTRAP"):
         with app.app_context():
             db.create_all()
+    if os.environ.get("DEMO_MODE") == "1":
+        with app.app_context():
+            from .user_signatures import ensure_demo_signatures_seeded
+            ensure_demo_signatures_seeded()
     return app

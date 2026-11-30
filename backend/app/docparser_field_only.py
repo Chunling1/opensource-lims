@@ -107,7 +107,7 @@ def verify_original_source():
     if not expected:
         raise ValueError('原包源码清单为空')
     checked = []
-    root = ASSETS.parent
+    root = VENDOR
     actual = {
         path.relative_to(root).as_posix()
         for path in root.rglob('*')
@@ -119,7 +119,12 @@ def verify_original_source():
         raise ValueError('原包文件集合与来源清单不一致')
     for relative, digest in sorted(expected.items()):
         path = root / PurePosixPath(relative)
-        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        if not path.is_file():
+            raise ValueError(f'原包源码或模板哈希不一致：{relative}')
+        raw = path.read_bytes()
+        if path.suffix.lower() in {'.py', '.json', '.txt', '.md', '.xml'}:
+            raw = raw.replace(b'\r\n', b'\n')
+        if hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError(f'原包源码或模板哈希不一致：{relative}')
         checked.append({'filename': relative, 'sha256': digest})
     return {'archiveSha256': manifest['archiveSha256'], 'files': checked}

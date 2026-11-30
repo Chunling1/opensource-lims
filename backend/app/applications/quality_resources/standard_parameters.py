@@ -23,10 +23,19 @@ def shared_source(standard):
     return sum(owner == owners.get(standard.id, standard.id) for owner in owners.values()) > 1
 
 
+def _raw_dict(entry) -> dict:
+    raw = entry.raw_cells if entry is not None else None
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, list):
+        return {'original': deepcopy(raw)}
+    return {}
+
+
 def parameter_row(entry):
     row = entry.to_row()
     row['departments'] = sorted(row['departments'])
-    cells = entry.raw_cells or {}
+    cells = _raw_dict(entry)
     row['internal'] = bool(cells.get('internalParameter'))
     row['superseded'] = bool(cells.get('parameterSupersededBy'))
     row['sourceSha256'] = entry.source_sha256
@@ -43,7 +52,7 @@ def validate_values(body, standard, *, entry=None):
         raise ValueError('请填写维护说明（不超过1000字）')
     if entry is not None and body.get('version') != parameter_row(entry)['version']:
         raise ValueError('参数已被其他人修改，请重新加载后核对')
-    if entry is not None and (entry.raw_cells or {}).get('parameterSupersededBy'):
+    if entry is not None and _raw_dict(entry).get('parameterSupersededBy'):
         raise ValueError('该参数已有新修订，请修改最新参数；旧记录仅供追溯或复制')
     values = {}
     for key, (attr, limit) in FIELDS.items():
@@ -109,12 +118,12 @@ def update_parameter(entry, validated):
     revised.departments = departments
     revised.active = active
     # Keep official raw cells and attribution intact; project the maintained address separately.
-    cells = deepcopy(entry.raw_cells or {})
+    cells = deepcopy(_raw_dict(entry))
     cells['parameterMaintenance'] = {'address': address, 'reason': reason, 'previousEntryId': entry.id}
     revised.raw_cells = cells
     db.session.add(revised); db.session.flush()
     entry.active = False
-    previous_cells = deepcopy(entry.raw_cells or {})
+    previous_cells = deepcopy(_raw_dict(entry))
     previous_cells['parameterSupersededBy'] = revised.id
     entry.raw_cells = previous_cells
     return revised

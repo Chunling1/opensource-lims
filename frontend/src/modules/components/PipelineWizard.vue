@@ -196,7 +196,7 @@
           <div class="row g-3">
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" v-model="s.sampleNo" /><el-input v-else :model-value="sampleAutoNo" disabled placeholder="选择检测方案后显示编号代码" /></div></div></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品/工程名称</label><div class="col"><el-input v-model="s.sampleName" placeholder="手填（样品名称 / 工程名称）" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label for="curtain-engineering-name" class="form-label mb-1">工程名称（幕墙）</label><div class="col"><el-input id="curtain-engineering-name" v-model="s.engineeringName" placeholder="填写幕墙报告中的工程名称（选填）" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label for="curtain-engineering-name" class="form-label mb-1">项目 / 工程补充名称（选填）</label><div class="col"><el-input id="curtain-engineering-name" v-model="s.engineeringName" placeholder="选填，仅部分工程/专项报告封面单独展示" /></div></div></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">规格型号</label><div class="col"><el-input v-model="s.spec" placeholder="手填" /></div></div></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">生产厂家</label><div class="col"><el-input v-model="s.manufacturer" placeholder="手填" /></div></div></div>
             <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检测部门/检测室</label><div class="col">

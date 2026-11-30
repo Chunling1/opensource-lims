@@ -229,12 +229,12 @@ def test_completed_template_pdf_accepts_single_cover_variant(application):
     number = 'NCSA-2026JF-9901'
     base = _pdf(
         f'服务器封面 {number}',
-        f'{number} 内容编写说明 请删除本说明 Chief Tester Verification Approval',
+        f'{number} 内容编写说明 请删除本说明\nChief Tester\nVerification\nApproval',
         f'{number} 注意事项 NOTICE 固定声明',
     )
     completed = _pdf(
         f'被忽略的上传封面 {number}',
-        f'{number} 正文检测结果 Chief Tester Verification Approval',
+        f'{number} 正文检测结果\nChief Tester\nVerification\nApproval',
         f'{number} 注意事项 NOTICE 被忽略的上传声明',
     )
     final, audit = adapter.compose_completed_pdf(base, [completed], number)

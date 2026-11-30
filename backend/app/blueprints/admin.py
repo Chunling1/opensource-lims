@@ -996,6 +996,43 @@ def update_user(uid):
     return jsonify({"code": 0, "message": "保存成功", "data": _user_detail(u)})
 
 
+@bp.route("/users/<int:uid>/signature-image", methods=["GET", "POST", "DELETE"])
+@require_auth
+@require_admin
+def user_signature_image(uid):
+    import base64
+    from ..user_signatures import (
+        delete_user_signature,
+        get_user_signature_info,
+        save_user_signature,
+    )
+    u = db.session.get(User, uid)
+    if not u:
+        return jsonify({"code": 1, "message": "用户不存在", "data": None}), 200
+    if request.method == "GET":
+        info = get_user_signature_info(user_id=u.id)
+        return jsonify({"code": 0, "message": "ok", "data": info or {"dataUri": "", "sha256": "", "updatedAt": ""}})
+    if request.method == "DELETE":
+        delete_user_signature(u.id)
+        return jsonify({"code": 0, "message": "签名图片已清除", "data": {"dataUri": "", "sha256": "", "updatedAt": ""}})
+    try:
+        raw = b""
+        if "file" in request.files and request.files["file"]:
+            raw = request.files["file"].read()
+        else:
+            body = request.get_json(silent=True) or {}
+            val = str(body.get("dataUri") or body.get("image") or "").strip()
+            if val.startswith("data:image/") and "," in val:
+                raw = base64.b64decode(val.split(",", 1)[1], validate=True)
+        info = save_user_signature(u, raw)
+        return jsonify({"code": 0, "message": "已保存用户手写签名图片", "data": info})
+    except ValueError as exc:
+        return jsonify({"code": 1, "message": str(exc), "data": None}), 200
+    except Exception:
+        db.session.rollback()
+        return jsonify({"code": 1, "message": "签名图片处理失败", "data": None}), 200
+
+
 @bp.post("/users")
 @require_auth
 @require_admin

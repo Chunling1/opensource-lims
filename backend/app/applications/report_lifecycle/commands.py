@@ -450,6 +450,10 @@ def apply_return_plan(report, user, action_code: str, note: str, return_mode: st
     signatures.pop("审核", None)
     signatures.pop("批准", None)
     detail["signatures"] = signatures
+    sig_imgs = dict(detail.get("signatureImages") or {})
+    sig_imgs.pop("审核", None)
+    sig_imgs.pop("批准", None)
+    detail["signatureImages"] = sig_imgs
     report.detail = detail
     report.status = "委托更改中" if plan["mode"] in {"entrust_only", "entrust_and_data"} else "检测更改中"
     # Clear stale controlled/approved pointers on return so pre-return PDFs are never served as current.
@@ -729,10 +733,13 @@ def _execute_report_action(
         if action_code in ("report.review.undo", "report.approval.undo"):
             detail = dict(report.detail or {})
             signatures = dict(detail.get("signatures") or {})
+            sig_imgs = dict(detail.get("signatureImages") or {})
             roles = ("审核", "批准") if action_code == "report.review.undo" else ("批准",)
             for role in roles:
                 signatures.pop(role, None)
+                sig_imgs.pop(role, None)
             detail["signatures"] = signatures
+            detail["signatureImages"] = sig_imgs
             report.detail = detail
         if action_code in ("report.approval.undo", "report.print.undo"):
             report.stamped = False
@@ -831,11 +838,19 @@ def _execute_report_action(
                 return ReportCommandResult(1, blocker)
             report.stamped = True
         if action_code in ("report.review.pass", "report.approval.pass"):
+            from ...user_signatures import get_user_signature_data_uri
             role = "审核" if action_code == "report.review.pass" else "批准"
             detail = dict(report.detail or {})
             signatures = dict(detail.get("signatures") or {})
             signatures[role] = (user.e_signature or user.name or "").strip()
             detail["signatures"] = signatures
+            sig_imgs = dict(detail.get("signatureImages") or {})
+            img_uri = get_user_signature_data_uri(user_id=user.id)
+            if img_uri:
+                sig_imgs[role] = img_uri
+            else:
+                sig_imgs.pop(role, None)
+            detail["signatureImages"] = sig_imgs
             report.detail = detail
         if action_code == "report.approval.pass" and report.current_document_version_id:
             report.approved_document_version_id = report.current_document_version_id

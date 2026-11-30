@@ -312,3 +312,40 @@ def test_equipment_check_does_not_ignore_missing_ids_or_match_names(setup, monke
     db.session.add_all([Instrument(code='A',name='Legacy meter'),Instrument(code='B',name='Legacy meter')]);db.session.commit()
     report = SimpleNamespace(detail={'checkInput': {'instrument':'Legacy meter'}}, project='')
     assert compute_report_checks(report)[0][1]['status'] == '不在库内'
+
+
+def test_legacy_list_raw_cells_parameters_bz220(setup):
+    """BZ-220: legacy CNAS imports store raw_cells as list rather than dict."""
+    s = setup
+    batch = CapabilityImportBatch(source_name='legacy-cnas.pdf', source_sha256='c' * 64, status='active')
+    db.session.add(batch)
+    db.session.flush()
+    legacy = CapabilityEntry(
+        batch_id=batch.id, standard_item_id=s.old.id, standard_code=s.old.code,
+        standard_name=s.old.name, capability_type='检测', certificate_no='CNAS-LEGACY',
+        site='示例站点B', item_name='旧列表形态参数', object_name='检测对象',
+        source_file='legacy-cnas.pdf', source_page=1, source_row=1,
+        source_sha256='d' * 64, active=True, mapping_status='confirmed',
+        raw_cells=['1', '旧列表形态参数', 'GB/T 0000'],
+    )
+    legacy.departments = [s.dept]
+    db.session.add(legacy)
+    db.session.commit()
+
+    resp = s.client.get(f'/api/quality/std-library/{s.old.id}/parameters', headers=s.headers)
+    assert resp.status_code == 200
+    body = resp.get_json()
+    assert body['code'] == 0
+    target = next(row for row in body['data']['rows'] if row['id'] == legacy.id)
+    assert target['internal'] is False and target['superseded'] is False
+
+    upd = s.client.put(
+        f'/api/quality/std-library/{s.old.id}/parameters/{legacy.id}',
+        headers=s.headers,
+        json=data(s, version=target['version']),
+    ).get_json()
+    assert upd['code'] == 0, upd
+    revised = db.session.get(CapabilityEntry, upd['data']['id'])
+    assert revised.raw_cells['original'] == ['1', '旧列表形态参数', 'GB/T 0000']
+    db.session.refresh(legacy)
+    assert legacy.raw_cells['parameterSupersededBy'] == revised.id

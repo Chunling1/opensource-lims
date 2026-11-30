@@ -44,7 +44,7 @@ def make_entrust(context: dict, output: str | Path, category: EntrustCategory, e
 
 if __name__ == '__main__':
     raw_context = {
-        'Center': '（国家空调设备质量检验检测中心）',  # 国家中心
+        'Center': '（开源示例专业检测中心）',  # 中心标识
         'SampleNo': '2026XX-XX-0001',  # 样品编号
         'EntrustDate': '2026年10月01日',  # 委托日期
         'Client': '委托单位',  # 委托单位

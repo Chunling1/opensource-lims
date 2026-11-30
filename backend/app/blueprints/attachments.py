@@ -262,6 +262,11 @@ def complete_report_preview(report_no):
             "data": preview,
         }), 200
     download = request.args.get("download") == "1"
+    # Receipt is bound to the underlying preview revision; overlay uploaded handwritten signatures on display copy
+    sig_images = (report.detail or {}).get("signatureImages")
+    if sig_images and request.args.get("raw") != "1":
+        from ..user_signatures import stamp_report_signatures_on_pdf
+        pdf = stamp_report_signatures_on_pdf(pdf, sig_images)
     response = make_response(pdf)
     response.headers["Content-Type"] = "application/pdf"
     disposition = "attachment" if download else "inline"

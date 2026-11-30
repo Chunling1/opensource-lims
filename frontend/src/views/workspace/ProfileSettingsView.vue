@@ -7,6 +7,7 @@ import { currentActor, refreshIdentity, roleLabels } from '../../stores/session'
 import { profile } from '../../services/platform/auth'
 import { changeAccountPassword, signOut } from '../../services/auth/authApi'
 import { profileService, type PersonalDetails } from '../../services/auth/profileService'
+import { platformRequest } from '../../services/platform/http'
 import { normalizeError, type ErrorValue } from '../../services/common/errors'
 import { useFormLeaveGuard } from '../../components/common/useFormLeaveGuard'
 import FormLeaveConfirmation from '../../components/common/FormLeaveConfirmation.vue'
@@ -23,6 +24,10 @@ const assets = `${import.meta.env.BASE_URL}template/assets/images/`
 let editingId = currentActor.value.id
 const draft = ref<PersonalDetails>({ phone: '', email: '', avatar: '' })
 const avatarInput = ref<HTMLInputElement>()
+const signatureInput = ref<HTMLInputElement>()
+const signaturePreview = ref('')
+const signatureBusy = ref(false)
+const signatureError = ref('')
 const ready = ref(false), loading = ref(false), busy = ref(false), department = ref(''), tab = ref('details')
 const loadError = ref<ErrorValue>(''), error = ref<ErrorValue>(''), success = ref(''), errors = ref<Record<string, string>>({})
 const tabs = [{ key: 'details', label: '个人资料' }, { key: 'password', label: '修改密码' }, { key: 'position', label: '岗位信息' }]
@@ -70,6 +75,10 @@ async function load() {
     draft.value = { phone: actor.phone || '', email: actor.email || '', avatar: actor.avatar || '' }
     department.value = profile.value?.personal?.departmentName || '未设置'
     savedDraft.value = JSON.stringify(draft.value); ready.value = true; guard.commit()
+    try {
+      const sigInfo = await platformRequest<{ dataUri?: string }>('/api/auth/signature-image')
+      if (!disposed) signaturePreview.value = sigInfo?.dataUri || ''
+    } catch { /* 签名图接口异常不阻塞个人资料加载 */ }
   } catch (cause) { if (!disposed) loadError.value = normalizeError(cause) }
   finally { if (!disposed) loading.value = false }
 }
@@ -85,6 +94,48 @@ async function changeAvatar(event: Event) {
   finally { input.value = ''; if (!disposed) busy.value = false }
 }
 function resetAvatar() { draft.value.avatar = ''; delete errors.value.avatar; tab.value = 'details' }
+async function onSignatureFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || signatureBusy.value) return
+  signatureBusy.value = true; signatureError.value = ''; success.value = ''
+  try {
+    const dataUri = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('读取签名文件失败'))
+      reader.readAsDataURL(file)
+    })
+    const res = await platformRequest<{ dataUri: string }>('/api/auth/signature-image', {
+      method: 'POST',
+      body: { dataUri },
+    })
+    if (!disposed) {
+      signaturePreview.value = res?.dataUri || ''
+      success.value = '手写电子签名图片已保存（已自动去除白底）。'
+    }
+  } catch (cause) {
+    if (!disposed) signatureError.value = normalizeError(cause).message
+  } finally {
+    input.value = ''
+    if (!disposed) signatureBusy.value = false
+  }
+}
+async function clearSignatureImage() {
+  if (signatureBusy.value) return
+  signatureBusy.value = true; signatureError.value = ''; success.value = ''
+  try {
+    await platformRequest('/api/auth/signature-image', { method: 'DELETE' })
+    if (!disposed) {
+      signaturePreview.value = ''
+      success.value = '个人手写签名图片已清除。'
+    }
+  } catch (cause) {
+    if (!disposed) signatureError.value = normalizeError(cause).message
+  } finally {
+    if (!disposed) signatureBusy.value = false
+  }
+}
 async function save() {
   if (busy.value) return
   busy.value = true; errors.value = {}; error.value = ''; success.value = ''
@@ -127,6 +178,27 @@ async function save() {
                     <div class="col-lg-6"><label for="profile-account" class="form-label">人员账号</label><input id="profile-account" class="form-control" :value="currentActor.id" disabled /></div>
                     <div class="col-lg-6"><label for="profile-phone" class="form-label">联系电话</label><input id="profile-phone" v-model="draft.phone" type="tel" class="form-control" :class="{ 'is-invalid': errors.phone }" :disabled="busy" maxlength="30" autocomplete="tel" :aria-invalid="!!errors.phone" :aria-describedby="errors.phone ? 'profile-phone-error' : undefined" /><div v-if="errors.phone" id="profile-phone-error" class="invalid-feedback">{{ errors.phone }}</div></div>
                     <div class="col-lg-6"><label for="profile-email" class="form-label">电子邮箱</label><input id="profile-email" v-model="draft.email" type="email" class="form-control" :class="{ 'is-invalid': errors.email }" :disabled="busy" maxlength="254" autocomplete="email" :aria-invalid="!!errors.email" :aria-describedby="errors.email ? 'profile-email-error' : undefined" /><div v-if="errors.email" id="profile-email-error" class="invalid-feedback">{{ errors.email }}</div></div>
+                    <div class="col-12">
+                      <div class="border rounded-2 p-3 bg-light">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                          <div>
+                            <label class="form-label fw-semibold mb-0">手写电子签字图片（PNG / JPG）</label>
+                            <p class="text-muted small mb-0">系统会自动去除白底；上传后将自动贴图到委托单合同评审栏及报告主检 / 审核 / 批准签字栏。</p>
+                          </div>
+                          <div class="d-flex gap-2">
+                            <input ref="signatureInput" id="profile-signature-file" type="file" class="d-none" accept="image/png,image/jpeg,image/webp,image/bmp" :disabled="!ready || signatureBusy" @change="onSignatureFileChange" />
+                            <button type="button" class="btn btn-outline-primary btn-sm" :disabled="!ready || signatureBusy" @click="signatureInput?.click()">{{ signatureBusy ? '正在处理…' : (signaturePreview ? '更换签名图片' : '上传签名图片') }}</button>
+                            <button v-if="signaturePreview" type="button" class="btn btn-outline-secondary btn-sm" :disabled="signatureBusy" @click="clearSignatureImage">清除签名</button>
+                          </div>
+                        </div>
+                        <p v-if="signatureError" class="text-danger small mb-2" role="alert">{{ signatureError }}</p>
+                        <div v-if="signaturePreview" class="border rounded bg-white p-2 d-inline-flex align-items-center gap-3">
+                          <img :src="signaturePreview" alt="当前手写签名预览" style="max-height: 56px; max-width: 200px; object-fit: contain;" />
+                          <span class="badge bg-success-lt text-success">已启用自动贴图</span>
+                        </div>
+                        <div v-else class="text-muted small">暂未上传个人手写签名图片。</div>
+                      </div>
+                    </div>
                     <div class="col-12"><div class="d-flex flex-wrap gap-2 justify-content-end mt-2"><button type="submit" class="btn btn-primary" :disabled="busy">{{ busy ? '正在保存…' : '保存修改' }}</button><RouterLink to="/profile" class="btn btn-success-lt" :class="{ disabled: busy }" :aria-disabled="busy">返回个人资料</RouterLink></div></div>
                   </div>
                 </form>

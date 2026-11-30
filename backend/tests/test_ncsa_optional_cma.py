@@ -25,7 +25,7 @@ def test_ncsa_cma_is_optional_across_templates(kind,language,variant):
     with ZipFile(BytesIO(without_cma)) as z:
         xml=z.read('word/document.xml').decode()
         assert 'CNAS' in xml and 'LAB-2026QA-0001' in xml
-        assert '国家空调设备质量检验检测中心' in xml
+        assert '开源示例检测实验室' in xml
 
 @pytest.mark.parametrize('center,seal',[('NCSA',None),('LAB','CNAS')])
 def test_historical_missing_choice_and_other_centers_keep_vendor_mark(center,seal):

@@ -149,6 +149,20 @@
               </div></div></div>
               <div class="col-12 col-md-6"><span class="form-label d-block">启用</span><el-switch v-model="form.enabled" /></div>
               <div class="col-12"><div class="row g-2 align-items-center"><label class="col-12 col-sm-auto col-form-label w-auto">电子签名</label><div class="col"><el-input v-model="form.eSignature" size="small" placeholder="主检/审核/批准签字时取用（如 张三 / 张三（电子签））" /></div></div></div>
+              <div class="col-12">
+                <div class="border rounded p-2 bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+                  <div class="d-flex align-items-center gap-3">
+                    <span class="small fw-medium">手写签名图片：</span>
+                    <img v-if="adminSigPreview" :src="adminSigPreview" alt="用户签名图预览" style="max-height: 44px; max-width: 160px; background: #fff; border: 1px solid #dee2e6; border-radius: 4px; padding: 2px;" />
+                    <span v-else class="text-muted small">未上传（支持 PNG/JPG 自动去白底，贴入委托单与报告）</span>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <input ref="adminSigInput" type="file" class="d-none" accept="image/png,image/jpeg,image/webp,image/bmp" @change="onAdminSigChange" />
+                    <el-button size="small" type="primary" plain :loading="adminSigBusy" @click="adminSigInput?.click()">{{ adminSigPreview ? '更换图片' : '上传图片' }}</el-button>
+                    <el-button v-if="adminSigPreview" size="small" :loading="adminSigBusy" @click="clearAdminSig">清除</el-button>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
 
@@ -236,6 +250,7 @@ import {
   type AdminUserBrief,
   type AdminUserDetail,
 } from '@/services/admin'
+import { request } from '@/services/http'
 import ModuleWorkspace from '@/components/ModuleWorkspace.vue'
 
 const route = useRoute()
@@ -273,6 +288,9 @@ const standardDepartment = ref('')
 const standardKeyword = ref('')
 const userKeyword = ref('')
 const saving = ref(false)
+const adminSigPreview = ref('')
+const adminSigBusy = ref(false)
+const adminSigInput = ref<HTMLInputElement | null>(null)
 
 const scopeHint = computed(() => {
   const t = form.value?.dataScope.scopeType
@@ -327,6 +345,49 @@ async function selectUser(id: number) {
   standardDepartment.value = detail.standardAuthorization.department
   detail.standardAuthorization.authorizedItemIds.forEach((sid) => (standardItemSet[sid] = true))
   standardKeyword.value = ''
+  adminSigPreview.value = ''
+  try {
+    const sig = await request<{ dataUri?: string }>(`/api/admin/users/${id}/signature-image`)
+    if (selectedId.value === id) adminSigPreview.value = sig?.dataUri || ''
+  } catch { /* ignore */ }
+}
+async function onAdminSigChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !form.value || adminSigBusy.value) return
+  adminSigBusy.value = true
+  try {
+    const dataUri = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result || ''))
+      reader.onerror = () => reject(new Error('读取签名文件失败'))
+      reader.readAsDataURL(file)
+    })
+    const res = await request<{ dataUri: string }>(`/api/admin/users/${form.value.id}/signature-image`, {
+      method: 'POST',
+      body: JSON.stringify({ dataUri }),
+    })
+    adminSigPreview.value = res?.dataUri || ''
+    ElMessage.success('用户手写签名图片已保存')
+  } catch (e) {
+    ElMessage.error(e instanceof Error ? e.message : '上传签名失败')
+  } finally {
+    input.value = ''
+    adminSigBusy.value = false
+  }
+}
+async function clearAdminSig() {
+  if (!form.value || adminSigBusy.value) return
+  adminSigBusy.value = true
+  try {
+    await request(`/api/admin/users/${form.value.id}/signature-image`, { method: 'DELETE' })
+    adminSigPreview.value = ''
+    ElMessage.success('签名图片已清除')
+  } catch (e) {
+    ElMessage.error(e instanceof Error ? e.message : '清除失败')
+  } finally {
+    adminSigBusy.value = false
+  }
 }
 
 function moduleChecked(m: (typeof permModules)[number]) {

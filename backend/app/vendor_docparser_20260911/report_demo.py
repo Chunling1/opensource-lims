@@ -13,34 +13,34 @@ class ReportConfig:
         'LAB': {
             'context': {
                 'CMAText': '',  # CMA证书编号，留空则不显示
-                'CNASText': '中国认可\n国际互认\n检测\nTESTING\nCNAS L1045',  # CNAS证书信息，留空则不显示
+                'CNASText': '中国认可\n国际互认\n检测\nTESTING\nCNAS L00000',  # CNAS证书信息，留空则不显示
                 # 封面底部
-                'CoverFooter': '示  例  检  测  科  技  有  限  公  司\nExample Testing Lab Co., Ltd.',
+                'CoverFooter': '开  源  示  例  检  测  实  验  室\nOpen-LIMS Example Testing Lab',
                 # 首页页眉
-                'PageHeader': '\n\n示例检测机构\nExample Testing Lab Co., Ltd.',
+                'PageHeader': '\n\n开源示例检测实验室\nOpen-LIMS Example Testing Lab',
                 'BusinessTel': '400-000-0001  400-000-0002',  # 业务电话
                 'Fax': '400-000-0001',  # 传真
-                'Email': 'lab@example.com  lab@example.com',  # E-mail
+                'Email': 'lab@openlims.net',  # E-mail
             },
             'category': {
                 'Product': {},
                 'Sampling': {},
                 'Engineering': {},
-                'Inspection': {'CNASText': '中国认可\n国际互认\n检验\nINSPECTION\nCNAS IB0222'},
-                'Calibration': {'CNASText': '中国认可\n国际互认\n校准\nCALIBRATION\nCNAS L1045'},
+                'Inspection': {'CNASText': '中国认可\n国际互认\n检验\nINSPECTION\nCNAS IB0000'},
+                'Calibration': {'CNASText': '中国认可\n国际互认\n校准\nCALIBRATION\nCNAS L00000'},
             }
         },
         'NCSA': {
             'context': {
-                'CMAText': '220020344460',  # CMA证书编号，留空则不显示
-                'CNASText': '中国认可\n国际互认\n检测\nTESTING\nCNAS L1045',  # CNAS证书信息，留空则不显示
+                'CMAText': '202600000001',  # CMA证书编号（12位示例编号），留空则不显示
+                'CNASText': '中国认可\n国际互认\n检测\nTESTING\nCNAS L00000',  # CNAS证书信息，留空则不显示
                 # 封面底部
-                'CoverFooter': '示  例  检  测  科  技  有  限  公  司\nExample Testing Lab Co., Ltd.\n（国家空调设备质量检验检测中心）\n(National Center of Quality Inspection and Testing for Air Conditioning Equipment)',
+                'CoverFooter': '开  源  示  例  检  测  实  验  室\nOpen-LIMS Example Testing Lab\n（开源示例专业检测中心）\n(Open-LIMS Example Testing Center)',
                 # 首页页眉
-                'PageHeader': '示例检测机构\nExample Testing Lab Co., Ltd.\n国家空调设备质量检验检测中心\nNational Center of Quality Inspection and Testing for Air Conditioning Equipment',
+                'PageHeader': '开源示例检测实验室\nOpen-LIMS Example Testing Lab\n开源示例专业检测中心\nOpen-LIMS Example Testing Center',
                 'BusinessTel': '400-000-0001  400-000-0002',  # 业务电话
                 'Fax': '400-000-0001',  # 传真
-                'Email': 'lab@example.com  lab@example.com',  # E-mail
+                'Email': 'lab@openlims.net',  # E-mail
             },
             'category': {
                 'Product': {},

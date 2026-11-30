@@ -190,6 +190,10 @@ def report_artifact(report_no):
                 raw, state = cached_pdf(report)
                 if raw is None:
                     return jsonify(code=202, message=state.get('message'), data=state), 202
+                sig_images = (report.detail or {}).get('signatureImages')
+                if sig_images and request.args.get('raw') != '1':
+                    from ..user_signatures import stamp_report_signatures_on_pdf
+                    raw = stamp_report_signatures_on_pdf(raw, sig_images)
                 return pdf_response(dict(kind='current-preview', raw=raw), report_no, download)
             state = status(report) if can_preview or can_download else {}
             return ok(dict(kind='preview', versionId=None, flowId=None, label='当前内容（未签章）',
@@ -204,6 +208,11 @@ def report_artifact(report_no):
         artifact['canDownload'] = allowed('report.pdf.download')
         if file_request and not artifact['canDownload' if download else 'canPreview']:
             return fail('无报告原件预览或下载权限', 403)
+    if file_request and not signed and artifact.get('raw') and request.args.get('raw') != '1':
+        sig_images = (report.detail or {}).get('signatureImages')
+        if sig_images:
+            from ..user_signatures import stamp_report_signatures_on_pdf
+            artifact['raw'] = stamp_report_signatures_on_pdf(artifact['raw'], sig_images)
     return pdf_response(artifact, report_no, download) if file_request else ok(artifact)
 
 

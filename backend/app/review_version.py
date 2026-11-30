@@ -23,12 +23,18 @@ def freeze_ready_preview(report, actor):
         raise ValueError('请先生成当前完整报告预览，成功后再完成检测。' + str(state.get('message') or ''))
     require_confirmation(report, snapshot, hashlib.sha256(raw).hexdigest())
     current = db.session.get(ReportDocumentVersion, report.current_document_version_id) if report.current_document_version_id else None
+    if current is None:
+        current = (ReportDocumentVersion.query
+                   .filter_by(report_no=report.report_no, output_kind='official')
+                   .order_by(ReportDocumentVersion.version_no.desc(), ReportDocumentVersion.id.desc())
+                   .first())
     if (current and current.report_no == report.report_no
             and current.output_kind == 'official' and current.source_hash == fingerprint):
         from .platform.file_vault import read_file_bytes
         current_raw = read_file_bytes(current.pdf_file, current.pdf_data)
         if (current_raw and hashlib.sha256(current_raw).hexdigest() == current.sha256
                 and current.sha256 == hashlib.sha256(raw).hexdigest()):
+            report.current_document_version_id = current.id
             return current
     profile = select_profile(report)
     number = (db.session.query(func.max(ReportDocumentVersion.version_no)).filter_by(

@@ -25,6 +25,7 @@ def content_snapshot(snapshot):
             signatures.pop('批准', None)
             if not signatures:
                 detail.pop('signatures', None)
+        detail.pop('signatureImages', None)
         detail.pop('projectWorkflowSkips', None)
         # Acknowledgement bookkeeping is not rendered; actual seal and standard
         # values remain in rawSample/checkInput/template and are still compared.

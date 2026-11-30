@@ -923,7 +923,7 @@ def activate_capability_batch(batch_id: int) -> CapabilityImportBatch:
         item.auth_kind = _remove_auth_kind(item.auth_kind or "", "CNAS")
     entries = CapabilityEntry.query.filter_by(batch_id=batch.id).all()
     for entry in entries:
-        if (entry.raw_cells or {}).get('parameterSupersededBy'):
+        if isinstance(entry.raw_cells, dict) and entry.raw_cells.get('parameterSupersededBy'):
             entry.active = False
             continue
         entry.active = True
@@ -973,7 +973,7 @@ def activate_confirmed_capability_entries(
     if len(entries) != len(ids):
         raise ValueError("部分能力记录不存在或不属于当前批次")
     for entry in entries:
-        if (entry.raw_cells or {}).get('parameterSupersededBy'):
+        if isinstance(entry.raw_cells, dict) and entry.raw_cells.get('parameterSupersededBy'):
             raise ValueError(f'能力记录 {entry.id} 已有新修订，不能重新启用历史记录')
         if entry.mapping_status != "confirmed" or not entry.departments:
             raise ValueError(f"能力记录 {entry.id} 的部门映射尚未确认")

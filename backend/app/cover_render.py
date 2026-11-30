@@ -69,7 +69,7 @@ def select_templates(center, report_type):
     if "检验" in rt or "检查" in rt:  # 仅院级
         return (_find("*检验报告封面-示例中心*.docx"), _find("*检验（检查）报告首页*.docx", "*检验*报告首页*.docx"))
     if "抽样" in rt:
-        return (_find(f"*封面-{cover_center}-抽样报告.docx", "*封面-空调中心-抽样报告.docx"),
+        return (_find(f"*封面-{cover_center}-抽样报告.docx", "*封面-示例中心-抽样报告.docx"),
                 _find(f"{homepage_center}-抽样报告首页*.docx", "示例中心-抽样报告首页*.docx"))
     return (_find(f"*封面-{cover_center}-产品报告.docx", "*封面-示例中心-产品报告.docx"),
             _find(f"{homepage_center}-产品报告首页*.docx", "示例中心-产品报告首页*.docx"))
