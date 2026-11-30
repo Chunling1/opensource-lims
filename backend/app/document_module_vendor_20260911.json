@@ -28,7 +28,7 @@
     "assets/templates/LAB-Report-Sampling-EN-Standard-202609_tpl.docx": "ac8062e7640728b15df241c17b7b20a5e26a05911fc7c498e1d0064f0c38cac2",
     "entrust_demo.py": "e4bb6490edf7ca37f7a6c9bb5eaa2a0323653e5b929abcfdea400be5571e4c7a",
     "pdf_demo.py": "089ddf087481e879a5cee78981a6aa48795a77d7ac4d793857f3622b030d5cdf",
-    "pdf_helper.py": "57fae946c914b606330bd6c8a895c2616d49660f812083022501b77d73f4c72f",
+    "pdf_helper.py": "d2cb0552f18e861554d4054525541184a67b1c031d894b53beb0fa795e3d9c98",
     "record_demo.py": "c7c231249e5583bdcbf3edd0fa08c6878d894165d46f4a33bf2de7b6b6145145",
     "report_demo.py": "c2e4feac386acddfc0f2dd5e94f437527ef3d59442664f1ad034ebc68bdc8b30",
     "template_helper.py": "dd6c712f0f411eaf4e8dac83bfbd3926aeca3a0c7dd1d50c5ed82e638af3724f",

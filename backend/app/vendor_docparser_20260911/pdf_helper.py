@@ -30,8 +30,12 @@ def resolve_runtime_font(kind: str) -> Path:
             r"C:\Windows\Fonts\simsun.ttc",
             r"C:\Windows\Fonts\msyh.ttc",
             "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+            "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
             "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
             "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+            "/usr/share/fonts/truetype/arphic/uming.ttc",
+            "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
             "/System/Library/Fonts/Supplemental/Songti.ttc",
         ]
     else:
@@ -82,6 +86,8 @@ class PdfTextWriter:
         for font_name, font_path in fonts_config.items():
             if isinstance(font_path, tuple):
                 pdfmetrics.registerFont(TTFont(font_name, str(font_path[0]), subfontIndex=font_path[1]))
+            elif str(font_path).lower().endswith(".ttc"):
+                pdfmetrics.registerFont(TTFont(font_name, str(font_path), subfontIndex=0))
             else:
                 pdfmetrics.registerFont(TTFont(font_name, str(font_path)))
         self._supported_code_points = {

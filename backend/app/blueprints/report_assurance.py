@@ -13,6 +13,7 @@ from ..security import require_auth
 from ..audit import add_operation_audit
 from ..applications.report_lifecycle import get_authorized_report_for_view
 from ..platform.file_vault import read_file_bytes
+from ..storage import StorageError
 from ..functions.esign_service import EsignV3Client, EsignServiceError, batch_sign_url_for_user
 from .business_supplement import roster_identity
 
@@ -90,7 +91,10 @@ def resolve_artifact(report, *, metadata_only=False, original=False):
         if metadata_only:
             return dict(kind='signed', flowId=signed.id, versionId=signed.report_document_version_id,
                         sha256=signed.signed_sha256, label=label, sealed=sealed)
-        raw = read_file_bytes(signed.signed_file) if signed.signed_file else None
+        try:
+            raw = read_file_bytes(signed.signed_file) if signed.signed_file else None
+        except (FileNotFoundError, OSError, StorageError):
+            raw = None
         if not raw or not signed.signed_sha256 or hashlib.sha256(raw).hexdigest() != signed.signed_sha256:
             raise ValueError('签署文件缺失或完整性校验失败；不会生成替代文件，请核查签署文件归档')
         return dict(kind='signed', flowId=signed.id, versionId=signed.report_document_version_id,
@@ -114,7 +118,10 @@ def resolve_artifact(report, *, metadata_only=False, original=False):
         return dict(kind='controlled', versionId=version.id, flowId=None, sha256=version.sha256,
                     preview={'notices': [w for w in (version.warnings or []) if is_saved_generation_notice(w)]},
                     label='报告原件（未签字、未盖章）' if original else '当前受控正式版本 V' + str(version.version_no))
-    raw = read_file_bytes(version.pdf_file, version.pdf_data)
+    try:
+        raw = read_file_bytes(version.pdf_file, version.pdf_data)
+    except (FileNotFoundError, OSError, StorageError):
+        raw = None
     if not raw or not version.sha256 or hashlib.sha256(raw).hexdigest() != version.sha256:
         raise ValueError('受控版本文件缺失或完整性校验失败')
     return dict(kind='controlled', versionId=version.id, flowId=None, sha256=version.sha256,
