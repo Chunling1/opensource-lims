@@ -243,7 +243,8 @@ def _find_role_anchor_rect(page, role: str):
     prose_y = set()
     for bucket, line_words in by_line.items():
         joined = "".join(str(x[4]) for x in line_words)
-        if any(bad in joined for bad in ("无效", "仲裁", "无主检")):
+        if (any(bad in joined for bad in ("无效", "仲裁", "无主检", "归档", "电子签章", "示例实验室", "书面批准", "未经"))
+                or (len(joined) > 28 and "：" not in joined and ":" not in joined)):
             prose_y.add(bucket)
     for w in words:
         if round(w[1] / 5.0) not in prose_y:
@@ -303,6 +304,13 @@ def stamp_report_signatures_on_pdf(pdf_bytes: bytes, signature_images: dict[str,
     modified = False
     try:
         for page in doc:
+            compact_page = re.sub(r"\s+", "", page.get_text() or "")
+            if ("注意事项" in compact_page and "NOTICE" in compact_page
+                    and not any(tok in compact_page for tok in (
+                        "ChiefTester", "Verification", "Approval",
+                        "Calibratedby", "Checkedby", "Approvedby",
+                    ))):
+                continue
             pw, _ph = page.rect.width, page.rect.height
             for role, png_bytes in decoded.items():
                 anchor = _find_role_anchor_rect(page, role)
