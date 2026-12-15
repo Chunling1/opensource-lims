@@ -591,7 +591,7 @@ def _add_page_field(paragraph, field_name):
         run._r.append(node)
 
 
-def _configure_document(doc, values):
+def _configure_document(doc, values, *, page_fields=True):
     section = doc.sections[0]
     section.page_width = Cm(21)
     section.page_height = Cm(29.7)
@@ -611,6 +611,8 @@ def _configure_document(doc, values):
     p.text = ""
     r = p.add_run(f"样品编号：{values.get('sampleNo') or ''}")
     _set_run_font(r, size=8.5, bold=True)
+    if not page_fields:
+        return
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -775,10 +777,10 @@ def _add_photos_page(doc, report, content):
         _set_run_font(run, size=8)
 
 
-def build_center_b_document(report, content):
+def build_center_b_document(report, content, *, page_fields=True):
     values = report_values(report)
     doc = Document()
-    _configure_document(doc, values)
+    _configure_document(doc, values, page_fields=page_fields)
     _add_home_page(doc, values)
     _add_results_page(doc, content)
     _add_photos_page(doc, report, content)
@@ -791,19 +793,23 @@ def build_document(report, content, profile, output_kind="official"):
     from . import docparser_field_only
     if docparser_field_only.applies_to(report):
         blob, _audit = docparser_field_only.render_preview(report)
-    elif profile and profile.code == CENTERB_PROFILE["code"]:
-        blob = build_center_b_document(report, content)
-    else:
-        blob = build_cover_from_template(report)
-        if not blob:
-            blob = build_center_b_document(report, content)
-        elif content.get("resultGroups"):
-            doc = Document(BytesIO(blob))
-            _add_results_page(doc, content)
-            bio = BytesIO()
-            doc.save(bio)
-            blob = bio.getvalue()
-    return blob
+        return blob
+    return _legacy_document(report, content, profile)[0]
+
+
+def _legacy_document(report, content, profile, *, for_pdf=False):
+    # The generated layout has a home page, not a separate cover. Page totals
+    # for PDF are only known after merging the selected attachments.
+    blob = None if _profile_code(profile) == CENTERB_PROFILE["code"] else build_cover_from_template(report)
+    if not blob:
+        return build_center_b_document(report, content, page_fields=not for_pdf), True
+    if content.get("resultGroups"):
+        doc = Document(BytesIO(blob))
+        _add_results_page(doc, content)
+        bio = BytesIO()
+        doc.save(bio)
+        blob = bio.getvalue()
+    return blob, False
 
 
 def _raw_record_pdfs(report_no):
@@ -957,7 +963,8 @@ def _generated_front_matter_pdf(report, profile):
     """
     if _profile_code(profile) == CENTERB_PROFILE["code"]:
         content = content_dict(report)
-        return _first_pdf_pages(docx_to_pdf(build_document(report, content, profile)), 1)
+        front = build_center_b_document(report, content, page_fields=False)
+        return _first_pdf_pages(docx_to_pdf(front), 1)
 
     parts = build_cover_parts(report)
     if not parts:
@@ -1062,20 +1069,27 @@ def _compose_complete_report_pdf(report):
         return add_top_right_page_numbers(
             pdf_blob,
             skip_first_page=_profile_code(profile) != CENTERB_PROFILE["code"],
+            generated_pages=1 if _profile_code(profile) == CENTERB_PROFILE["code"] else 0,
             report_no=report.report_no,
         ), warnings
 
     content = content_dict(report)
-    docx_blob = build_document(report, content, profile)
+    docx_blob, generated = _legacy_document(report, content, profile, for_pdf=True)
     pdf_blob = docx_to_pdf(docx_blob)
     if not pdf_blob:
         raise RuntimeError("WPS/LibreOffice 转换不可用，未生成报告首页 PDF")
+    generated_pages = 0
+    if generated:
+        import fitz
+        with fitz.open(stream=pdf_blob, filetype="pdf") as source:
+            generated_pages = source.page_count
     selected_pdfs = _selected_other_attachment_pdfs(report, strict_wps=True)
     if selected_pdfs:
         pdf_blob = merge_pdf_bytes([pdf_blob, *selected_pdfs])
     return add_top_right_page_numbers(
         pdf_blob,
-        skip_first_page=_profile_code(profile) != CENTERB_PROFILE["code"],
+        skip_first_page=not generated,
+        generated_pages=generated_pages,
         report_no=report.report_no,
     ), warnings
 

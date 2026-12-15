@@ -486,7 +486,7 @@ def _report_number_line_metrics(page, report_no):
     return None
 
 
-def add_top_right_page_numbers(pdf_bytes, skip_first_page=True, report_no=""):
+def add_top_right_page_numbers(pdf_bytes, skip_first_page=True, report_no="", *, generated_pages=0):
     """Overlay bilingual page numbers on the report-number row.
 
     The physical cover remains blank when ``skip_first_page`` is true. Chinese
@@ -506,14 +506,17 @@ def add_top_right_page_numbers(pdf_bytes, skip_first_page=True, report_no=""):
         total = document.page_count - start_index
         default_metrics = None
         for page in document:
-            default_metrics = _report_number_line_metrics(page, report_no) or default_metrics
+            if page.number >= generated_pages:
+                default_metrics = _report_number_line_metrics(page, report_no) or default_metrics
         # The fallback matches the approved report home-page header geometry.
         default_metrics = default_metrics or (91.5, 9.95, 56.7)
         for physical_index in range(start_index, document.page_count):
             page = document[physical_index]
-            baseline, font_size, left_margin = (
-                _report_number_line_metrics(page, report_no) or default_metrics
-            )
+            if physical_index < generated_pages:
+                # Generated tables start at 1.35 cm. Keep numbering in the header band.
+                baseline, font_size, left_margin = 24.5, 8.5, 44.0
+            else:
+                baseline, font_size, left_margin = _report_number_line_metrics(page, report_no) or default_metrics
             page_number = physical_index - start_index + 1
             pieces = (
                 ("第 ", simsun_font, "ReportPageNoSimSun", simsun_path),

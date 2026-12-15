@@ -118,6 +118,7 @@ def test_offline_real(isolated_app, isolated_client, scenario_factory, monkeypat
             "department": "综合材料室",
             "project": "拉伸强度、氧指数",
             "detail": {
+                "summary": [{"title": "送样信息", "fields": [["样品名称", "复合材料板"]]}],
                 "rawSample": {
                     "sampleName": "复合材料板",
                     "testDept": "综合材料室",
@@ -215,6 +216,14 @@ def test_offline_real(isolated_app, isolated_client, scenario_factory, monkeypat
     assert save_resp.status_code == 200
     assert save_resp.get_json()["code"] == 0, save_resp.get_json()["message"]
 
+    if not original_word:
+        item = {"name": "拉伸强度", "condition": "测试", "unit": "MPa", "value": "32.75"}
+        content = isolated_client.put(
+            f"/api/reports/{report_no}/document-content?view=data_entry",
+            headers=hdr,
+            json={"resultGroups": [{"name": item["name"], "items": [item]}]},
+        ).get_json()
+        assert content["code"] == 0, content
     if original_word:
         original=isolated_client.get(f"/api/reports/{report_no}/authoring-template",headers=hdr)
         assert original.data[:2]==b'PK',original.get_json(silent=True)
@@ -247,6 +256,16 @@ def test_offline_real(isolated_app, isolated_client, scenario_factory, monkeypat
     assert prev_resp.mimetype == "application/pdf", prev_resp.get_json()
     with pymupdf.open(stream=prev_resp.data, filetype='pdf') as preview:
         assert len(preview) >= 1
+        if not original_word:
+            assert "复合材料板" in "".join(preview[0].get_text().split())
+            assert any(page.search_for("32.75") for page in preview)
+            for index, page in enumerate(preview, start=1):
+                compact = "".join(page.get_text().split())
+                assert compact.count("页共") == 1, compact
+                assert f"(Page{index}of{len(preview)})" in compact
+                label, = page.search_for("(Page")
+                assert label.y1 < 38
+                assert not any(label.intersects(value) for value in page.search_for("32.75"))
         if original_word:
             text = ''.join(page.get_text() for page in preview)
             assert '正文检测结果' in ''.join(text.split())
