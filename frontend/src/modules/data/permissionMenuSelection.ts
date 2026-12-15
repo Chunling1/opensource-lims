@@ -9,6 +9,8 @@ const menus = new Map(modules.flatMap((module) => [
     .map((page) => [page.permission, page.name] as const),
 ]))
 
+menus.set('entrust.agreement.view', '合同登记')
+
 // Only these verified page-implied actions may disappear from the editor.
 // Future independent action permissions must remain explicitly configurable.
 const pageActions = new Set([

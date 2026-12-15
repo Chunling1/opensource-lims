@@ -18,6 +18,9 @@ const originalPages = new Set(modules.flatMap(module=>module.pages.map(page=>pag
 export const unconnectedPages = new Map<string,string>([
   ...['monthly_calibration_plan','supplier_evaluation','reference_material','consumables','test_environment','daily_affairs','daily_affairs_approval'].map(key=>[`/inspection/quality/${key}`,'现平台接口目录尚无此页面对应的业务维护接口，暂不可操作；不会显示演示记录。'] as [string,string]),
   ...['runtime_parameters','approval_settings','project_workflow','logs','sms_settings','integration_erp','report_template','auto_collection'].map(key=>[`/inspection/system/${key}`,'此设置页面尚未建立与现平台一致的读取、保存契约，暂不可操作；不会保存到浏览器或显示演示日志。'] as [string,string]),
+  ...['basic','deadlines','controls','defaults','equipment','environment','parameters','numbering'].map(key=>[
+    '/system/projects/classification/'+key,'旧版分类设置尚未接入独立维护接口，请使用检测项目管理。'
+  ] as [string,string]),
   ...modules.filter(m=>m.key==='statistics').flatMap(m=>m.pages.map(p=>[p.path,'此统计页面尚未接入现平台统计口径和接口，暂不可查询；不会显示演示结果。'] as [string,string])),
   ...['finance_reports','finance_statistics'].map(key=>[`/inspection/finance/${key}`,'此财务报表尚未接入现平台统计接口，暂不可查询；不会显示演示金额。'] as [string,string]),
 ])

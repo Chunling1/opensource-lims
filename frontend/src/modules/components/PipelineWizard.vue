@@ -334,6 +334,14 @@
               <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目名称</label><div class="col"><el-input v-model="sampleEntrust.projectName" /></div></div></div>
               <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人</label><div class="col"><el-input v-model="sampleEntrust.consignor" /></div></div></div>
               <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人电话</label><div class="col"><el-input v-model="sampleEntrust.consignorPhone" /></div></div></div>
+              <div v-if="sampleEntrust.contractNo || sampleConfirmedContractNo || administratorEditing" class="col-12 col-lg-6">
+                <label class="form-label">关联合同</label>
+                <ContractSelection :model-value="sampleEntrust.contractNo" :selected="sampleSelectedContract" :disabled="!canSelectSampleContract || submitting" @picked="onSampleContractSelected" />
+              </div>
+              <div v-if="sampleConfirmedContractNo" class="col-12 col-lg-6">
+                <label class="form-label">已确认合同编号</label>
+                <el-input :model-value="sampleConfirmedContractNo" disabled />
+              </div>
               <div class="col-12"><label class="form-label d-block">合同甲方</label><CustomerPicker v-model="sampleEntrust.contractPartyA" label="样品合同甲方" allow-manual :disabled="readOnly || !modelValue || sampleContractPartyALocked" /></div>
               <div class="col-12"><label class="form-label d-block">其他甲方（付款方）</label><CustomerPicker v-model="sampleEntrust.otherPartyA" label="样品其他甲方（付款方）" allow-manual :disabled="readOnly || !modelValue" /></div>
               <div class="col-12"><label class="form-label d-block">委托单位</label><CustomerPicker v-model="sampleEntrust.client" label="样品委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickSampleClient" /></div>
@@ -1322,7 +1330,8 @@ const sampleReportNo = computed(() => {
     if (s.reportCategory === '分项') return `${s.baseReportNo}-${s.subSuffix || '▢'}`
     return `${s.baseReportNo}${DERIVE_SUFFIX[s.reportCategory] || ''}`
   }
-  // 已保存的样品继续沿用固定样品号，仅按当前报告标题预览新的报告编号前缀。
+  // A persisted derivative must keep its parent's prefix even if its legacy snapshot lacks category.
+  if (effectiveReportNo.value && /(?:-\d+|\(E\)|BC)$/.test(effectiveReportNo.value.replace(/^[^-]+-[^-]+-\d+/, ''))) return effectiveReportNo.value
   if (effectiveReportNo.value && s.centerPrefix) return `${s.centerPrefix}-${effectiveReportNo.value.slice(effectiveReportNo.value.indexOf('-') + 1)}`
   if (props.changeReportNo) return props.changeReportNo
   if (activeSavedReportNo.value) return activeSavedReportNo.value

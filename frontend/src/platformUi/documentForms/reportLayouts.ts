@@ -18,6 +18,7 @@ const sampling = new Set(['InspectedUnit','SampleArrivalDate','SamplingDate','Sa
 
 export function useLayouts(s:Sample, open:()=>boolean, loading:Ref<boolean>) {
   const options=ref<Version[]>([]), issue=ref(''), waiting=ref(false)
+  const enabled=ref(false)
   let epoch=0
   let cache:Record<string,Record<string,string>>={}
   const matches=computed(()=>s.reportCategory!=='普通'?[]:options.value.filter(v=>
@@ -51,7 +52,10 @@ export function useLayouts(s:Sample, open:()=>boolean, loading:Ref<boolean>) {
     if(!open()||loading.value)return
     waiting.value=true
     try {
-      if(!(await formStatus())?.enabled)return
+      const status=await formStatus()
+      if(run!==epoch)return
+      enabled.value=!!status?.enabled
+      if(!enabled.value)return
       const r=await layouts<{items:Version[]}>('options',s.layoutBinding?{versionId:s.layoutBinding.versionId}:{})
       if(run===epoch)options.value=r.items
     }catch(e){
@@ -63,6 +67,8 @@ export function useLayouts(s:Sample, open:()=>boolean, loading:Ref<boolean>) {
   watch([open,loading],refresh,{immediate:true,flush:'post'})
   watch(()=>[s.schemeCode,s.schemeName,s.testDept,s.reportCategory],reconcile,{flush:'post'})
   function validate(){
+    // An optional service discovery must not lock an unbound local sample.
+    if(!enabled.value && !s.layoutBinding)return ''
     if(waiting.value)return '请等待报告模板加载完成'
     if(s.schemeCode && issue.value)return issue.value
     if(s.layoutBinding && (!selected.value||issue.value))return issue.value||'请核对样品绑定的模板'
