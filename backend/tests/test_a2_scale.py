@@ -8,11 +8,11 @@ from app.models import Report, Entrust, OperationAudit
 from test_list_query_prototype import prototype_mysql_app, mysql_server
 
 
-def test_audit_scale(prototype_mysql_app):
+def test_audit_scale(prototype_mysql_app, tmp_path):
     from testkit.factories import ScenarioFactory
     from app.security import issue_token
     from app.applications.report_lifecycle.query_details import STAGES
-    evidence=Path('/mnt/d/lims-perf-qa/evidence/a2-scale.json')
+    evidence=tmp_path / Path('a2-scale.json')
     result={'synthetic':True,'productionConnected':False,'baseAudits':13098,'groups':[],
             'fixture':{'reports':257,'entrusts':26,'auditKinds':['report','entrust','other'],
                        'successRatio':'9/10','latestRule':'ID; timestamps deliberately repeat and disagree with ID',

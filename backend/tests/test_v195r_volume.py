@@ -7,10 +7,10 @@ from app.extensions import db
 from app.models import Report,Entrust,OperationAudit
 from test_list_query_prototype import prototype_mysql_app,mysql_server
 
-def test_report_volume(prototype_mysql_app):
+def test_report_volume(prototype_mysql_app, tmp_path):
  from testkit.factories import ScenarioFactory
  from app.security import issue_token
- evidence=Path('/mnt/d/lims-perf-qa/evidence/v195r-volume.json')
+ evidence=tmp_path / Path('v195r-volume.json')
  result={'synthetic':True,'productionConnected':False,'groups':[],'fallbacks':[],'maxExecutionTimeMs':120000,'auditsPerReport':51}
  def save():evidence.write_text(json.dumps(result,ensure_ascii=False,indent=2,default=str))
  class Logs(logging.Handler):
