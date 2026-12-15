@@ -680,6 +680,12 @@ def _execute_report_action(
             integrity_error = sealed_file_integrity_error(flow)
             if integrity_error:
                 return ReportCommandResult(1, integrity_error)
+        else:
+            from ...models import ReportDocumentVersion
+            version_id = report.approved_document_version_id or report.current_document_version_id
+            version = db.session.get(ReportDocumentVersion, version_id) if version_id else None
+            if not version or version.report_no != report.report_no:
+                return ReportCommandResult(1, '当前报告没有对应的正式文档版本，不能归档')
         from ...report_date_policy import report_date_error
         date_error = report_date_error(report, "archive", business_today())
         if date_error:

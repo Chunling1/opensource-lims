@@ -21,7 +21,6 @@ def test_mysql_executes_global_filters_and_page_projection(mysql_server,tmp_path
     app=create_app(config)
     with app.app_context():
         db.create_all()
-        metadata.create_all(db.engine)
         factory=ScenarioFactory();dept=factory.department();user=factory.user(dept,role_key='admin',account='admin')
         db.session.add(Entrust(entrust_no='WT',project_name='项目',info={'handler':'经办人'}))
         for i in range(25):

@@ -95,7 +95,6 @@ def prototype_mysql_app(mysql_server,tmp_path):
     app= create_app(config)
     with app.app_context():
         db.create_all()
-        metadata.create_all(db.engine)
     yield app
     with app.app_context():db.session.remove();db.engine.dispose()
 

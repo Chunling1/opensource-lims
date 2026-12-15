@@ -10,7 +10,9 @@ export const flowDateFields = [
 export type FlowDateKey = typeof flowDateFields[number]['key']
 export interface FlowDateRange { from: string; to: string }
 export function flowDateEnabled(key: FlowDateKey, status?: string) {
-  if (!status) return flowDateFields.some(field => field.key === key)
+  // The UI sends an empty selection for all stages. An omitted filter has no active dates.
+  if (status === '') return flowDateFields.some(field => field.key === key)
+  if (!status) return false
   const idx = (flowStates as readonly string[]).indexOf(status)
   const field = flowDateFields.find(item => item.key === key)
   return idx >= 0 && !!field && field.stage <= idx
