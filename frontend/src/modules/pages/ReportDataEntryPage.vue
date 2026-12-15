@@ -7,6 +7,9 @@
   <EntryListPresentation v-if="!formOpen || entryPresentation.list.completingFromList" :context="entryPresentation.list" />
   <template v-else>
     <div v-if="detail?.testDataReviewRequired" class="alert alert-warning" role="alert">{{ detail.testDataReviewRequired.message }}</div>
+    <ReportLayoutEntry v-if="selectedNo" :key="selectedNo" :number="selectedNo" :readonly="formReadOnly">
+      <DocumentFormEntry kind="report" :number="selectedNo" :readonly="formReadOnly" />
+    </ReportLayoutEntry>
     <EntryRecordPresentation :context="entryPresentation.record" />
   </template>
   <EsignWorkflowSelector v-if="signingChoiceReport === selectedNo && signingChoiceReport && !entryPresentation.list.completingFromList" :busy="saving" :message="completionFeedback"
@@ -49,6 +52,8 @@ import ConfirmationModal from '../../components/common/ConfirmationModal.vue'
 import {elnDraftSchema,reportPagesSchema} from '../../platformUi/testing/entryAuxiliaryForms'
 import EntryListPresentation from '../../platformUi/testing/EntryListPresentation.vue'
 import EntryRecordPresentation from '../../platformUi/testing/EntryRecordPresentation.vue'
+import ReportLayoutEntry from '../../platformUi/documentForms/ReportLayoutEntry.vue'
+import DocumentFormEntry from '../../platformUi/documentForms/DocumentFormEntry.vue'
 import TemplateToast from '../../components/common/TemplateToast.vue'
 import {createServerPage,fetchListPage,fetchListExport} from '../../platformUi/lists/serverPage'
 import {createEntryPresentation} from '../../platformUi/testing/entryPresentation'
@@ -83,6 +88,7 @@ import { PIPELINE_AVAILABLE, updateTestInfo, completeTestInfo, saveReportPages, 
 import { fetchReportEquipment, searchStdLib, type EquipItem, type StdLibHit } from '@/services/quality'
 import { completePreviewState, completeReportObjectUrl, deleteAttachment, listUploadedAttachments, uploadAttachment, type Attachment, type AttachmentCategory } from '@/services/attachments'
 import { createElnLaunch, fetchElnDraft, fetchElnStatus, type ElnDraftPatch, type ElnReportStatus } from '@/services/eln'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus } from '@/services/integrations'
 import { useSessionStore } from '@/stores/session'
 import EsignWorkflowSelector from '../components/EsignWorkflowSelector.vue'
 import type { EsignWorkflow } from '@/services/pipeline'
@@ -101,6 +107,9 @@ import { equipmentCoversTestIntervals, equipmentValidityText, isLongTermEquipmen
 const route = useRoute()
 const session = useSessionStore()
 const available = PIPELINE_AVAILABLE
+const integrationsStatus = ref(defaultIntegrationsStatus())
+const hasTemplateService = computed(() => integrationsStatus.value.templateService.enabled)
+void fetchIntegrationsStatus().then((res) => { integrationsStatus.value = res }).catch(() => {})
 const pageName = computed(() => String(route.meta.pageName ?? '检测数据录入'))
 const areaName = computed(() => String(route.meta.areaName ?? ''))
 const moduleName = computed(() => String(route.meta.moduleName ?? ''))
@@ -734,6 +743,12 @@ async function loadReferenceData() {
   ])
   if (!formOpen.value || formReadOnly.value || selected.value?.reportNo !== number || epoch !== preparationEpoch || JSON.stringify(t.testIntervals) !== dates) throw new Error('报告或试验日期已变化，请重新刷新')
   authorizedPeople.value = peopleResult
+  if (!formReadOnly.value && !t.primaryTester1Code && peopleResult.testers.length) {
+    const matchedTester = peopleResult.testers.find(
+      (person) => person.code === session.account || (session.userName && person.name === session.userName),
+    )
+    if (matchedTester) t.primaryTester1Code = matchedTester.code
+  }
   equipment.value = equipmentResult.rows
   if (detail.value) detail.value = {...detail.value, rawSample:{...detail.value.rawSample,...references}}
 }
@@ -1198,7 +1213,7 @@ async function persistTestInfo(validateForCompletion: boolean, completing = fals
     const selectedEquipment = equipment.value.filter((item) => t.equipmentIds.includes(item.id))
     const invalidEquipment = selectedEquipment.filter((item) => !equipmentCoversIntervals(item))
     if (validateForCompletion && (selectedEquipment.length !== t.equipmentIds.length || invalidEquipment.length)) {
-      const message = '所选仪器设备已失效或校准有效期不能覆盖全部试验区间，请重新选择'
+      const message = '所选仪器设备当前不可用，请重新选择'
       if (completing) completionFeedback.value = message
       ElMessage.warning(message)
       return false
@@ -1242,8 +1257,8 @@ async function persistTestInfo(validateForCompletion: boolean, completing = fals
     if (validateForCompletion) {
       const all = JSON.stringify(savedInfo.checks ?? [])
       checksDanger.value = all.includes('danger') || all.includes('不在库内')
-      checksText.value = checksDanger.value ? '三库校验：存在不通过项（标准不在库/仪器失效），完成后将标记超范围' : '三库校验：通过'
-      if (!completing) ElMessage.success('检测数据已保存，三库校验已完成')
+      checksText.value = checksDanger.value ? '必填项校验：存在未通过项' : '必填项校验：通过'
+      if (!completing) ElMessage.success('检测数据已保存，必填项校验已完成')
     } else {
       checksDanger.value = false
       checksText.value = '检测数据草稿已保存；保存并完成检测时再执行完整校验。'
@@ -1444,7 +1459,7 @@ const reportFilesSchema:FormSchema<typeof t>={sections:[{id:'report-files-eln',t
 {id:'report-upload-section',title:'完整报告与附件',fields:[{id:'report-upload-0',label:"完整报告",control:'custom',slot:'upload-0'},{id:'report-upload-1',label:"其他附件",control:'custom',slot:'upload-1'},{id:'report-upload-2',label:"原始记录",control:'custom',slot:'upload-2'}]},
 {id:'report-files-composition',title:"报告合成说明",fields:[],slot:'composition'},
 {id:'report-attachment-lists',title:'附件记录',fields:[{id:'report-list-0',label:'附件列表',ownLabel:true,width:'col-12',control:'custom',slot:'list-0',visible:()=>completedReportAttachments.value.length>0},{id:'report-list-1',label:'附件列表',ownLabel:true,width:'col-12',control:'custom',slot:'list-1',visible:()=>supersededReportAttachments.value.length>0},{id:'report-list-2',label:'附件列表',ownLabel:true,width:'col-12',control:'custom',slot:'list-2',visible:()=>reportPageAttachments.value.length>0},{id:'report-list-3',label:'附件列表',ownLabel:true,width:'col-12',control:'custom',slot:'list-3',visible:()=>rawRecordAttachments.value.length>0},{id:'report-list-4',label:'附件列表',ownLabel:true,width:'col-12',control:'custom',slot:'list-4',visible:()=>orderedOtherAttachments.value.length>0}],visible:()=>uploaded.value.length>0}]}
-const entryPresentation = createEntryPresentation(reactive({serverPaging:available,entryPage,setEntryQuery,exportEntryRows,entryListState,t,selected,detail,formOpen,formReadOnly,adminEditing,canAdminEdit,toggleAdminEditing,preparationLoading,preparationError,completionFeedback,entryRows,statusOptions,pageName,route,session,isChangePage,isChangeRound,isCalibrationReport,entryStaffDisplay,currentDepartment,reportDetailView,equipment,authorizedPeople,standardOptions,standardLoading,testerOptions,reviewerOptions,approverOptions,documentContent,documentPreflight,supportsExtendedTemplate,uploaded,completedReportAttachments,orderedOtherAttachments,rawRecordAttachments,includedOtherAttachmentIds,reportPageAttachments,previewState,previewReady,elnStatus,elnFinalizedCount,saving,uploading,compositionSaving,attachmentDeleting,returnBusy,nextTick,load,onListSelection,openSelectedForm,canReturnReport,returnToEntrust,undoDataEntryCompletion,equipmentCoversIntervals,equipmentValidityReason,saveDocumentOption,saveDraft,saveAndDone,completeChange,persistTestInfo,refreshLinkedData,regenerateForm,downloadAuthoringTemplate,refreshPreview,persistIncludedOtherAttachments,uploadCompletedReport,uploadOtherAttachment,uploadRawRecord,removeUploadedAttachment,canRemoveAttachment,loadElnStatus,launchEln,prepareElnDraft,elnStatusText,openPages,confirmNoSupplement,toggleOtherAttachment,isOtherIncluded}))
+const entryPresentation = createEntryPresentation(reactive({serverPaging:available,hasTemplateService,entryPage,setEntryQuery,exportEntryRows,entryListState,t,selected,detail,formOpen,formReadOnly,adminEditing,canAdminEdit,toggleAdminEditing,preparationLoading,preparationError,completionFeedback,entryRows,statusOptions,pageName,route,session,isChangePage,isChangeRound,isCalibrationReport,entryStaffDisplay,currentDepartment,reportDetailView,equipment,authorizedPeople,standardOptions,standardLoading,testerOptions,reviewerOptions,approverOptions,documentContent,documentPreflight,supportsExtendedTemplate,uploaded,completedReportAttachments,orderedOtherAttachments,rawRecordAttachments,includedOtherAttachmentIds,reportPageAttachments,previewState,previewReady,elnStatus,elnFinalizedCount,saving,uploading,compositionSaving,attachmentDeleting,returnBusy,nextTick,load,onListSelection,openSelectedForm,canReturnReport,returnToEntrust,undoDataEntryCompletion,equipmentCoversIntervals,equipmentValidityReason,saveDocumentOption,saveDraft,saveAndDone,completeChange,persistTestInfo,refreshLinkedData,regenerateForm,downloadAuthoringTemplate,refreshPreview,persistIncludedOtherAttachments,uploadCompletedReport,uploadOtherAttachment,uploadRawRecord,removeUploadedAttachment,canRemoveAttachment,loadElnStatus,launchEln,prepareElnDraft,elnStatusText,openPages,confirmNoSupplement,toggleOtherAttachment,isOtherIncluded}))
 const elnImportSchema=computed(()=>elnDraftSchema(reactive({elnDraftPatches,elnPatchLabel,displayDraftValue,t,elnSelectedPatches})))
 const reportAddendumSchema=computed(()=>reportPagesSchema({editPages:editPages.value}))
 // END TEMPLATE REPORT ADAPTER

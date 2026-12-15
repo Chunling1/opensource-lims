@@ -28,7 +28,7 @@ COVER_RENDERER_RELEASE = "2026-07-trademark-r1-dates-cn-20261014"
 
 # 报告编号前缀 → 中心名（与模板文件名一致）
 PREFIX_CENTER = {
-    "NCSA": "空调中心", "NCAS": "空调中心",
+    "CENTERB": "示例专业中心",
     "LAB": "示例中心",
 }
 
@@ -468,7 +468,7 @@ def _fill_image(doc, label, b64, values):
 
 
 # 报告编号占位符：兼容旧星号格式（LAB-2025**-0001 / LAB-2026**-**）与
-# 2026 版模板的具体样例格式（LAB-2026YP-0001 / NCSA-2026YP-0001，无星号）。
+# 2026 版模板的具体样例格式（LAB-2026YP-0001 / CENTERB-2026YP-0001，无星号）。
 _RNO_PLACEHOLDER = re.compile(r"[A-Za-z]{2,6}[-－]20\d{2}[A-Za-z]{0,4}[*＊]{0,4}[-－][\d*＊]{2,4}")
 
 

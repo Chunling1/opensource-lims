@@ -36,12 +36,15 @@ it('keeps bilingual labels, month precision and literal notes in the preview', (
   expect(productionDatesText(rows,'CN',true)).toBe('室外机：2026年10月20日（以铭牌为准）\n室内机：2026年9月')
   expect(productionDatesText(rows,'EN',true)).toBe('Outdoor unit: 20 Oct 2026 (以铭牌为准)\nIndoor unit: Sep 2026')
 })
-it('edits, splits, changes precision, adds, deletes and reopens without losing existing values', async () => {
+it('edits, adds rows, changes precision, deletes and reopens without losing existing values', async () => {
   let saved: ProductionDateRow[] = []
   const Host=defineComponent({components:{Editor},setup(){const value=ref('2026-10-20'),items=ref<ProductionDateRow[]>([]);return {value,items,capture:(v:ProductionDateRow[])=>{saved=v;items.value=v}}},template:'<Editor v-model="value" :rows="items" @update:rows="capture" />'})
   const w=mount(Host, {global:{stubs:{WorkflowDatePicker:true}}})
-  await w.findAll('button').find(x=>x.text()==='室内机／室外机')!.trigger('click')
-  expect(saved.map(x=>[x.name,x.value])).toEqual([['室外机','2026-10-20'],['室内机','']])
+  expect(w.text()).not.toContain('室内机／室外机')
+  await w.findAll('button').find(x=>x.text().includes('添加一项'))!.trigger('click')
+  await w.get('[aria-label="第1项对象或部件"]').setValue('批次1')
+  await w.get('[aria-label="第2项对象或部件"]').setValue('批次2')
+  expect(saved.map(x=>[x.name,x.value])).toEqual([['批次1','2026-10-20'],['批次2','']])
   await w.findAll('select')[1]!.setValue('custom')
   expect(saved[1]!.precision).toBe('custom')
   await w.get('[aria-label="生产日期替代字符"]').setValue('未标注')

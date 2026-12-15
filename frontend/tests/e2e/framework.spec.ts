@@ -1,84 +1,115 @@
 import { test, expect } from '@playwright/test'
+import { installMockSession } from './helpers/mockSession'
 
-test('hover pin and Galaxy effective options match the template without losing preferences', async ({ page }) => {
+let pageErrors: string[] = []
+
+test.beforeEach(async ({ page }) => {
+  pageErrors = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+  await installMockSession(page, { strict: true })
+})
+
+test.afterEach(async ({ page }) => {
+  await expect(page.getByText('暂时无法完成操作')).toHaveCount(0)
+  expect(pageErrors).toEqual([])
+})
+
+test('sidebar collapse and Tabler theme settings update layout without losing unsaved input', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 950 })
-  await page.goto('/#/commissions/registration/samples/new?commissionId=demo-wt-1')
-  await page.getByLabel('工程/产品名称', { exact: false }).fill('保留未提交样品')
-  await page.getByRole('button', { name: '打开主题设置' }).click()
-  await page.getByTestId('theme-label-size-sm-hover').click()
-  await page.getByRole('button', { name: '关闭主题设置' }).click()
-  await page.locator('.app-menu').hover()
-  const pin = page.getByRole('button', { name: '固定菜单展开' })
-  await pin.click()
-  await expect(page.locator('html')).toHaveAttribute('data-sidebar-size', 'sm-hover-active')
-  await expect(pin).toBeVisible()
-  await pin.click()
-  await expect(page.locator('html')).toHaveAttribute('data-sidebar-size', 'sm-hover')
-  await page.getByRole('button', { name: '打开主题设置' }).click()
-  await page.getByTestId('theme-label-sidebar-light').click()
-  await page.getByTestId('theme-label-theme-galaxy').click()
-  await expect(page.getByTestId('theme-mode-dark')).toBeChecked()
-  await expect(page.getByTestId('theme-mode-light')).toBeEnabled()
-  await expect(page.getByTestId('theme-sidebar-dark')).toBeChecked()
-  await expect(page.getByTestId('theme-sidebar-light')).toBeEnabled()
-  await page.getByTestId('theme-label-body-img-2').click()
-  await page.getByRole('button', { name: '关闭主题设置' }).click()
-  await expect(page.locator('.page-title-box')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
-  await page.getByRole('button', { name: '打开主题设置' }).click()
-  await page.getByTestId('theme-label-theme-default').click()
-  await expect(page.getByTestId('theme-mode-light')).toBeChecked()
-  await expect(page.getByTestId('theme-sidebar-light')).toBeChecked()
-  await page.getByRole('button', { name: '关闭主题设置' }).click()
-  await expect(page.getByLabel('工程/产品名称', { exact: false })).toHaveValue('保留未提交样品')
-})
+  await page.goto('/#/reports/query')
+  await expect(page.getByTestId('page-heading')).toBeVisible()
+  await expect(page.locator('tbody tr', { hasText: 'SP-2026-0001' }).first()).toBeVisible()
 
-test('demo notification content does not navigate or change with sample mutations', async ({ page }) => {
-  await page.goto('/#/dashboard')
-  await page.getByRole('button', { name: '通知消息', exact: true }).click()
-  await page.locator('#notificationDropdown .notification-item').first().click()
-  await expect(page).toHaveURL(/#\/dashboard$/)
-  await expect(page.locator('#notificationDropdown .dropdown-menu')).toBeVisible()
-  const badge = page.locator('#notificationDropdown .topbar-badge')
-  const before = await badge.textContent()
-  await page.keyboard.press('Escape')
-  await page.evaluate(async () => {
-    const path = '/src/services/samples/sampleService.ts'
-    const { sampleService } = await import(path)
-    const sample = (await sampleService.list({ status: 'pending' })).items[0]
-    await sampleService.receive(sample.id)
-  })
-  await expect(badge).toHaveText(before!)
-  await page.getByRole('button', { name: '通知消息', exact: true }).click()
-  await expect(page.locator('#notificationDropdown .notification-item')).toHaveCount(3)
-})
-
-test('scroll effects, template scrollbars and real search suggestions work', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#/commissions/query?scope=all&sSize=50')
-  await page.getByRole('heading', { name: '委托查询', exact: true }).waitFor()
-  await expect(page.locator('#samples-panel tbody tr')).toHaveCount(50)
-  await page.evaluate(() => window.scrollTo(0, 350))
-  await expect(page.locator('#page-topbar')).toHaveClass(/topbar-shadow/)
-  await page.getByRole('button', { name: '返回顶部', exact: true }).click()
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0)
-  await page.getByRole('button', { name: '悬浮主题设置' }).click()
-  await expect(page.locator('#theme-settings-offcanvas [data-simplebar="init"]')).toHaveCount(1)
-  await page.getByTestId('theme-label-theme-vintage').click()
-  await page.getByTestId('theme-label-theme-default').click()
-  await page.getByRole('button', { name: '关闭主题设置' }).click()
-  await expect(page.locator('#scrollbar[data-simplebar="init"]')).toHaveCount(1)
+  // Fill an unsaved input on the page and verify it survives sidebar collapse & theme changes.
   const search = page.getByRole('searchbox', { name: '全局样品搜索' })
+  await search.fill('保留未提交样品')
+
+  const collapseBtn = page.getByRole('button', { name: '折叠或展开侧栏' })
+  await expect(collapseBtn).toBeVisible()
+  await expect(collapseBtn).toHaveAttribute('aria-pressed', 'false')
+  await collapseBtn.click()
+  await expect(collapseBtn).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('body')).toHaveClass(/lims-sidebar-collapsed/)
+  await collapseBtn.click()
+  await expect(collapseBtn).toHaveAttribute('aria-pressed', 'false')
+
+  await page.getByRole('button', { name: '打开主题设置' }).click()
+  await expect(page.locator('#theme-settings-offcanvas')).toHaveClass(/\bshow\b/)
+  await page.getByTestId('theme-mode-dark').click()
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'dark')
+  await page.getByTestId('theme-colors-blue').click()
+  await expect(page.locator('html')).toHaveAttribute('data-lims-primary', 'blue')
+  await page.getByTestId('theme-sidebar-light').click()
+  await expect(page.getByRole('complementary', { name: '主导航' })).toHaveAttribute('data-bs-theme', 'light')
+  await page.getByTestId('theme-mode-light').click()
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light')
+  await page.getByRole('button', { name: '恢复默认' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-bs-theme', 'light')
+  await page.getByRole('button', { name: '关闭主题设置' }).click()
+
+  await expect(page.getByTestId('page-heading')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(search).toHaveValue('保留未提交样品')
+})
+
+test('notification dropdown stays on current route and keeps badge count stable', async ({ page }) => {
+  await page.goto('/#/dashboard')
+  const badge = page.getByTestId('notification-badge')
+  const before = await badge.textContent()
+
+  await page.getByRole('button', { name: '通知消息', exact: true }).click()
+  const notificationMenu = page.locator('#notificationDropdown .dropdown-menu')
+  await expect(notificationMenu).toBeVisible()
+  await expect(notificationMenu).toContainText('通知消息')
+  await expect(notificationMenu.getByRole('link')).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/dashboard$/)
+
+  await page.keyboard.press('Escape')
+  await expect(notificationMenu).toBeHidden()
+  await expect(badge).toHaveText(before!)
+})
+
+test('scroll shadow, back-to-top, floating theme trigger and search suggestions work', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#/dashboard')
+
+  await page.evaluate(() => {
+    const spacer = document.createElement('div')
+    spacer.id = 'e2e-scroll-spacer'
+    spacer.style.height = '1800px'
+    document.querySelector('main')?.appendChild(spacer)
+  })
+
+  await page.evaluate(() => window.scrollTo(0, 350))
+  await expect(page.locator('#page-topbar')).toHaveClass(/shadow-sm/)
+  await expect(page.locator('#back-to-top')).toBeVisible()
+
+  await page.locator('#back-to-top').dispatchEvent('click')
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+
+  await page.getByRole('button', { name: '悬浮主题设置' }).click()
+  await expect(page.locator('#theme-settings-offcanvas')).toHaveClass(/\bshow\b/)
+  await page.getByRole('button', { name: '关闭主题设置' }).click()
+  await expect(page.locator('#theme-settings-offcanvas')).not.toHaveClass(/\bshow\b/)
+
+  // Search suggestions dropdown, navigation, recent history, empty state and Escape close
+  const search = page.getByRole('searchbox', { name: '全局样品搜索' })
+  await search.focus()
   await search.fill('SP')
-  await expect(page.locator('#search-dropdown a[href*="/commissions/query/samples/"]')).toHaveCount(4)
-  await page.screenshot({ path: testInfo.outputPath('search-suggestions.png') })
-  await page.locator('#search-dropdown a[href*="/commissions/query/samples/"]').first().click()
-  await expect(page.getByRole('heading', { name: '样品详情', exact: true })).toBeVisible()
+  const dropdown = page.locator('#search-dropdown')
+  await expect(dropdown).toBeVisible()
+  const sampleLinks = dropdown.locator('a[href*="/commissions/query/samples/"]')
+  await expect(sampleLinks).toHaveCount(4)
+  await sampleLinks.first().click()
+  await expect(page).toHaveURL(/commissions\/query\/samples\/SP-2026-0001/i)
+
+  // Re-focus empty input to verify recent search term "SP" is remembered
   await search.fill('')
   await search.focus()
-  await expect(page.locator('#search-dropdown').getByRole('button', { name: 'SP', exact: true })).toBeVisible()
+  await expect(dropdown.getByRole('button', { name: 'SP', exact: true })).toBeVisible()
+
+  // Empty-result message & Escape dismissal
   await search.fill('不存在的关键词')
-  await expect(page.locator('#search-dropdown')).toContainText('暂无匹配样品')
-  await page.getByRole('button', { name: '清除搜索' }).click()
+  await expect(dropdown).toContainText('暂无匹配样品')
   await search.press('Escape')
-  await expect(page.locator('#search-dropdown')).toHaveCount(0)
+  await expect(dropdown).toHaveCount(0)
 })

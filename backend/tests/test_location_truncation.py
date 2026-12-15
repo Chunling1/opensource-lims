@@ -24,7 +24,7 @@ def test_no_appendix_module_or_calls_remain():
     from pathlib import Path
     root=Path(document_module.__file__).parent
     assert not (root/'location_appendix.py').exists()
-    assert 'location_appendix' not in (root/'report_documents.py').read_text()
+    assert 'location_appendix' not in (root/'report_documents.py').read_text(encoding='utf-8')
 
 def test_only_typed_location_notice_is_nonblocking():
     from app.report_generation_notices import LocationTruncatedNotice, split_generation_warnings

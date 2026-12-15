@@ -1,7 +1,5 @@
 <template>
-  <RegistrationPresentation :model="reviewListPresentation">
-    <template #sample-finance><ManualFinanceAction :report-no="reviewListPresentation.selectedSamples.length === 1 ? reviewListPresentation.selectedSamples[0] : ''" mode="send" /></template>
-  </RegistrationPresentation>
+  <RegistrationPresentation :model="reviewListPresentation" />
 
   <PipelineWizard v-model="parentViewOpen" mode="entrust" :edit-entrust="parentView" read-only />
   <PipelineWizard v-model="editOpen" :mode="editMode" :department="session.dataScope.department"
@@ -10,7 +8,16 @@
   <BootstrapModal :open="formOpen" :title="(formReadOnly ? '查看合同评审' : '合同评审') + ' · ' + (selectedReport?.reportNo || '')" size="xl" scrollable :busy="reviewBusy" @close="formOpen = false">
     <LoadState :loading="reviewDetailLoading" :error="reviewDetailError" has-data />
     <FeedbackNotice v-if="formReadOnly" message="只读查看" />
-    <FeedbackNotice v-if="cmaScopeWarn" message="盖章含 CMA，但检测依据超出一单一库范围，请核实授权范围。" />
+    <FeedbackNotice v-if="cmaScopeWarn && hasComplianceService" message="盖章含 CMA，但检测依据超出一单一库范围，请核实授权范围。" />
+    <div v-if="!formReadOnly && selectedReport" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 p-2 rounded border bg-light">
+      <span class="small text-muted">已完成 {{ checkedCount }}/{{ crItems.length }} 项审查确认</span>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-sm btn-outline-primary" :disabled="reviewBusy || reviewDetailLoading || !detail" @click="checkAllReviewItems">
+          <i class="ti ti-checks me-1" aria-hidden="true"></i>一键全部符合
+        </button>
+        <button type="button" class="btn btn-sm btn-light" :disabled="reviewBusy || !checkedCount" @click="clearAllReviewItems">清空勾选</button>
+      </div>
+    </div>
     <SchemaForm v-if="selectedReport" :model="form" :schema="contractReviewSchema" :readonly="formReadOnly || reviewBusy" />
     <template #footer>
       <button class="btn btn-light" :disabled="reviewBusy" @click="viewReportDetail(selectedReport!.reportNo, 'contract_review', selectedReport!.reportNo + ' · 完整委托/样品信息')">查看完整信息</button>
@@ -25,9 +32,9 @@
   <AttachmentManagerDialog v-model="attachmentOpen" :report-no="selectedReport?.reportNo || ''" view="contract_review" :title="`附件管理 · ${selectedReport?.reportNo || ''}`" />
   <el-dialog v-model="printOpen" :title="`打印合同评审单 · ${selectedReport?.reportNo || ''}`" width="1200px" top="5vh" @closed="clearPrintPreview">
     <div >
-      <el-segmented v-model="printTemplateKind" :options="BUSINESS_FORM_TEMPLATE_OPTIONS" size="small" :disabled="printLoading" @change="reloadPrintPreview" />
+      <el-segmented v-if="hasTemplateService" v-model="printTemplateKind" :options="BUSINESS_FORM_TEMPLATE_OPTIONS" size="small" :disabled="printLoading" @change="reloadPrintPreview" />
       <div>
-        <el-tag v-if="printUrl" size="small" type="success">WPS PDF</el-tag>
+        <el-tag v-if="printUrl" size="small" type="success">PDF 预览</el-tag>
         <el-button size="small" :loading="printLoading" @click="reloadPrintPreview">刷新预览</el-button>
       </div>
     </div>
@@ -60,7 +67,6 @@ import FeedbackNotice from "../../components/common/FeedbackNotice.vue"
 import {reviewFormSchema} from "../../platformUi/commissions/reviewForm"
 // END TEMPLATE REVIEW IMPORTS
 
-import ManualFinanceAction from '../../platformUi/finance/ManualFinanceAction.vue'
 import { shallowRef, computed, onUnmounted, reactive, ref, watch, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -70,6 +76,7 @@ import { reportWorkRows } from '@/data/mock'
 import { fetchReportRows, reportAction, type ReportRow } from '@/services/auth'
 import { fetchReportDetail } from '@/services/reports'
 import { BUSINESS_FORM_TEMPLATE_OPTIONS, PIPELINE_AVAILABLE, fetchCompliancePreflight, fetchSamplePrint, submitContractReview, type BusinessFormPrint, type BusinessFormTemplateKind, type ComplianceConfirmation, type CompliancePreflight } from '@/services/pipeline'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus } from '@/services/integrations'
 import { useSessionStore } from '@/stores/session'
 import ModuleWorkspace from '@/components/ModuleWorkspace.vue'
 import DetailViewDialog from '@/components/DetailViewDialog.vue'
@@ -91,6 +98,10 @@ const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 const available = PIPELINE_AVAILABLE
+const integrationsStatus = ref(defaultIntegrationsStatus())
+const hasTemplateService = computed(() => integrationsStatus.value.templateService.enabled)
+const hasComplianceService = computed(() => integrationsStatus.value.complianceGuard.enabled)
+void fetchIntegrationsStatus().then((res) => { integrationsStatus.value = res }).catch(() => {})
 const pageName = computed(() => String(route.meta.pageName ?? '合同评审'))
 const areaName = computed(() => String(route.meta.areaName ?? ''))
 const moduleName = computed(() => String(route.meta.moduleName ?? ''))
@@ -130,9 +141,6 @@ const reviewColumns: ListColumn[] = [
   { key: 'entrustNo', label: '委托编号', minWidth: 140 },
   { key: 'sampleNo', label: '样品编号', minWidth: 140 },
   { key: 'reportNo', label: '报告编号', minWidth: 160 },
-  { key: 'erpProjectNo', label: '外部ERP项目编号', minWidth: 150 },
-  { key: 'erpProjectType', label: '外部ERP项目类型', minWidth: 130 },
-  { key: 'erpContractNo', label: '外部ERP合同编号', minWidth: 150 },
   { key: 'handler', label: '委托经办人', width: 110 },
   { key: 'registrar', label: '样品登记人', width: 110 },
   { key: 'sampleOrProjectName', label: '样品/工程名称', minWidth: 180 },
@@ -294,6 +302,18 @@ function resetForm() {
   form.cma = false
   form.cnas = false
   form.opinion = ''
+}
+
+function checkAllReviewItems() {
+  if (formReadOnly.value || reviewBusy.value) return
+  crItems.forEach((it) => { form.items[it.key] = true })
+}
+
+function clearAllReviewItems() {
+  if (formReadOnly.value || reviewBusy.value) return
+  crItems.forEach((it) => { form.items[it.key] = false })
+  form.cma = false
+  form.cnas = false
 }
 
 function applyReviewSnapshot() {

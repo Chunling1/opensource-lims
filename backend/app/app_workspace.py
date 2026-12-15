@@ -46,7 +46,7 @@ def captcha_call(action, body):
     data = {k: body[k] for k in ('captchaType', 'pointJson', 'token', 'captchaVerification') if k in body}
     data['owner'] = hashlib.sha256((account.strip()+'\0'+uid).encode()).hexdigest()
     data['peer'] = request.remote_addr or 'unknown'
-    service_key = Path(current_app.config.get('AJ_CAPTCHA_KEY_FILE', '')).read_text().strip()
+    service_key = Path(current_app.config.get('AJ_CAPTCHA_KEY_FILE', '')).read_text(encoding='utf-8').strip()
     service_url = str(current_app.config.get('AJ_CAPTCHA_SERVICE_URL') or 'http://127.0.0.1:9016').rstrip('/')
     req = Request(service_url + '/' + action, data=json.dumps(data).encode(),
                   headers={'Content-Type': 'application/json', 'X-Lims-Captcha-Key': service_key})

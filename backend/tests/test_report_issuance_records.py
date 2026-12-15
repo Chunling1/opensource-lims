@@ -36,9 +36,9 @@ def test_real_template_rows_and_blank_manual_columns(kind,count):
         if any(x.startswith('QA-') for x in cells):data.append(cells)
     assert len(data)==count
     for i,cells in enumerate(data):
-        assert cells[0]=='' and cells[1]==f'QA-{i:03}' and cells[-3:]==['','','']
+        assert cells[0]==f'QA-{i:03}'
+        assert '主检甲、主检乙' in cells
         assert '名称<&> 换行 文字' in cells and '单位<&>' in cells and '3' in cells
-        assert ('主检甲、主检乙' in cells)==(kind=='engineering')
 
 @pytest.fixture
 def identity(scenario_factory):

@@ -1443,7 +1443,7 @@ describe('registration HTTP backend', () => {
     const call = await client()
     const config = await (await call('/samples/report-settings-config')).json()
     expect(config.defaults).toEqual({ formatId: '', titleId: '', languageId: 'zh', layoutId: 'standard' })
-    expect(config.options.titleId.map((row: { label: string }) => row.label)).toEqual(['示例检测', '空调中心'])
+    expect(config.options.titleId.map((row: { label: string }) => row.label)).toEqual(['示例检测', '示例专业中心'])
     const sample = await (await call('/samples/demo-yp-1')).json()
     const valid = [
       { formatId: 'product', titleId: 'air-conditioning', languageId: 'en', layoutId: 'extended' },

@@ -49,6 +49,7 @@ MODULES = [
 ]
 
 ACTION_PERMISSIONS = [
+    ("system.templates.manage", "管理受控表单模板与字段映射"),
     ("online_entrust.application.process", "办理网上委托（受理及驳回）"),
     ("online_entrust.application.accept", "受理网上委托"),
     ("online_entrust.application.reject", "驳回网上委托"),

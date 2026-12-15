@@ -24,7 +24,7 @@ def application(monkeypatch):
 def report(kind='产品报告', pages='1p'):
     return SimpleNamespace(
         id=None,
-        report_no='NCSA-2026LQ-0002-R1', sample_no='2026LQ-0002-02',
+        report_no='CENTERB-2026LQ-0002-R1', sample_no='2026LQ-0002-02',
         entrust_no='WT-2026-0099', project='试验项目', project_name='字段联调样品',
         client='测试委托单位', owner='不应绘制的主检姓名', department='空调设备检测部',
         out_of_scope=False, detail={
@@ -95,7 +95,7 @@ def test_missing_persisted_identity_cannot_fallback_to_form(application, field):
 
 def test_overlong_number_is_rejected_not_truncated(application):
     r = report()
-    r.report_no = 'NCSA-' + '0' * 45
+    r.report_no = 'CENTERB-' + '0' * 45
     with pytest.raises(ValueError, match='ReportNo.*截断'):
         adapter.render_preview(r)
 
@@ -147,9 +147,9 @@ def test_department_rule_and_report_requirements_are_audited(application):
     r.detail['rawSample'].update({'seal': 'CMA章', 'reportFormat': '双页', 'reportTemplatePages': '',
                                   'reportIssuingDepartment': '空调设备检测部'})
     selected = adapter.profile_for(r)
-    assert selected['filename'] == 'LAB-Report-Product-CN-Extended-202609_tpl.docx'
+    assert selected['filename'] == 'LAB-Report-Product-CN-Standard-202609_tpl.docx'
     assert selected['requirements']['seal'] == 'CMA章'
-    assert selected['selectionEvidence']['departmentMatches'][0]['center'] == 'NCSA'
+    assert selected['selectionEvidence']['departmentMatches'][0]['center'] == 'CENTERB'
 
 
 def test_entrust_mode_selects_original_4204_templates(application):
@@ -159,8 +159,8 @@ def test_entrust_mode_selects_original_4204_templates(application):
         project_type='工程检测', project_name='工程项目', department='空调设备检测部', info={},
     )
     selected = adapter.entrust_profile_for(entrust, r)
-    assert selected['kind'] == 'engineering'
-    assert selected['filename'].startswith('LAB-Entrust-4204g-')
+    assert selected['filename'] == 'LAB-Entrust-4204d-Standard-202601_tpl.docx'
+    assert selected['selectionEvidence']['selectedKind'] == 'engineering'
     r.detail['rawSample']['entrustTemplateMode'] = '产品'
     with pytest.raises(ValueError, match='显式委托模式与打印请求'):
         adapter.entrust_profile_for(entrust, r, 'engineering')
@@ -196,7 +196,7 @@ def _pdf(*pages):
 
 
 def test_completed_template_pdf_keeps_server_fixed_pages_and_uploaded_body(application):
-    number = 'NCSA-2026LQ-0002-R1'
+    number = 'CENTERB-2026LQ-0002-R1'
     base = _pdf(
         f'服务器封面 {number}',
         f'{number}\nChief Tester\nVerification\nApproval',
@@ -226,7 +226,7 @@ def test_completed_template_pdf_keeps_server_fixed_pages_and_uploaded_body(appli
 
 
 def test_completed_template_pdf_accepts_single_cover_variant(application):
-    number = 'NCSA-2026JF-9901'
+    number = 'CENTERB-2026JF-9901'
     base = _pdf(
         f'服务器封面 {number}',
         f'{number} 内容编写说明 请删除本说明\nChief Tester\nVerification\nApproval',
@@ -250,7 +250,7 @@ def test_completed_template_pdf_accepts_single_cover_variant(application):
 
 
 def test_completed_template_pdf_rejects_missing_number_or_guide(application):
-    number = 'NCSA-2026LQ-0002-R1'
+    number = 'CENTERB-2026LQ-0002-R1'
     base = _pdf('封面', f'{number}\nChief Tester\nVerification\nApproval',
                 f'{number} 内容编写说明', f'{number} 注意事项 NOTICE')
     missing_number = _pdf('封面', '首页', '另一份报告的正文', '注意事项 NOTICE')
@@ -355,13 +355,13 @@ def test_hyperlink_and_internal_reference_keep_renderable_text(application):
 def test_department_center_conflict_fails_closed(monkeypatch):
     from app import docparser_field_only as dfo
 
-    # 1) Explicit center prefix conflict: LAB report_no with NCSA explicit center must fail closed
+    # 1) Explicit center prefix conflict: LAB report_no with CENTERB explicit center must fail closed
     r_explicit = SimpleNamespace(
         report_no='LAB-2026G-0001',
         sample_no='2026G-0001',
         entrust_no='WT-2026-0001',
         department='空调测试部',
-        detail={'rawSample': {'reportType': '产品报告', 'centerPrefix': 'NCSA', 'testDept': '空调测试部'}},
+        detail={'rawSample': {'reportType': '产品报告', 'centerPrefix': 'CENTERB', 'testDept': '空调测试部'}},
     )
     with pytest.raises(ValueError, match='报告标题/检测中心不一致'):
         dfo.profile_for(r_explicit)

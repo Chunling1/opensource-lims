@@ -5,13 +5,15 @@ No PDF editing, provider calls, ORM queries, or real stamp images occur here.
 """
 import re
 
+from ..lab_identity import ALL_LAB_NAMES
+
 # API sizes are px; measured issued A4 PDFs use 0.78 PDF pt per API px.
 # 0.80 is a conservative collision envelope, not a coordinate conversion.
 SIGN_SIZE = 72
 API_SIZE_PDF_BOUND = 0.80
 SEAL_SIZE = 159
 HOMEPAGE_SEAL_SIZE = SEAL_SIZE
-COMPANY_NAMES = ('示例检测机构', '示例检测科技有限公司', 'Example Testing Lab Co., Ltd.')
+COMPANY_NAMES = ALL_LAB_NAMES
 
 
 def compact(text):

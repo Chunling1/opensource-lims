@@ -323,13 +323,63 @@ def office_to_pdf(file_bytes, suffix=".docx"):
     ), policy='compatible')
 
 
+def _wps_explicitly_configured():
+    return bool(
+        str(os.environ.get("WPS_SERVICE_URL") or "").strip()
+        or str(os.environ.get("WPS_CONVERT_CMD") or "").strip()
+        or _wps()
+    )
+
+
+def _soffice_available():
+    bin_path = _soffice()
+    return bool(bin_path and (os.path.exists(bin_path) or shutil.which(bin_path)))
+
+
+def pdf_converter_status() -> dict:
+    """Report active DOCX->PDF conversion readiness for OSS startup/status."""
+    wps_service_url = str(os.environ.get("WPS_SERVICE_URL") or "").strip()
+    wps_convert_cmd = str(os.environ.get("WPS_CONVERT_CMD") or "").strip()
+    wps_bin = _wps() or ""
+    soffice_bin = _soffice()
+    soffice_ready = _soffice_available()
+    libreoffice_fallback = _allow_libreoffice_fallback()
+    if wps_service_url:
+        engine = "wps_service"
+        ready = True
+    elif wps_convert_cmd or wps_bin:
+        engine = "wps_cli"
+        ready = True
+    elif libreoffice_fallback and soffice_ready:
+        engine = "libreoffice"
+        ready = True
+    elif libreoffice_fallback:
+        engine = "office_com_or_libreoffice"
+        ready = False
+    else:
+        engine = "unconfigured"
+        ready = False
+    return {
+        "engine": engine,
+        "ready": ready,
+        "wpsServiceConfigured": bool(wps_service_url),
+        "wpsCliConfigured": bool(wps_convert_cmd or wps_bin),
+        "libreofficeFallbackAllowed": libreoffice_fallback,
+        "libreofficeAvailable": soffice_ready,
+        "libreofficeBin": soffice_bin if soffice_ready else "",
+    }
+
+
 def _allow_libreoffice_fallback():
     val = str(os.environ.get("ALLOW_LIBREOFFICE_FALLBACK", "") or "").strip().lower()
     if val in {"1", "true", "yes", "on"}:
         return True
     if val in {"0", "false", "no", "off"}:
         return False
-    return os.environ.get("DEMO_MODE") == "1"
+    if os.environ.get("DEMO_MODE") == "1":
+        return True
+    # Allow LibreOffice / COM fallback out of the box when WPS is not configured.
+    return not _wps_explicitly_configured()
 
 
 def office_to_pdf_wps(file_bytes, suffix=".docx"):
@@ -339,7 +389,10 @@ def office_to_pdf_wps(file_bytes, suffix=".docx"):
     if os.environ.get('WPS_SERVICE_URL'):
         converters = (_convert_with_wps_service,)
     elif _allow_libreoffice_fallback():
-        converters = (_convert_with_wps_service, _convert_with_wps, _convert_with_office_com, _convert_with_soffice)
+        if not _wps_explicitly_configured() and _soffice_available():
+            converters = (_convert_with_wps_service, _convert_with_wps, _convert_with_soffice, _convert_with_office_com)
+        else:
+            converters = (_convert_with_wps_service, _convert_with_wps, _convert_with_office_com, _convert_with_soffice)
     else:
         converters = (_convert_with_wps_service, _convert_with_wps)
     from .wps_pdf_cache import convert_once

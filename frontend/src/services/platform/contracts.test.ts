@@ -95,6 +95,62 @@ describe('mapping and pagination', () => {
     await expect(platformAdapter('/commissions/query','POST',{page:2,pageSize:10})).resolves.toMatchObject({items:[],total:2,page:2})
     expect(JSON.parse(vi.mocked(fetch).mock.calls[0]![1]!.body as string)).toMatchObject({serverPage:true,page:2,pageSize:10})
   })
+  it('returns default planSelection for server-paged report query lists', async () => {
+    vi.mocked(fetch).mockResolvedValue(response({
+      rows: [{ reportNo: 'SP-2026-0001', sampleNo: 'SP-2026-0001', sampleRegState: '登记完成', sampleOrProjectName: '地表水样品A', schemeCode: 'PLAN-01', schemeName: '常规方案' }],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+    }))
+    await expect(platformAdapter('/reports/query/list', 'POST', { page: 1, pageSize: 10 })).resolves.toMatchObject({
+      items: [{ id: 'SP-2026-0001', code: 'SP-2026-0001', name: '地表水样品A' }],
+      total: 1,
+      planSelection: { selection: { groupIds: [], planIds: [], excludedPlanIds: [] }, count: 0, total: 1 },
+    })
+  })
+  it('keeps requested plan selection when server omits planSelection', async () => {
+    const sampleRow = { reportNo: 'SP-2026-0001', sampleNo: 'SP-2026-0001', sampleRegState: '登记完成', sampleOrProjectName: '地表水样品A', schemeCode: 'P1', schemeName: '常规方案' }
+    const requestedPlans = { groupIds: ['G1'], planIds: ['P1'], excludedPlanIds: ['P9'] }
+
+    // Case A: server omits planSelection while request carries plans
+    vi.mocked(fetch).mockResolvedValueOnce(response({ rows: [sampleRow], total: 1, page: 1, pageSize: 10 }))
+    const resA = await platformAdapter<any>('/reports/query/list', 'POST', { page: 1, pageSize: 10, plans: requestedPlans })
+    expect(resA.planSelection.selection).toEqual(requestedPlans)
+    expect(resA.planSelection.selection).not.toBe(requestedPlans)
+    expect(resA.planSelection.selection.groupIds).not.toBe(requestedPlans.groupIds)
+    expect(resA.planSelection.selection.planIds).not.toBe(requestedPlans.planIds)
+    expect(resA.planSelection.selection.excludedPlanIds).not.toBe(requestedPlans.excludedPlanIds)
+    expect(resA.planSelection.count).toBe(2)
+    expect(resA.planSelection.previews).toEqual([{ id: 'P1', name: '常规方案' }])
+    expect(JSON.parse(vi.mocked(fetch).mock.calls[0]![1]!.body as string).plans).toEqual(requestedPlans)
+
+    // Case B: request omits plans and server omits planSelection
+    vi.mocked(fetch).mockResolvedValueOnce(response({ rows: [sampleRow], total: 1, page: 1, pageSize: 10 }))
+    const resB = await platformAdapter<any>('/reports/query/list', 'POST', { page: 1, pageSize: 10 })
+    expect(resB.planSelection.selection).toEqual({ groupIds: [], planIds: [], excludedPlanIds: [] })
+    expect(resB.planSelection.count).toBe(0)
+    expect(resB.planSelection.previews).toEqual([])
+
+    // Case C: server returns custom planSelection -> keep server value intact
+    const serverSelection = { selection: { groupIds: ['G-SERVER'], planIds: [], excludedPlanIds: [] }, count: 5, total: 12, previews: [{ id: 'PS1', name: '服务端方案' }], groups: { 'G-SERVER': { checked: true, indeterminate: false } } }
+    vi.mocked(fetch).mockResolvedValueOnce(response({ rows: [sampleRow], total: 1, page: 1, pageSize: 10, planSelection: serverSelection }))
+    const resC = await platformAdapter<any>('/reports/query/list', 'POST', { page: 1, pageSize: 10, plans: requestedPlans })
+    expect(resC.planSelection).toEqual(serverSelection)
+
+    // Second server-paged entry: /samples/inbound/query shares the same fallback
+    const inboundPlans = { groupIds: ['G2'], planIds: ['PLAN-02'], excludedPlanIds: [] }
+    vi.mocked(fetch).mockResolvedValueOnce(response({
+      rows: [{ reportNo: 'SP-2026-0002', sampleNo: 'SP-2026-0002', sampleRegState: '登记完成', sampleOrProjectName: '保温板', schemeCode: 'PLAN-02', schemeName: '入库检测方案' }],
+      total: 1,
+      page: 1,
+      pageSize: 10,
+    }))
+    const resInbound = await platformAdapter<any>('/samples/inbound/query', 'POST', { page: 1, pageSize: 10, plans: inboundPlans })
+    expect(resInbound.planSelection.selection).toEqual(inboundPlans)
+    expect(resInbound.planSelection.selection).not.toBe(inboundPlans)
+    expect(resInbound.planSelection.count).toBe(2)
+    expect(resInbound.planSelection.previews).toEqual([{ id: 'PLAN-02', name: '入库检测方案' }])
+  })
   it('never ignores unsupported nonempty filters', () => {
     expect(()=>pageRows([],{advanced:{code:'abc'}})).toThrow('advanced')
     expect(()=>pageRows([],{plans:{planIds:['p1']}})).toThrow('方案')

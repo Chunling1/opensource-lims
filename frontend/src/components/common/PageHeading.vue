@@ -20,8 +20,14 @@ const ancestors = computed(() => {
 })
 </script>
 <template>
-  <div class="row"><div class="col-12"><div class="page-title-box d-sm-flex align-items-center justify-content-between bg-galaxy-transparent">
-    <h4 class="mb-sm-0">{{ title }}</h4>
-    <nav class="page-title-right" aria-label="面包屑"><ol class="breadcrumb m-0"><li v-for="(item, index) in ancestors" :key="index" class="breadcrumb-item"><RouterLink v-if="item.to" :to="item.to">{{ item.label }}</RouterLink><span v-else>{{ item.label }}</span></li><li class="breadcrumb-item active" aria-current="page">{{ title }}</li></ol></nav>
-  </div></div></div>
+  <div class="page-header d-print-none mb-3" data-testid="page-heading">
+    <div class="row align-items-center">
+      <div class="col">
+        <h4 class="page-title mb-0">{{ title }}</h4>
+      </div>
+      <div class="col-auto ms-auto">
+        <nav aria-label="面包屑"><ol class="breadcrumb m-0"><li v-for="(item, index) in ancestors" :key="index" class="breadcrumb-item"><RouterLink v-if="item.to" :to="item.to">{{ item.label }}</RouterLink><span v-else>{{ item.label }}</span></li><li class="breadcrumb-item active" aria-current="page">{{ title }}</li></ol></nav>
+      </div>
+    </div>
+  </div>
 </template>

@@ -50,8 +50,11 @@ export function subprojectErrors(rows: SampleSubproject[]): string[] {
 }
 
 export function samplePricingErrors(rows: SampleSubproject[], standardPrice: string, complete = true, contractType = ''): string[] {
-  const errors = subprojectErrors(rows)
   const price = String(standardPrice ?? '').trim()
+  if (!rows.length && (!price || ['—', '-'].includes(price))) {
+    return []
+  }
+  const errors = subprojectErrors(rows)
   if ((complete || price) && !/^\d{1,12}(\.\d{1,2})?$/.test(price)) {
     errors.push('标准价格须填写有效金额（最多12位整数、2位小数，不能为负数）')
   }

@@ -158,11 +158,10 @@ def public_facts(snapshot, version_no, issue_date=''):
         return text(fields[key]) if key in fields else first(*fallback)
     report_type = first(raw.get('reportType'), field('报告类型'))
     calibration = profile.get('kind') == 'calibration' or '校准' in report_type or 'calibrat' in report_type.lower()
+    from .lab_identity import DEFAULT_LAB_NAME_CN
     centers = {
-        'LAB': '示例检测机构', 'NCSA': '国家空调设备质量检验检测中心',
-        'NCAS': '国家空调设备质量检验检测中心', 
-        
-        
+        'LAB': DEFAULT_LAB_NAME_CN,
+        'CENTERB': '开源示例专业检测中心',
     }
     center = first(profile.get('center'), raw.get('centerPrefix'), detail.get('centerPrefix'),
                    text(report.get('reportNo')).partition('-')[0]).upper()

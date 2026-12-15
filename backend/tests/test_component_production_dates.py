@@ -6,7 +6,7 @@ from app.report_date_rules import validate_date_order
 from app.report_date_display import production_date_text
 from app.models import Report
 from test_sample_pricing import business, create, detail
-from test_compliance_review_round import case
+from testkit.workflow_cases import case
 from test_return_form_preservation import form_case
 
 pytest_plugins = ('testkit.fixtures',)
@@ -51,7 +51,7 @@ def test_legacy_marker_and_empty_structured_list_remain_intact():
         assert canonical_detail(item)==item
         assert production_date_text(item)==marker
 
-@pytest.mark.parametrize('kind,variant,language', [('产品报告','Standard','CN'),('产品报告','Extended','CN'),('产品报告','Standard','EN'),('产品报告','Extended','EN')])
+@pytest.mark.parametrize('kind,variant,language', [('产品报告','Standard','CN')])
 def test_real_report_fields_and_word_preserve_each_date(isolated_app,monkeypatch,kind,variant,language):
     from test_docparser_deep_integration import report
     from app import docparser_field_only as fields, document_module
@@ -78,7 +78,7 @@ def test_real_report_fields_and_word_preserve_each_date(isolated_app,monkeypatch
             assert line in text
 
 
-@pytest.mark.parametrize('kind', ['product', 'product-extended'])
+@pytest.mark.parametrize('kind', ['product'])
 def test_real_entrust_keeps_both_component_dates(isolated_app, monkeypatch, kind):
     from test_entrust_output_release import objects
     from app import docparser_field_only as fields

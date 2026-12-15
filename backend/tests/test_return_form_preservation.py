@@ -6,7 +6,7 @@ from app.extensions import db
 from app.models import ReportAttachment, OperationAudit
 from app.security import issue_token
 from app.applications.report_lifecycle import apply_return_plan
-from test_compliance_review_round import case
+from testkit.workflow_cases import case
 
 pytest_plugins = ('testkit.fixtures',)
 
@@ -134,7 +134,7 @@ def test_full_form_three_contract_rejections_preserve_original_target(form_case,
     client, headers, user, report, full = form_case
     from app.blueprints import reports
     from app import workflow_hooks as hooks
-    from test_compliance_review_round import payload
+    from testkit.workflow_cases import payload
     scenario_factory.grant_action(user, 'report.contract_review.return')
     monkeypatch.setattr(hooks, 'blocker', lambda *a: None)
     monkeypatch.setattr(hooks, 'capture', lambda *a: None)

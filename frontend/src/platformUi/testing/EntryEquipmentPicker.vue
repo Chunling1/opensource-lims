@@ -60,7 +60,7 @@ function applySelection(mode: 'move' | 'select', ids: string[]) {
 function requestSelection(mode: 'move' | 'select', ids: string[]) {
   if (disabled.value) return
   const invalid = ids.filter(id => !options.value.some(row => row.id === id && row.selectable !== false))
-  if (invalid.length) { error.value = normalizeError(new AppError('BUSINESS_RULE', '所选仪器已停用、校准资料不完整或有效期不能覆盖全部试验区间，请核对并移出不可用设备。')); return }
+  if (invalid.length) { error.value = normalizeError(new AppError('BUSINESS_RULE', '所选仪器当前不可用，请核对并移出不可用设备。')); return }
   error.value = ''
   if (options.value.some(row => ids.includes(row.id) && row.expiredNow && !acknowledged.value.includes(row.id))) {
     pendingSelection.value = { mode, ids: [...ids] }

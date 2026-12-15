@@ -38,7 +38,7 @@ def _primary_accounts(report) -> set[str]:
     return values
 
 
-def _task_revision(report) -> str:
+def _task_revision(report, *, at_status=None) -> str:
     detail = report.detail or {}
     raw = detail.get("rawSample") or {}
     project = project_for_report(report)
@@ -46,7 +46,7 @@ def _task_revision(report) -> str:
         "reportNo": report.report_no,
         "sampleNo": report.sample_no or "",
         "entrustNo": report.entrust_no or "",
-        "status": report.status or "",
+        "status": (report.status if at_status is None else at_status) or "",
         "sampleStatus": report.sample_status or "",
         "client": report.client or "",
         "department": report.department or "",

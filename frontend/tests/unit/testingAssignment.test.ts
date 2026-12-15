@@ -93,9 +93,9 @@ describe('assignment saved facts and query boundaries', () => {
     const rows = [row, { ...row, id: 'void', status: 'voided' as const }, { ...row, id: 'pending-void', status: 'void_pending' as const }, { ...row, id: 'other-stage', dataStatus: '样品入库中' }]
     const result = assignmentRows(rows, {})
     expect(result).toHaveLength(1)
-    expect(result[0]).toMatchObject({ assignedBy: '', dataEntryPerson: '', tester1: '', tester2: '', reportTitle: '空调中心', appointmentDate: '2026-03-01' })
+    expect(result[0]).toMatchObject({ assignedBy: '', dataEntryPerson: '', tester1: '', tester2: '', reportTitle: '示例专业中心', appointmentDate: '2026-03-01' })
     expect(assignmentRows(rows, { searchField: 'projectAddress', contains: '地址示例' })).toHaveLength(1)
-    expect(assignmentRows(rows, { searchField: 'reportTitle', contains: '空调' })).toHaveLength(1)
+    expect(assignmentRows(rows, { searchField: 'reportTitle', contains: '示例专业' })).toHaveLength(1)
     expect(assignmentRows(rows, { dateField: 'requestedTestDate', from: '2026-02-01', to: '2026-02-01' })).toHaveLength(1)
     expect(assignmentRows(rows, { dateField: 'commissionDate', from: '2026-02-01', to: '2026-02-01' })).toHaveLength(0)
     row.details.requestedTestDate = ''

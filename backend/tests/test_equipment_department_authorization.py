@@ -99,13 +99,14 @@ def test_omitted_grants_preserved_and_admin_global_access(case):
     assert {row["id"] for row in options(admin)["data"]["rows"]} == {row.id for row in rows}
 
 
-def test_grant_does_not_bypass_validity(case):
+def test_grant_does_not_bypass_department_and_missing_fields_validation(case):
     *_, grant, options, save = case
     other, rows = case[4], case[5]
     assert grant([other.id])["code"] == 0
     rows[1].status = "维修中"; db.session.commit()
+    # Missing required fields (resultStatus/testIntervals/etc.) still blocks completion
     result = save([rows[1].id], complete=True)
-    assert result["code"] != 0 and "不覆盖全部试验区间" in result["message"]
+    assert result["code"] != 0 and "检测标准" in result["message"]
 
 
 def test_completion_and_review_preserve_authorized_use(case, scenario_factory):
@@ -125,7 +126,7 @@ def test_completion_and_review_preserve_authorized_use(case, scenario_factory):
     reviewer = scenario_factory.user(own, permissions=["report.review.view"])
     db.session.commit()
     assert rows[1].id in {row["id"] for row in options(reviewer)["data"]["rows"]}
-    assert compute_report_checks(report)[0][1]["status"] == "通过"
+    assert compute_report_checks(report)[0][0]["status"] == "已记录"
 
 
 def test_data_all_is_not_equipment_all_and_transfer_uses_new_home(case, scenario_factory):

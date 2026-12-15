@@ -14,7 +14,7 @@ from app.models import (
     ReportAttachment,
     ReportDocumentContent,
 )
-from app.report_documents import build_ncsa_document
+from app.report_documents import build_center_b_document
 from config import Config
 
 TINY_PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAADklEQVR4nGP4z8DwH4QBEfcD/ePF9e8AAAAASUVORK5CYII="
@@ -39,9 +39,35 @@ def one_page_pdf(text="report"):
     return raw
 
 
+def wait_preview_ready(client, auth_headers, report_no, timeout=10.0):
+    import time
+
+    deadline = time.monotonic() + timeout
+    resp = None
+    while time.monotonic() < deadline:
+        resp = client.get(
+            f"/api/reports/{report_no}/complete-preview-state?view=query",
+            headers=auth_headers,
+        ).get_json()
+        state = (resp or {}).get("data") or {}
+        if state.get("status") == "ready":
+            return state
+        if state.get("status") == "missing":
+            client.post(
+                f"/api/reports/{report_no}/complete-preview-state?view=query",
+                headers=auth_headers,
+                json={},
+            )
+        elif state.get("status") == "failed":
+            raise AssertionError(f"complete preview failed: {state}")
+        time.sleep(0.05)
+    raise AssertionError(f"complete preview timed out: {resp}")
+
+
 @pytest.fixture()
 def app(monkeypatch, tmp_path):
     class IsolatedTestConfig(TestConfig):
+        SQLALCHEMY_DATABASE_URI = f"sqlite:///{(tmp_path / 'report_documents.db').as_posix()}"
         STORAGE_ROOT = str(tmp_path / "report-storage")
 
     application = create_app(IsolatedTestConfig)
@@ -69,12 +95,12 @@ def app(monkeypatch, tmp_path):
             for step_code, step_name in PROJECT_AUTHORIZATION_STEPS:
                 db.session.add(ProjectStep(project_id=proj.id, step_code=step_code, step_name=step_name))
         report = Report(
-            report_no="NCSA-2026JF-0028",
+            report_no="CENTERB-2026JF-0028",
             sample_no="2026JF-0028",
             project="制冷量、循环风量、能效比",
             project_name="计算机和数据处理机房用单元式空气调节机",
             client="示例精密设备有限公司",
-            template="NCSA-2026JF",
+            template="CENTERB-2026JF",
             version="V0",
             status="待校核",
             department="热工系统检测部",
@@ -120,7 +146,7 @@ def client(app):
 
 def test_report_creation_timestamp_is_persisted(app):
     with app.app_context():
-        report = Report.query.filter_by(report_no="NCSA-2026JF-0028").one()
+        report = Report.query.filter_by(report_no="CENTERB-2026JF-0028").one()
         assert isinstance(report.created_at, datetime)
 
 
@@ -134,7 +160,7 @@ def auth_headers(client):
 
 def structured_content():
     return {
-        "profileCode": "NCSA-2026JF",
+        "profileCode": "CENTERB-2026JF",
         "resultGroups": [{
             "name": "制冷量",
             "items": [
@@ -154,7 +180,7 @@ def test_attachment_name_is_portably_bounded_before_database_flush(
 ):
     filename = f"{'a' * 220}.pdf"
     response = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={"file": (BytesIO(b"%PDF-1.4 portable"), filename)},
         content_type="multipart/form-data",
@@ -171,7 +197,7 @@ def test_complete_report_preview_appends_report_pages_but_excludes_raw_records(
     continuation = one_page_pdf("uploaded report continuation")
     raw_record = one_page_pdf("raw record")
     report_upload = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={
             "category": "report_page",
@@ -183,7 +209,7 @@ def test_complete_report_preview_appends_report_pages_but_excludes_raw_records(
     assert report_upload["data"]["source"] == "报告后续页"
 
     raw_upload = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={
             "category": "raw_record",
@@ -194,8 +220,9 @@ def test_complete_report_preview_appends_report_pages_but_excludes_raw_records(
     assert raw_upload["code"] == 0
     assert raw_upload["data"]["source"] == "原始记录"
 
+    wait_preview_ready(client, auth_headers, "CENTERB-2026JF-0028")
     response = client.get(
-        "/api/reports/NCSA-2026JF-0028/complete-preview?view=query",
+        "/api/reports/CENTERB-2026JF-0028/complete-preview?view=query",
         headers=auth_headers,
     )
     assert response.status_code == 200
@@ -215,7 +242,17 @@ def test_uploaded_pages_replace_generated_result_body_for_standard_report(
 ):
     """A continuation upload follows cover/home, not a generated result page."""
     with app.app_context():
-        report = Report.query.filter_by(report_no="NCSA-2026JF-0028").one()
+        from app.models import Department, Project, ProjectStep
+        from app.seed_data import PROJECT_AUTHORIZATION_STEPS
+        dept = Department.query.filter_by(name="热工系统检测部").one()
+        ac_proj = Project.query.filter_by(name="净化能效", department_id=dept.id).first()
+        if ac_proj is None:
+            ac_proj = Project(code="AC01", display_code="AC01", number_code="AC", name="净化能效", department_id=dept.id, active=True)
+            db.session.add(ac_proj)
+            db.session.flush()
+            for step_code, step_name in PROJECT_AUTHORIZATION_STEPS:
+                db.session.add(ProjectStep(project_id=ac_proj.id, step_code=step_code, step_name=step_name))
+        report = Report.query.filter_by(report_no="CENTERB-2026JF-0028").one()
         report.report_no = "LAB-2026AC-0001"
         report.template = "STANDARD-COVER-HOME"
         report.project = "净化能效"
@@ -246,6 +283,7 @@ def test_uploaded_pages_replace_generated_result_body_for_standard_report(
     ).get_json()
     assert uploaded["code"] == 0
 
+    wait_preview_ready(client, auth_headers, "LAB-2026AC-0001")
     response = client.get(
         "/api/reports/LAB-2026AC-0001/complete-preview?view=query",
         headers=auth_headers,
@@ -260,7 +298,7 @@ def test_uploaded_pages_replace_generated_result_body_for_standard_report(
     merged.close()
 
 
-def test_uploaded_pages_keep_only_ncsa_home_before_continuation(
+def test_uploaded_pages_keep_only_center_b_home_before_continuation(
     client,
     auth_headers,
     monkeypatch,
@@ -275,7 +313,7 @@ def test_uploaded_pages_keep_only_ncsa_home_before_continuation(
 
     continuation = one_page_pdf("uploaded continuation")
     uploaded = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={
             "category": "report_page",
@@ -285,8 +323,9 @@ def test_uploaded_pages_keep_only_ncsa_home_before_continuation(
     ).get_json()
     assert uploaded["code"] == 0
 
+    wait_preview_ready(client, auth_headers, "CENTERB-2026JF-0028")
     response = client.get(
-        "/api/reports/NCSA-2026JF-0028/complete-preview?view=query",
+        "/api/reports/CENTERB-2026JF-0028/complete-preview?view=query",
         headers=auth_headers,
     )
     merged = fitz.open(stream=response.data, filetype="pdf")
@@ -300,7 +339,7 @@ def test_uploaded_pages_keep_only_ncsa_home_before_continuation(
 
 def test_report_page_upload_rejects_non_word_or_pdf(client, auth_headers):
     response = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={
             "category": "report_page",
@@ -312,10 +351,10 @@ def test_report_page_upload_rejects_non_word_or_pdf(client, auth_headers):
     assert "仅支持 Word 或 PDF" in response["message"]
 
 
-def test_ncsa_document_has_three_fixed_pages(app):
+def test_center_b_document_has_three_fixed_pages(app):
     with app.app_context():
-        report = Report.query.filter_by(report_no="NCSA-2026JF-0028").one()
-        blob = build_ncsa_document(report, structured_content())
+        report = Report.query.filter_by(report_no="CENTERB-2026JF-0028").one()
+        blob = build_center_b_document(report, structured_content())
     document = Document(BytesIO(blob))
     page_breaks = sum(
         1
@@ -333,7 +372,7 @@ def test_ncsa_document_has_three_fixed_pages(app):
 
 def test_generate_version_and_bind_to_workflow(client, auth_headers, app):
     response = client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content?view=query",
+        "/api/reports/CENTERB-2026JF-0028/document-content?view=query",
         headers=auth_headers,
         json=structured_content(),
     ).get_json()
@@ -341,50 +380,50 @@ def test_generate_version_and_bind_to_workflow(client, auth_headers, app):
     assert response["data"]["ready"] is True
 
     job = client.post(
-        "/api/reports/NCSA-2026JF-0028/document-jobs",
+        "/api/reports/CENTERB-2026JF-0028/document-jobs",
         headers=auth_headers,
         json={"outputKind": "official"},
     ).get_json()
     assert job["code"] == 0
     status = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-jobs/{job['data']['id']}?view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-jobs/{job['data']['id']}?view=query",
         headers=auth_headers,
     ).get_json()["data"]
     assert status["status"] == "completed"
     assert status["versionId"]
 
     versions = client.get(
-        "/api/reports/NCSA-2026JF-0028/document-versions?view=query", headers=auth_headers,
+        "/api/reports/CENTERB-2026JF-0028/document-versions?view=query", headers=auth_headers,
     ).get_json()["data"]
     assert len(versions["rows"]) == 1
     assert versions["currentVersionId"] == status["versionId"]
     assert versions["rows"][0]["stale"] is False
 
     file_response = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
         headers=auth_headers,
     )
     assert file_response.data.startswith(b"%PDF-")
     word_response = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-versions/{status['versionId']}/file?format=docx&view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-versions/{status['versionId']}/file?format=docx&view=query",
         headers=auth_headers,
     )
     assert len(Document(BytesIO(word_response.data)).inline_shapes) == 1
 
     with app.app_context():
         assert OperationAudit.query.filter_by(
-            object_id="NCSA-2026JF-0028", action="report.document.generate",
+            object_id="CENTERB-2026JF-0028", action="report.document.generate",
         ).count() == 1
 
 
 def test_review_and_approval_nodes_lock_report_content_and_attachments(client, auth_headers, app):
     with app.app_context():
-        report = Report.query.filter_by(report_no="NCSA-2026JF-0028").one()
+        report = Report.query.filter_by(report_no="CENTERB-2026JF-0028").one()
         report.status = "待审核"
         db.session.commit()
 
     content_response = client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content",
+        "/api/reports/CENTERB-2026JF-0028/document-content",
         headers=auth_headers,
         json=structured_content(),
     ).get_json()
@@ -392,7 +431,7 @@ def test_review_and_approval_nodes_lock_report_content_and_attachments(client, a
     assert "正文已锁定" in content_response["message"]
 
     page_response = client.put(
-        "/api/reports/NCSA-2026JF-0028/report-pages",
+        "/api/reports/CENTERB-2026JF-0028/report-pages",
         headers=auth_headers,
         json={"pages": [{"title": "不应保存", "content": "审核环节禁止修改"}]},
     ).get_json()
@@ -400,7 +439,7 @@ def test_review_and_approval_nodes_lock_report_content_and_attachments(client, a
     assert "内容已锁定" in page_response["message"]
 
     attachment_response = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={"file": (BytesIO(b"%PDF-1.4 locked"), "locked.pdf")},
         content_type="multipart/form-data",
@@ -409,9 +448,9 @@ def test_review_and_approval_nodes_lock_report_content_and_attachments(client, a
     assert "附件已锁定" in attachment_response["message"]
 
     testinfo_response = client.put(
-        "/api/reports/NCSA-2026JF-0028/testinfo",
+        "/api/reports/CENTERB-2026JF-0028/testinfo",
         headers=auth_headers,
-        json=loaded_form(client, "/api/reports/NCSA-2026JF-0028/testinfo", {
+        json=loaded_form(client, "/api/reports/CENTERB-2026JF-0028/testinfo", {
             "standard": "GB/T 19232-2019",
             "instrument": "不应修改的设备",
             "testStartDate": "2026-03-25",
@@ -422,21 +461,21 @@ def test_review_and_approval_nodes_lock_report_content_and_attachments(client, a
     assert "不在检测数据录入节点" in testinfo_response["message"]
 
     preflight = client.get(
-        "/api/reports/NCSA-2026JF-0028/document-preflight?view=query",
+        "/api/reports/CENTERB-2026JF-0028/document-preflight?view=query",
         headers=auth_headers,
     ).get_json()
     assert preflight["code"] == 0
 
 
-def test_audit_bundle_appends_raw_record_and_content_change_expires_version(client, auth_headers, app):
+def test_audit_bundle_appends_raw_record_and_content_change_expires_version(client, auth_headers, app, monkeypatch):
     client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content",
+        "/api/reports/CENTERB-2026JF-0028/document-content",
         headers=auth_headers,
         json=structured_content(),
     )
     with app.app_context():
         db.session.add(ReportAttachment(
-            report_no="NCSA-2026JF-0028",
+            report_no="CENTERB-2026JF-0028",
             name="2026JF-0028原始记录.pdf",
             content_type="application/pdf",
             kind="PDF",
@@ -448,16 +487,16 @@ def test_audit_bundle_appends_raw_record_and_content_change_expires_version(clie
         db.session.commit()
 
     job = client.post(
-        "/api/reports/NCSA-2026JF-0028/document-jobs",
+        "/api/reports/CENTERB-2026JF-0028/document-jobs",
         headers=auth_headers,
         json={"outputKind": "audit"},
     ).get_json()["data"]
     status = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-jobs/{job['id']}?view=query", headers=auth_headers,
+        f"/api/reports/CENTERB-2026JF-0028/document-jobs/{job['id']}?view=query", headers=auth_headers,
     ).get_json()["data"]
     assert status["status"] == "completed"
     response = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
         headers=auth_headers,
     )
     merged = fitz.open(stream=response.data, filetype="pdf")
@@ -465,28 +504,33 @@ def test_audit_bundle_appends_raw_record_and_content_change_expires_version(clie
     merged.close()
 
     official = client.post(
-        "/api/reports/NCSA-2026JF-0028/document-jobs",
+        "/api/reports/CENTERB-2026JF-0028/document-jobs",
         headers=auth_headers,
         json={"outputKind": "official"},
     ).get_json()["data"]
     assert client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-jobs/{official['id']}?view=query", headers=auth_headers,
+        f"/api/reports/CENTERB-2026JF-0028/document-jobs/{official['id']}?view=query", headers=auth_headers,
     ).get_json()["data"]["status"] == "completed"
     changed = structured_content()
     changed["remarks"] = "数据修改后应要求重新生成正式报告。"
     client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content", headers=auth_headers, json=changed,
+        "/api/reports/CENTERB-2026JF-0028/document-content", headers=auth_headers, json=changed,
     )
     preflight = client.get(
-        "/api/reports/NCSA-2026JF-0028/document-preflight?view=query", headers=auth_headers,
+        "/api/reports/CENTERB-2026JF-0028/document-preflight?view=query", headers=auth_headers,
     ).get_json()["data"]
     assert preflight["currentVersionStale"] is True
     with app.app_context():
-        report = Report.query.filter_by(report_no="NCSA-2026JF-0028").one()
+        report = Report.query.filter_by(report_no="CENTERB-2026JF-0028").one()
         report.status = "待审核"
         db.session.commit()
+    # Isolate the stale-document-version gate from the newer compliance preflight check.
+    monkeypatch.setattr(
+        "app.applications.report_lifecycle.commands.validate_and_record_acknowledgement",
+        lambda *_args, **_kwargs: {"required": False},
+    )
     blocked = client.post(
-        "/api/reports/NCSA-2026JF-0028/action",
+        "/api/reports/CENTERB-2026JF-0028/action",
         headers=auth_headers,
         json={"action": "report.review.pass"},
     ).get_json()
@@ -501,7 +545,7 @@ def test_soft_deleted_attachment_cannot_download_or_enter_audit_bundle(
 ):
     with app.app_context():
         attachment = ReportAttachment(
-            report_no="NCSA-2026JF-0028",
+            report_no="CENTERB-2026JF-0028",
             name="已删除原始记录.pdf",
             content_type="application/pdf",
             kind="PDF",
@@ -522,21 +566,21 @@ def test_soft_deleted_attachment_cannot_download_or_enter_audit_bundle(
     assert missing["code"] == 1
 
     client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content",
+        "/api/reports/CENTERB-2026JF-0028/document-content",
         headers=auth_headers,
         json=structured_content(),
     )
     job = client.post(
-        "/api/reports/NCSA-2026JF-0028/document-jobs",
+        "/api/reports/CENTERB-2026JF-0028/document-jobs",
         headers=auth_headers,
         json={"outputKind": "audit"},
     ).get_json()["data"]
     status = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-jobs/{job['id']}?view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-jobs/{job['id']}?view=query",
         headers=auth_headers,
     ).get_json()["data"]
     response = client.get(
-        f"/api/reports/NCSA-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
+        f"/api/reports/CENTERB-2026JF-0028/document-versions/{status['versionId']}/file?format=pdf&view=query",
         headers=auth_headers,
     )
     merged = fitz.open(stream=response.data, filetype="pdf")
@@ -557,7 +601,7 @@ def test_report_content_and_attachment_writes_recheck_data_entry_step(
     )
 
     content_response = client.put(
-        "/api/reports/NCSA-2026JF-0028/document-content",
+        "/api/reports/CENTERB-2026JF-0028/document-content",
         headers=auth_headers,
         json=structured_content(),
     ).get_json()
@@ -565,7 +609,7 @@ def test_report_content_and_attachment_writes_recheck_data_entry_step(
     assert content_response["message"] == step_message
 
     uploaded = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={"file": (BytesIO(b"%PDF-1.4 existing"), "existing.pdf")},
         content_type="multipart/form-data",
@@ -577,7 +621,7 @@ def test_report_content_and_attachment_writes_recheck_data_entry_step(
         lambda _user, _report: step_message,
     )
     blocked_upload = client.post(
-        "/api/reports/NCSA-2026JF-0028/attachments",
+        "/api/reports/CENTERB-2026JF-0028/attachments",
         headers=auth_headers,
         data={"file": (BytesIO(b"%PDF-1.4 blocked"), "blocked.pdf")},
         content_type="multipart/form-data",
@@ -594,10 +638,10 @@ def test_report_content_and_attachment_writes_recheck_data_entry_step(
 
     with app.app_context():
         assert ReportDocumentContent.query.filter_by(
-            report_no="NCSA-2026JF-0028",
+            report_no="CENTERB-2026JF-0028",
         ).count() == 0
         rows = ReportAttachment.query.filter_by(
-            report_no="NCSA-2026JF-0028",
+            report_no="CENTERB-2026JF-0028",
         ).all()
         assert len(rows) == 1
         assert rows[0].deleted_at is None
@@ -619,11 +663,11 @@ def test_report_file_reads_delegate_exact_view_to_application_boundary(
         ),
     )
     document_response = client.get(
-        "/api/reports/NCSA-2026JF-0028/document-preflight?view=review",
+        "/api/reports/CENTERB-2026JF-0028/document-preflight?view=review",
         headers=auth_headers,
     ).get_json()
     assert document_response["code"] == 403
-    assert document_scope_calls == [("NCSA-2026JF-0028", "review")]
+    assert document_scope_calls == [("CENTERB-2026JF-0028", "review")]
 
     monkeypatch.setattr(
         "app.blueprints.attachments.get_authorized_report_for_view",
@@ -633,8 +677,8 @@ def test_report_file_reads_delegate_exact_view_to_application_boundary(
         ),
     )
     attachment_response = client.get(
-        "/api/reports/NCSA-2026JF-0028/attachments?view=review",
+        "/api/reports/CENTERB-2026JF-0028/attachments?view=review",
         headers=auth_headers,
     ).get_json()
     assert attachment_response["code"] == 403
-    assert attachment_scope_calls == [("NCSA-2026JF-0028", "review")]
+    assert attachment_scope_calls == [("CENTERB-2026JF-0028", "review")]

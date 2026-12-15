@@ -186,9 +186,11 @@ def _invoke(operation, profile, context=None, files=(), conclusion=None, *, auth
                       'completeReport': operation == 'entrust',
                       'bodyGuideRetained': operation == 'report', 'changedParts': []}
         if operation not in {'pdf', 'issue_date', 'issuance_record'}:
-            filename = (f"LAB-Report-{profile['kind'].title()}-{profile['language']}-{profile['variant']}-202609_tpl.docx"
-                        if operation == 'report' else
-                        f"LAB-Entrust-{'4204d' if profile['kind'] == 'product' else '4204g'}-{profile.get('variant', 'Standard')}-202601_tpl.docx")
+            filename = profile.get('filename') or (
+                'LAB-Report-Product-CN-Standard-202609_tpl.docx'
+                if operation == 'report' else
+                'LAB-Entrust-4204d-Standard-202601_tpl.docx'
+            )
             template = VENDOR / 'assets/templates' / filename
             audit['templateSha256'] = sha256(template.read_bytes()).hexdigest()
             with ZipFile(template) as old, ZipFile(BytesIO(blob)) as new:
@@ -212,7 +214,25 @@ def _invoke(operation, profile, context=None, files=(), conclusion=None, *, auth
         return blob, audit
 
 
+def _remote_template_client():
+    try:
+        from flask import current_app, has_app_context
+        from .adapters.integrations.template_service import TemplateServiceClient, TemplateServiceConfig
+        if not has_app_context():
+            return None
+        cfg = TemplateServiceConfig.from_flask_config(current_app.config)
+        return TemplateServiceClient(cfg) if cfg.enabled else None
+    except Exception:
+        return None
+
+
 def render_report(profile, context, conclusion=None, *, authoring=False):
+    remote = _remote_template_client()
+    if remote is not None:
+        if profile.get('filename') and not profile.get('templateId'):
+            version = remote.resolve('report', profile)
+            profile = dict(profile, templateId=version['templateId'], templateSha256=version['sha256'])
+        return remote.render('report', profile, context, conclusion=conclusion)
     return _invoke('report', profile, context, conclusion=conclusion, authoring=authoring)
 
 
@@ -225,6 +245,12 @@ def finalize_issue_date(pdf, approval_date, *, category, language, extended=Fals
 
 
 def render_entrust(profile, context):
+    remote = _remote_template_client()
+    if remote is not None:
+        if profile.get('filename') and not profile.get('templateId'):
+            version = remote.resolve('entrust', profile)
+            profile = dict(profile, templateId=version['templateId'], templateSha256=version['sha256'])
+        return remote.render('entrust', profile, context)
     return _invoke('entrust', profile, context)
 
 
@@ -297,10 +323,37 @@ def build_report(profile, context, completed, extras, *, converter):
 def render_issuance_record(kind, rows):
     if kind not in {'product', 'engineering'} or not rows or len(rows) > 200:
         raise ValueError('请选择产品类或工程类，单次选择1至200份报告')
-    fields = []
-    for row in rows:
-        for key in ('no', 'au', 'nam', 'cli', 'qty'):
-            value = str(row.get(key) or '')
-            # The public supplier API uses tabs as field separators.
-            fields.append(value.replace('\t', ' ').replace('\r', ' ').replace('\n', ' '))
-    return _invoke('issuance_record', {'kind': kind}, {'IssuanceRecords': '\t'.join(fields)})
+    remote = _remote_template_client()
+    if remote is not None:
+        return remote.render('issuance_record', {'kind': kind}, {'rows': rows})
+    from docx import Document
+
+    document = Document()
+    title = '工程类报告发放登记表' if kind == 'engineering' else '产品类报告发放登记表'
+    document.add_heading(title, level=1)
+    headers = ('报告编号', '委检/受检单位', '样品名称', '委托单位', '份数/日期')
+    table = document.add_table(rows=1 + len(rows), cols=len(headers))
+    table.style = 'Table Grid'
+    for col_idx, label in enumerate(headers):
+        table.rows[0].cells[col_idx].text = label
+    for row_idx, row in enumerate(rows, start=1):
+        values = (
+            str(row.get('no') or ''),
+            str(row.get('au') or ''),
+            str(row.get('nam') or ''),
+            str(row.get('cli') or ''),
+            str(row.get('qty') or ''),
+        )
+        for col_idx, val in enumerate(values):
+            table.rows[row_idx].cells[col_idx].text = val.replace('\t', ' ').replace('\r', ' ').replace('\n', ' ')
+    buf = BytesIO()
+    document.save(buf)
+    blob = buf.getvalue()
+    validate_docx(blob)
+    return blob, {
+        'sha256': sha256(blob).hexdigest(),
+        'engine': 'oss-issuance-register-table',
+        'operation': 'issuance_record',
+        'source': 'local',
+        'changedParts': ['word/document.xml'],
+    }

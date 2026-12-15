@@ -4,14 +4,16 @@ No grants are persisted: moving an ordinary account out of the company root
 removes inherited authority on the next request.
 """
 
+from .lab_identity import DEFAULT_LAB_NAME_CN, VALID_LAB_NAMES_CN
+
 ROOT_DEPARTMENT_CODE = "ROOT"
-ROOT_DEPARTMENT_NAME = "示例检测机构"
+ROOT_DEPARTMENT_NAME = DEFAULT_LAB_NAME_CN
 
 
 def department_has_org_wide_scope(department):
     return bool(department and (
         department.code == ROOT_DEPARTMENT_CODE
-        or department.name == ROOT_DEPARTMENT_NAME
+        or department.name in VALID_LAB_NAMES_CN
     ))
 
 

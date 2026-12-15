@@ -421,9 +421,27 @@ def user_has_project_step(user: User, project: Project, step_code: str) -> bool:
     )
 
 
+def is_schemeless_report(report) -> bool:
+    raw = (getattr(report, "detail", None) or {}).get("rawSample")
+    if not isinstance(raw, dict):
+        return False
+    if raw.get("schemeMode") == "none":
+        return True
+    return (
+        "schemeCode" in raw
+        and not str(raw.get("schemeCode") or "").strip()
+        and not str(raw.get("schemeName") or "").strip()
+    )
+
+
 def project_step_error(user: User, report, step_code: str, label: str) -> str:
     project = project_for_report(report)
     if project is None:
+        if is_schemeless_report(report):
+            return validate_project_department(
+                user,
+                str(getattr(report, "department", "") or "").strip(),
+            )
         return "报告项目无法唯一识别，请核对项目归属后再处理"
     from .preflight_reads import read_once
     if read_once(('list-project-step', user.id, project.id, step_code),

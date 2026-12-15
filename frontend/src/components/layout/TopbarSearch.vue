@@ -59,7 +59,7 @@ onMounted(() => { readRecent(); document.addEventListener('pointerdown', outside
 onBeforeUnmount(() => { invalidate(); document.removeEventListener('pointerdown', outside) })
 </script>
 <template>
-  <form ref="root" :class="mobile ? 'p-3' : 'app-search d-none d-md-block'" @submit.prevent="submit()" @keydown.esc.stop.prevent="close" @keydown="move">
+  <form ref="root" :class="mobile ? 'p-3' : 'd-none d-md-block'" @submit.prevent="submit()" @keydown.esc.stop.prevent="close" @keydown="move">
     <div :class="mobile ? 'input-group' : 'input-icon'">
       <input ref="input" v-model="keyword" type="text" role="searchbox" class="form-control" :aria-label="mobile ? '手机样品搜索' : '全局样品搜索'" placeholder="搜索样品编号、名称…" maxlength="200" autocomplete="off" :aria-expanded="open" @focus="focus" />
       <button v-if="mobile" class="btn btn-primary" type="submit" aria-label="搜索样品"><i aria-hidden="true" class="ti ti-search"></i></button>

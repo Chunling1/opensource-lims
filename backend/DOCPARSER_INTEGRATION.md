@@ -4,10 +4,11 @@
 
 ## 不变量
 
-- `app/docparser_original/` 保存用户提供压缩包中的源码、模板和素材，运行前按 `app/docparser_source_manifest.json` 逐文件校验 SHA-256。
-- 原包的 `entrust_maker.py`、`report_maker.py`、`template_helper.py` 等生产代码不修改。
-- 字段替换在独立子进程中调用原包类；完成后重建 DOCX 包，仅允许字段 XML、字段产生的图片关系、图片资源和 `updateFields` 设置变化。
+- `app/vendor_docparser_20260911/` 保存本项目自有的 DocParser 文档渲染组件源码、示例模板和素材（适用本项目许可证），运行前按 `app/document_module_vendor_20260911.json` 逐文件校验 SHA-256。
+- `entrust_maker.py`、`report_maker.py`、`template_helper.py` 等渲染模块按 manifest 校验后以隔离方式运行。
+- 字段替换在独立子进程中调用 DocParser 类；完成后重建 DOCX 包，仅允许字段 XML、字段产生的图片关系、图片资源和 `updateFields` 设置变化。
 - 非字段段落、图形、表格几何、分节、页码域、原有关系或包成员发生变化时，生成失败。
+- **认可标识说明**：本仓库不随软件分发 CNAS / ilac-MRA / CMA 等官方认可或资质认定标识，默认仅内置占位图 `assets/images/accreditation_mark_placeholder.png`。实验室部署时须自行配置本机构合法获授权的正式标识，使用时必须严格遵守 CNAS 及相关认可机构的认可标识使用规则。
 
 ## 模板选择
 
@@ -29,7 +30,7 @@
 
 ```json
 [
-  {"center": "NCSA", "keywords": ["空调", "通风"]}
+  {"center": "CENTERB", "keywords": ["空调", "通风"]}
 ]
 ```
 

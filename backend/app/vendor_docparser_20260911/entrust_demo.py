@@ -13,20 +13,14 @@ class EntrustConfig:
 
     @property
     def template(self) -> str | Path:
-        version = 'Extended' if self._extended else 'Standard'
-        category = 'd' if self._category == 'Product' else 'g'
-        filepath = f"assets/templates/LAB-Entrust-4204{category}-{version}-202601_tpl.docx"
+        filepath = "assets/templates/LAB-Entrust-4204d-Standard-202601_tpl.docx"
         if os.path.isfile(filepath):
             return filepath
         return ''
 
     @property
     def instance(self) -> object | None:
-        if self._category == 'Product':
-            return EntrustProduct
-        elif self._category == 'Engineering':
-            return EntrustEngineering
-        return None
+        return EntrustProduct
 
 
 def make_entrust(context: dict, output: str | Path, category: EntrustCategory, extended=False) -> None:

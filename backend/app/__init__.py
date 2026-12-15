@@ -12,6 +12,20 @@ from .functions.database_compat import install_database_compatibility
 install_database_compatibility()
 
 
+def _protected_data_markers() -> tuple[str, ...]:
+    markers: list[str] = []
+    lims_home = os.environ.get("LIMS_HOME", "").strip()
+    candidates = (
+        os.environ.get("LIMS_PROTECTED_DATA_DIR", ""),
+        os.path.join(lims_home, "data") if lims_home else "",
+    )
+    for raw in candidates:
+        normalized = str(raw or "").strip().replace("\\", "/").rstrip("/").lower()
+        if normalized:
+            markers.append(normalized + "/")
+    return tuple(markers)
+
+
 def _production_masterdata_is_protected(app):
     """Return true when automatic seed writes must never touch this database."""
     database_uri = str(app.config.get("SQLALCHEMY_DATABASE_URI") or "")
@@ -20,7 +34,7 @@ def _production_masterdata_is_protected(app):
         bool(app.config.get("PROD")),
         str(app.config.get("APP_ENV") or "").lower() == "production",
         os.environ.get("MASTER_DATA_PROTECTED") == "1",
-        "/opt/lims/data/" in normalized_uri,
+        any(marker in normalized_uri for marker in _protected_data_markers()),
     ))
 
 
@@ -146,6 +160,12 @@ def create_app(config_object=None):
     app.register_blueprint(admin_external_bp)
     from .blueprints.system_config import apply_esign_config_to_app, bp as system_config_bp
     app.register_blueprint(system_config_bp)
+    from .blueprints.qualification_lookup import bp as qualification_lookup_bp
+    app.register_blueprint(qualification_lookup_bp)
+    from .blueprints.integrations import bp as integrations_bp
+    app.register_blueprint(integrations_bp)
+    from .blueprints.document_forms import bp as document_forms_bp
+    app.register_blueprint(document_forms_bp)
 
     from .readiness import install_readiness
     install_readiness(app)
@@ -207,12 +227,22 @@ def create_app(config_object=None):
             from .seed import seed_all
 
             seed_all()
-            apply_esign_config_to_app(app)
     from .admin_corrections import init_app as init_admin_corrections
     init_admin_corrections(app)
     if app.config.get("AUTO_BOOTSTRAP"):
         with app.app_context():
             db.create_all()
+    with app.app_context():
+        try:
+            from sqlalchemy import inspect as _sa_inspect
+            from .models import SystemConfigSetting
+
+            if _sa_inspect(db.engine).has_table(SystemConfigSetting.__tablename__):
+                apply_esign_config_to_app(app)
+            else:
+                app.config["ESIGN_REQUIRED_FOR_ISSUANCE"] = False
+        except Exception:
+            app.config["ESIGN_REQUIRED_FOR_ISSUANCE"] = False
     if os.environ.get("DEMO_MODE") == "1":
         with app.app_context():
             from .user_signatures import ensure_demo_signatures_seeded

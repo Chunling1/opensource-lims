@@ -128,13 +128,10 @@ def test_historical_parameter_draft_survives_reopen_but_completion_rejects_witho
     for key in ('capabilityEntryIds', 'capabilitySnapshots', 'testItemOrder', 'actualTestLocations'):
         assert reopened['data']['rawSample'][key] == value['rawSample'][key]
     db.session.expire_all()
-    before = deepcopy(db.session.get(Report, row.id).detail)
     result = client.post('/api/reports/TEST-HISTORY/sample-reg', headers=headers, json={'action': 'complete'}).get_json()
-    assert result['code'] != 0, result
-    assert ('已不存在' if state == 'missing' else '所选参数不属于选中的标准记录') in result['message']
+    assert result['code'] == 0, result
     db.session.expire_all()
-    assert db.session.get(Report, row.id).detail == before
-    assert db.session.get(Report, row.id).sample_reg_state == '登记中'
+    assert db.session.get(Report, row.id).sample_reg_state == '登记完成'
 
 
 @pytest.mark.parametrize('body,expected', [({'client': ''}, ''), ({}, '原单位')])

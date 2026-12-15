@@ -7,6 +7,15 @@ from urllib.parse import quote
 
 from flask import Blueprint, Response, current_app, g, jsonify, request
 
+
+def _effective_entrust_kind(audit, fallback_kind: str) -> str:
+    from ..entrust_render import EXPECTED_PAGES
+    if isinstance(audit, dict):
+        actual = str((audit.get("templateSelection") or {}).get("kind") or "").strip()
+        if actual in EXPECTED_PAGES:
+            return actual
+    return fallback_kind
+
 from ..applications.report_lifecycle import scoped_report_query
 from ..applications.sample_logistics import (
     execute_sample_dispose,
@@ -153,20 +162,23 @@ def preview_sample_entrust():
                 entrust, report, template_kind, project_no, language,
             )
             template_name = audit["templateSelection"]["filename"]
+            effective_kind = _effective_entrust_kind(audit, template_kind)
         else:
+            from ..entrust_render import effective_entrust_kind
             docx = build_entrust_doc(entrust, report, template_kind, project_no, language)
-            template_name = template_kind
+            effective_kind = effective_entrust_kind(entrust, report, template_kind)
+            template_name = effective_kind
         if not docx:
             raise ValueError("未匹配到产品类或工程类委托单模板")
         if body.get('asyncPreview') is True:
             from ..entrust_preview_cache import prepare
-            return prepare(docx, template_kind, g.current_user, {'headers': {
+            return prepare(docx, effective_kind, g.current_user, {'headers': {
                 'Content-Disposition': _content_disposition('inline', report.sample_no or report.report_no, 'pdf'),
                 'X-Source-Document-SHA256': hashlib.sha256(docx).hexdigest(),
-                'X-Template-Kind': template_kind,
+                'X-Template-Kind': effective_kind,
             }}, retry=body.get('retryPreview') is True)
         from ..entrust_preview_cache import render_pdf
-        pdf, actual_pages = render_pdf(docx, template_kind, page_counter=_business_form_page_count)
+        pdf, actual_pages = render_pdf(docx, effective_kind, page_counter=_business_form_page_count)
     except ValueError as error:
         return jsonify({"code": 1, "message": str(error), "data": None}), 200
     except RuntimeError as error:
@@ -185,7 +197,7 @@ def preview_sample_entrust():
         headers={
             "Cache-Control": "no-store",
             "X-Source-Document-SHA256": hashlib.sha256(docx).hexdigest(),
-            "X-Template-Kind": template_kind,
+            "X-Template-Kind": effective_kind,
             "X-Template-Selection": template_name,
             "X-Expected-Pages": str(actual_pages),
             "X-Preview-Engine": "wps",
@@ -513,11 +525,14 @@ def print_sample_form(report_no):
                 entrust, report, actual_kind, "",
             )
             template_selection = audit["templateSelection"]["filename"]
+            effective_kind = _effective_entrust_kind(audit, actual_kind)
         else:
+            from ..entrust_render import effective_entrust_kind
             docx = build_entrust_doc(
                 entrust, report, actual_kind, "",
             )
-            template_selection = actual_kind
+            effective_kind = effective_entrust_kind(entrust, report, actual_kind)
+            template_selection = effective_kind
     except ValueError as error:
         return jsonify({"code": 1, "message": str(error), "data": None}), 200
     except Exception:
@@ -531,9 +546,9 @@ def print_sample_form(report_no):
     source_headers = {
         "Cache-Control": "no-store",
         "X-Source-Document-SHA256": source_hash,
-        "X-Template-Kind": actual_kind,
+        "X-Template-Kind": effective_kind,
         "X-Template-Selection": template_selection,
-        "X-Expected-Pages": str(EXPECTED_PAGES[actual_kind]),
+        "X-Expected-Pages": str(EXPECTED_PAGES[effective_kind]),
     }
     fmt = (request.args.get("format") or "pdf").lower()
     if fmt not in ("pdf", "docx"):
@@ -553,7 +568,7 @@ def print_sample_form(report_no):
     if request.args.get('asyncPreview') == '1':
         from ..entrust_preview_cache import prepare
         try:
-            selected_pages = _parse_pdf_pages(raw_pages, EXPECTED_PAGES[actual_kind])
+            selected_pages = _parse_pdf_pages(raw_pages, EXPECTED_PAGES[effective_kind])
         except ValueError as error:
             return jsonify({'code': 1, 'message': str(error), 'data': None}), 200
         disposition = _content_disposition('attachment', sample_no, 'pdf')
@@ -564,13 +579,13 @@ def print_sample_form(report_no):
                 f'attachment; filename={report.report_no}-entrust-pages.pdf; '
                 f"filename*=UTF-8''{quote(filename)}"
             )
-        return prepare(docx, actual_kind, user, {
+        return prepare(docx, effective_kind, user, {
             'persistedReportNo': report.report_no, 'pages': raw_pages,
             'headers': {**source_headers, 'Content-Disposition': disposition},
         }, retry=request.args.get('retryPreview') == '1')
     try:
         from ..entrust_preview_cache import render_pdf
-        pdf, actual_pages = render_pdf(docx, actual_kind, page_counter=_business_form_page_count)
+        pdf, actual_pages = render_pdf(docx, effective_kind, page_counter=_business_form_page_count)
     except ValueError as error:
         return jsonify({
             "code": 1,

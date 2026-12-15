@@ -190,9 +190,31 @@ export async function platformAdapter<T>(path: string, method: string, data?: un
     const filters:Row={...query,fields:{...(query.fields||{})}}
     for(const [key,field]of Object.entries(queryFields))if(selected(query[key])&&!['dataStatus','sampleType','status','code'].includes(key))filters.fields[field]=query[key]
     if(query.commissionId)filters.commissionIds=[query.commissionId]
-    const result=await platformRequest<{rows:Row[];total:number;page:number;pageSize:number}>(binding.path,{method:'POST',body:{...filters,serverPage:true,adapter:'platform',projection:'list',view:binding.view,presentation},signal})
+    const result=await platformRequest<{rows:Row[];total:number;page:number;pageSize:number;sites?:string[];planSelection?:Row}>(binding.path,{method:'POST',body:{...filters,serverPage:true,adapter:'platform',projection:'list',view:binding.view,presentation},signal})
     const mapRow = path === '/samples/report-check/query' ? (row: Row) => mapReportStage(row, query.stage) : binding.entity === 'commission' ? (row:Row)=>mapCommission(row,false) : mapSample
-    return {items:result.rows.map(mapRow),total:result.total,page:result.page,pageSize:result.pageSize} as T
+    const items = result.rows.map(mapRow)
+    const plans = [...new Map(items.filter(r => r.testPlan).map(r => [r.testPlan, { id: r.testPlan, name: r.projectName }])).values()]
+    const selection = {
+      groupIds: Array.isArray(query.plans?.groupIds) ? [...query.plans.groupIds] : [],
+      planIds: Array.isArray(query.plans?.planIds) ? [...query.plans.planIds] : [],
+      excludedPlanIds: Array.isArray(query.plans?.excludedPlanIds) ? [...query.plans.excludedPlanIds] : [],
+    }
+    const excludedSet = new Set(selection.excludedPlanIds)
+    const selectedPlanSet = new Set(selection.planIds)
+    const previews = selection.groupIds.length
+      ? plans.filter(p => !excludedSet.has(p.id)).slice(0, 3)
+      : selection.planIds.length
+        ? plans.filter(p => selectedPlanSet.has(p.id) && !excludedSet.has(p.id)).slice(0, 3)
+        : []
+    const count = selection.groupIds.length + selection.planIds.length
+    return {
+      items,
+      total: result.total,
+      page: result.page,
+      pageSize: result.pageSize,
+      sites: result.sites || [...new Set(items.map(r => r.site).filter(Boolean))],
+      planSelection: result.planSelection || { selection, count, total: plans.length, previews, groups: {} },
+    } as T
   }
   throw new AppError('UNAVAILABLE', `此操作尚未完成平台契约适配，未提交业务数据。（${method} ${path.split('?')[0]}）`)
 }

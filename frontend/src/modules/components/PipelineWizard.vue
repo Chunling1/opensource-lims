@@ -67,44 +67,16 @@
       />
       <div class="row g-3 mb-3">
         <div class="row g-3 m-0 p-0">
-          <div data-field="projectName" class="col-12" :class="{ 'text-danger': entrustErrors.projectName }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目名称</label><div class="col"><el-input v-model="f.projectName" aria-label="项目名称" placeholder="例如：办公楼围护结构检测" /><small v-if="entrustErrors.projectName" class="text-danger small d-block mt-1">{{ entrustErrors.projectName }}</small></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托编号</label><div class="col"><el-input v-model="f.entrustNo" :disabled="!administratorEditing || !activeEntrustId" placeholder="系统按登记顺序自动生成" /></div></div></div>
-          <div data-field="entrustDate" class="col-12 col-lg-4" :class="{ 'text-danger': entrustErrors.entrustDate }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托日期</label><div class="col"><WorkflowDatePicker v-model="f.entrustDate" :disabled="!administratorEditing" aria-label="委托日期" placeholder="系统自动生成" /><small v-if="entrustErrors.entrustDate" class="text-danger small d-block mt-1">{{ entrustErrors.entrustDate }}</small></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人</label><div class="col"><el-input v-model="f.consignor" aria-label="委托人" placeholder="填写委托联系人姓名" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人电话</label><div class="col"><el-input v-model="f.consignorPhone" aria-label="委托人电话" placeholder="例如：13800000000" /></div></div></div>
-        </div>
-      </div>
-
-      <div class="row g-3 mb-3">
-        <div class="row g-3 m-0 p-0">
-          <div class="col-12 col-lg-6"><label class="form-label d-block">合同甲方</label>
-            <CustomerPicker v-model="f.contractPartyA" label="合同甲方" :allow-manual="!selectedContractType || selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || contractPartyALocked" />
-          </div>
-          <div class="col-12 col-lg-6"><label class="form-label d-block">其他甲方（付款方）</label>
-            <CustomerPicker v-model="f.otherPartyA" label="其他甲方（付款方）" :allow-manual="!selectedContractType || selectedContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" />
-          </div>
           <div data-field="client" class="col-12 col-lg-6" :class="{ 'text-danger': entrustErrors.client }"><label class="form-label d-block">委托单位</label>
             <CustomerPicker v-model="f.client" label="委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickClient" />
             <small v-if="entrustErrors.client" class="text-danger small d-block mt-1">{{ entrustErrors.client }}</small>
           </div>
-          <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位地址</label><div class="col"><el-input v-model="f.clientAddr" placeholder="手动填写" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位法人</label><div class="col"><el-input v-model="f.clientLegal" placeholder="手动填写" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位电话</label><div class="col"><el-input v-model="f.clientPhone" placeholder="手动填写" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位邮编</label><div class="col"><el-input v-model="f.clientZip" placeholder="手动填写" /></div></div></div>
-        </div>
-      </div>
-
-      <div class="row g-3 mb-3">
-        <div class="row g-3 m-0 p-0">
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="f.projectRecordNo" placeholder="选填，如项目或任务编号" /></div></div></div>
-          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="f.projectTradeCode" placeholder="选填，如外部平台或合同编码" /></div></div></div>
-          <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="f.projectAddr" placeholder="选填，检测项目或现场地址" /></div></div></div>
-        </div>
-      </div>
-
-      <div class="row g-3 mb-3">
-        <div class="row g-3 m-0 p-0">
-          <div data-field="handleDept" class="col-12" :class="{ 'text-danger': entrustErrors.handleDept }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">经办部门</label><div class="col">
+          <div data-field="projectName" class="col-12 col-lg-6" :class="{ 'text-danger': entrustErrors.projectName }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目名称</label><div class="col"><el-input v-model="f.projectName" aria-label="项目名称" placeholder="例如：产品性能委托检测" /><small v-if="entrustErrors.projectName" class="text-danger small d-block mt-1">{{ entrustErrors.projectName }}</small></div></div></div>
+          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托编号</label><div class="col"><el-input v-model="f.entrustNo" :disabled="!administratorEditing || !activeEntrustId" placeholder="系统按登记顺序自动生成" /></div></div></div>
+          <div data-field="entrustDate" class="col-12 col-lg-4" :class="{ 'text-danger': entrustErrors.entrustDate }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托日期</label><div class="col"><WorkflowDatePicker v-model="f.entrustDate" :disabled="!administratorEditing" aria-label="委托日期" placeholder="系统自动生成" /><small v-if="entrustErrors.entrustDate" class="text-danger small d-block mt-1">{{ entrustErrors.entrustDate }}</small></div></div></div>
+          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人</label><div class="col"><el-input v-model="f.consignor" aria-label="委托人" placeholder="填写委托联系人姓名" /></div></div></div>
+          <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人电话</label><div class="col"><el-input v-model="f.consignorPhone" aria-label="委托人电话" placeholder="例如：13800000000" /></div></div></div>
+          <div data-field="handleDept" class="col-12 col-lg-4" :class="{ 'text-danger': entrustErrors.handleDept }"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">经办部门</label><div class="col">
             <el-select v-model="f.handleDept" aria-label="经办部门" placeholder="请选择实际经办部门" >
               <el-option v-for="d in handleDepts" :key="d.id" :label="d.fullName" :value="d.name" />
             </el-select>
@@ -114,6 +86,27 @@
           <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">经办人联系电话</label><div class="col"><el-input v-model="f.handlerPhone" aria-label="经办人联系电话" placeholder="例如：010-00000000" /></div></div></div>
         </div>
       </div>
+
+      <details class="card mt-2">
+        <summary class="card-header d-flex align-items-center justify-content-between gap-2"><span class="fw-medium">更多委托信息（甲方、单位详情与项目备案，选填）</span><span class="text-muted small">展开 / 收起</span></summary>
+        <div class="card-body">
+          <div class="row g-3 m-0 p-0">
+            <div class="col-12 col-lg-6"><label class="form-label d-block">合同甲方</label>
+              <CustomerPicker v-model="f.contractPartyA" label="合同甲方" allow-manual :disabled="readOnly || !modelValue || contractPartyALocked" />
+            </div>
+            <div class="col-12 col-lg-6"><label class="form-label d-block">其他甲方（付款方）</label>
+              <CustomerPicker v-model="f.otherPartyA" label="其他甲方（付款方）" allow-manual :disabled="readOnly || !modelValue" />
+            </div>
+            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位地址</label><div class="col"><el-input v-model="f.clientAddr" placeholder="选填，手动填写" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位法人</label><div class="col"><el-input v-model="f.clientLegal" placeholder="选填" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位电话</label><div class="col"><el-input v-model="f.clientPhone" placeholder="选填" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单位邮编</label><div class="col"><el-input v-model="f.clientZip" placeholder="选填" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="f.projectRecordNo" placeholder="选填，如项目或任务编号" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="f.projectTradeCode" placeholder="选填，如外部平台或合同编码" /></div></div></div>
+            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="f.projectAddr" placeholder="选填，检测项目或现场地址" /></div></div></div>
+          </div>
+        </div>
+      </details>
     </div></div>
 
     <!-- ============ 添加样品 ============ -->
@@ -124,173 +117,104 @@
       <el-form label-width="96px">
         <template v-if="embeddedSection !== 'sample'">
         <details v-if="!embeddedSection" class="card" open><summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">关联委托</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-        <el-form-item v-if="!isChange" label="委托单"  required>
+        <el-form-item v-if="!isChange" label="委托单" required>
           <EntrustSelection v-model="sampleEntrustNo" :options="entrustOptions" :disabled="!!activeSavedReportNo || derivedSchemeLocked || sampleFormLoading" @change="onSampleEntrustChange" />
         </el-form-item>
         </div></details>
-        <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">该样品的委托信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原委托编号</label><div class="col"><el-input v-model="sampleEntrust.entrustNo" disabled /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托日期</label><div class="col"><WorkflowDatePicker v-model="sampleEntrust.entrustDate" disabled placeholder="由原委托单带入（只读）" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目类型</label><div class="col"><el-input v-model="sampleEntrust.projectType" disabled /></div></div></div>
-            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目名称</label><div class="col"><el-input v-model="sampleEntrust.projectName" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人</label><div class="col"><el-input v-model="sampleEntrust.consignor" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人电话</label><div class="col"><el-input v-model="sampleEntrust.consignorPhone" /></div></div></div>
-          </div>
-        </div></details>
-        <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">委托单位信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12"><label class="form-label d-block">合同甲方</label><CustomerPicker v-model="sampleEntrust.contractPartyA" label="样品合同甲方" :allow-manual="!sampleContractType || sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue || sampleContractPartyALocked" /></div>
-            <div class="col-12"><label class="form-label d-block">其他甲方（付款方）</label><CustomerPicker v-model="sampleEntrust.otherPartyA" label="样品其他甲方（付款方）" :allow-manual="!sampleContractType || sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || !modelValue" /></div>
-            <div class="col-12"><label class="form-label d-block">委托单位</label><CustomerPicker v-model="sampleEntrust.client" label="样品委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickSampleClient" /></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">单位地址</label><div class="col"><el-input v-model="sampleEntrust.clientAddr" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">法人</label><div class="col"><el-input v-model="sampleEntrust.clientLegal" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">单位电话</label><div class="col"><el-input v-model="sampleEntrust.clientPhone" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">邮编</label><div class="col"><el-input v-model="sampleEntrust.clientZip" /></div></div></div>
-          </div>
-        </div></details>
-        <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">项目扩展信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="sampleEntrust.projectRecordNo" placeholder="选填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="sampleEntrust.projectTradeCode" placeholder="选填" /></div></div></div>
-            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="sampleEntrust.projectAddr" placeholder="选填" /></div></div></div>
-          </div>
-        </div></details>
-        <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">业务办理信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品登记部门</label><RegistrarPicker kind="departments" :value="sampleEntrust.handleDept" :disabled="!administratorEditing || readOnly" @picked="selectRegistrarDepartment" /></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品登记人</label><RegistrarPicker kind="people" :value="sampleEntrust.handler" :disabled="!administratorEditing || readOnly" @picked="selectRegistrarPerson" /></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">经办人电话</label><div class="col"><el-input v-model="sampleEntrust.handlerPhone" /></div></div></div>
-          </div>
-        </div></details>
-        <details v-if="sampleEntrustNo" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">财务相关信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">发票类型</label><div class="col"><el-input v-model="sampleEntrust.invoiceType" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">纳税人识别号</label><div class="col"><el-input v-model="sampleEntrust.taxNo" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开票单位名称</label><div class="col"><el-input v-model="sampleEntrust.companyName" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开票地址</label><div class="col"><el-input v-model="sampleEntrust.bizAddr" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开户银行</label><div class="col"><el-input v-model="sampleEntrust.bank" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">银行账号</label><div class="col"><el-input v-model="sampleEntrust.account" /></div></div></div>
-          </div>
-        </div></details>
         </template>
         <template v-if="embeddedSection !== 'commission'">
-        <details class="card" open><summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">检测方案</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-        <el-form-item label="检测方案"  required>
-          <div class="input-group">
-            <el-input :model-value="schemeDisplay" readonly placeholder="点「选择」按部门选检测方案（显示编号和名称）"  />
-            <el-button :disabled="schemeLocked" @click="openSchemeDialog">选择</el-button>
-          </div>
-          <div v-if="schemeLocked" >{{ derivedSchemeLocked ? '已继承原报告，检测方案及对应部门不可更改' : '样品号/报告号已生成，检测方案及编号类别已锁定，后续更改不能重新选择' }}</div>
-          <div v-if="schemeMappingText" >{{ schemeMappingText }}</div>
-        </el-form-item>
-        <el-alert v-if="sampleConfigErrors.length" type="error" :closable="false" show-icon  :title="sampleConfigErrors.join('；')" />
-        </div></details>
+        <section v-if="useProjectTemplates && s.reportCategory==='普通'" class="card card-body py-3 mb-3 d-flex flex-row align-items-center gap-3" data-test="layout-project-picker">
+          <strong>项目编号</strong>
+          <span>{{ s.schemeCode ? schemeDisplay : '选择检测方案后带出可用报告类型' }}</span>
+          <el-button v-if="!readOnly && !schemeLocked" size="small" @click="openSchemeDialog">{{ s.schemeCode?'更换检测方案':'选择检测方案' }}</el-button>
+        </section>
+        <el-alert v-if="sampleConfigErrors.length" type="error" :closable="false" show-icon class="mb-3" :title="sampleConfigErrors.join('；')" />
         <details class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">送样信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
+          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">样品基本信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
           <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" v-model="s.sampleNo" /><el-input v-else :model-value="sampleAutoNo" disabled placeholder="选择检测方案后显示编号代码" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品/工程名称</label><div class="col"><el-input v-model="s.sampleName" placeholder="手填（样品名称 / 工程名称）" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label for="curtain-engineering-name" class="form-label mb-1">项目 / 工程补充名称（选填）</label><div class="col"><el-input id="curtain-engineering-name" v-model="s.engineeringName" placeholder="选填，仅部分工程/专项报告封面单独展示" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">规格型号</label><div class="col"><el-input v-model="s.spec" placeholder="手填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">生产厂家</label><div class="col"><el-input v-model="s.manufacturer" placeholder="手填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检测部门/检测室</label><div class="col">
-              <el-select v-model="s.testDept" disabled aria-label="检测部门/检测室" placeholder="选择方案后自动带入" popper-class="sample-organization-select-popper">
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" v-model="s.sampleNo" /><el-input v-else :model-value="sampleAutoNo" disabled placeholder="提交后自动生成" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品名称</label><div class="col"><el-input v-model="s.sampleName" placeholder="请输入样品名称" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检测部门/检测室 <span class="text-danger">*</span></label><div class="col">
+              <el-select v-model="s.testDept" :disabled="readOnly || Boolean(s.schemeCode && schemeLocked)" filterable allow-create default-first-option aria-label="检测部门/检测室" placeholder="请选择或输入检测部门" popper-class="sample-organization-select-popper">
                 <template #label="{ value }">
-                  <span  :title="organizationDisplayName(value)" :aria-label="organizationDisplayName(value)">{{ organizationDisplayName(value) }}</span>
+                  <span :title="organizationDisplayName(value)" :aria-label="organizationDisplayName(value)">{{ organizationDisplayName(value) }}</span>
                 </template>
                 <el-option v-for="o in sampleDepartmentOptions" :key="o" :label="organizationDisplayName(o)" :value="o">
-                  <span  :title="organizationDisplayName(o)">{{ organizationDisplayName(o) }}</span>
+                  <span :title="organizationDisplayName(o)">{{ organizationDisplayName(o) }}</span>
                 </el-option>
               </el-select>
             </div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">是否加急</label><div class="col"><el-select v-model="s.urgent"><el-option label="否" value="否" /><el-option label="是" value="是" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检测期限</label><div class="col"><el-input v-model="s.deadline" placeholder="正常/加急" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外观</label><div class="col"><el-select v-model="s.appearance" filterable allow-create default-first-option clearable placeholder="与封样状态同步"><el-option v-for="o in SAMPLE_OPTS.appearance" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">铭牌</label><div class="col"><el-select v-model="s.nameplate" clearable placeholder="有/无"><el-option v-for="o in SAMPLE_OPTS.nameplate" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-          </div>
-          <div class="row g-3 mt-0">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品数量（含单位）</label><div class="col"><el-input :model-value="sampleQuantityText(s.sampleAmount,s.unit)" @update:model-value="setSampleQuantity(s,$event)" placeholder="如：3台、2台及3套" /></div></div></div>
-            <div class="col-12 col-lg-4"><label class="form-label d-block">商标</label>
-              <div >
-                <el-input v-model="s.trademark" placeholder="商标文字（可留空只放图样）"  />
-                <el-upload :disabled="sampleImageBlocked" :show-file-list="false" accept="image/png,image/jpeg" :auto-upload="false" :on-change="onTrademarkPick">
-                  <el-button size="small" :disabled="sampleImageBlocked">{{ s.trademarkImage ? '更换图样' : '上传图样' }}</el-button>
-                </el-upload>
-                <el-image v-if="s.trademarkImage" :src="s.trademarkImage" :preview-src-list="[s.trademarkImage]" preview-teleported hide-on-click-modal fit="contain" alt="商标图片" title="点击查看大图" class="img-thumbnail avatar-lg" />
-                <el-button v-if="s.trademarkImage" :disabled="sampleImageBlocked" size="small" text type="danger" @click="s.trademarkImage = ''">清除</el-button>
-                <span v-if="sampleImageLoading" role="status">商标图样加载中，文字资料可先查看；图样就绪后可保存、预览和导出。</span>
-                <span v-if="sampleImageError" role="alert">{{ sampleImageError }}<el-button size="small" @click="loadSavedSampleImage">重试图样</el-button></span>
-              </div>
-            </div>
-          </div>
-          <div class="row g-3 mt-0">
-            <div class="col-12 col-md-6 col-lg-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">出厂编号</label><div class="col"><el-input v-model="s.factoryNo" placeholder="手填" /></div></div></div>
-            <div class="col-12"><label class="form-label mb-2">生产日期</label><ProductionDatesEditor v-model="s.produceDate" v-model:rows="s.productionDates" :disabled="readOnly" :language="s.reportLanguage" :limits="{ sampleTime: s.sampleTime, sendDate: s.sendDate, entrustDate: selectedEntrustDate }" /></div>
-            <div class="col-12 col-md-6 col-lg-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">送样日期</label><div class="col"><WorkflowDatePicker v-model="s.sendDate" strict-order :previous-date="dateBoundary([s.produceDate, s.sampleTime], 'max')" placeholder="可早于或晚于委托日期" /></div></div></div>
-            <div class="col-12 col-md-6 col-lg-3"><label class="form-label d-block">是否现场检测</label><el-switch v-model="s.isOnsiteTesting" :disabled="readOnly" @change="onOnsiteTestingChange" /></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">规格型号</label><div class="col"><el-input v-model="s.spec" placeholder="选填" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品数量（含单位）</label><div class="col"><el-input :model-value="sampleQuantityText(s.sampleAmount,s.unit)" @update:model-value="setSampleQuantity(s,$event)" placeholder="如：3件、2台" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">送样日期 <span class="text-danger">*</span></label><div class="col"><WorkflowDatePicker v-model="s.sendDate" strict-order :previous-date="dateBoundary([s.produceDate, s.sampleTime], 'max')" placeholder="选择送样日期" /></div></div></div>
+            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品外观/状态</label><div class="col"><el-select v-model="s.appearance" filterable allow-create default-first-option clearable placeholder="如：正常 / 完好 / 异常"><el-option v-for="o in SAMPLE_OPTS.appearance" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+            <div class="col-12 col-lg-4"><label class="form-label d-block">是否现场检测</label><el-switch v-model="s.isOnsiteTesting" :disabled="readOnly" @change="onOnsiteTestingChange" /></div>
           </div>
         </div></details>
-        <details class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">检测与报告配置</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body d-flex flex-column gap-3">
-          <!-- 1. 报告基础设置 -->
-          <div class="border rounded-2 overflow-hidden bg-white">
-            <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
-              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-file-settings me-1 text-primary" aria-hidden="true"></i>1. 报告基础设置</span>
-              <span class="text-muted small">决定报告模板、编号前缀与版式</span>
-            </div>
-            <div class="p-3">
-              <div class="row g-3">
-                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告标题</label><div class="col"><el-select v-model="s.centerPrefix" :disabled="readOnly" @change="s.seal = sealByCenter($event)" placeholder="决定报告编号前缀与报告标题"><el-option v-for="c in centers" :key="c.prefix" :label="`${c.name}（${c.prefix}）`" :value="c.prefix" /></el-select></div></div></div>
-                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告格式</label><div class="col"><el-select v-model="s.reportType" :disabled="!s.centerPrefix" placeholder="先选报告标题"><el-option v-for="rt in centerTypes" :key="rt" :label="rt" :value="rt" /></el-select></div></div></div>
-                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告语言</label><div class="col"><el-select :model-value="s.reportCategory === '英文' ? 'EN' : s.reportLanguage" :disabled="readOnly || !s.centerPrefix || s.reportType.includes('校准') || s.reportCategory === '英文'" @change="s.reportLanguage = $event"><el-option label="中文" value="CN" /><el-option label="英文（免费版不支持）" value="EN" disabled /></el-select></div></div></div>
-                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封面首页版式</label><div class="col"><el-select v-model="s.reportTemplateVariant" :disabled="readOnly || !s.centerPrefix"><el-option label="标准版" value="Standard" /><el-option v-if="['产品报告', '抽样报告'].includes(s.reportType)" label="扩展版（免费版不支持）" value="Extended" disabled /></el-select></div></div></div>
-                <div class="col-12 col-lg-4"><label for="sample-test-category" class="form-label mb-1">检测类别</label>
-                  <el-select id="sample-test-category" v-model="s.testCategory" :disabled="readOnly" aria-label="检测类别">
-                    <el-option v-if="s.testCategory && !sampleTestCategories.includes(s.testCategory)" :label="s.testCategory" :value="s.testCategory" disabled />
-                    <el-option v-for="category in sampleTestCategories" :key="category" :label="category" :value="category" />
-                  </el-select>
-                </div>
-              </div>
-            </div>
-          </div>
 
-          <!-- 2. 检测依据 -->
+        <details class="card" open>
+          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">检测内容与报告设置</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body d-flex flex-column gap-3">
+          <!-- 1. 检测依据 -->
           <section class="border rounded-2 overflow-hidden bg-white" aria-label="检测依据">
             <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
-              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-book me-1 text-primary" aria-hidden="true"></i>2. 检测依据 <span class="badge bg-primary-lt text-primary ms-1">{{ commissionBasisRecords.length }} 项</span></span>
-              <el-button type="primary" plain size="small" :disabled="readOnly" @click="openBasisDialog"><i class="ti ti-search me-1" aria-hidden="true"></i>选择检测依据</el-button>
-            </div>
-            <div class="p-3">
-              <div class="row g-3">
-                <div class="col-12 col-xl-7"><StandardTitleChoices id="commission-standard" v-model="s.basisTitleStyles" :codes="commissionBasisRecords.map(row => row.key)" :names="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.name]))" :labels="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.code]))" default-style="none" :readonly="readOnly" /></div>
-                <div class="col-12 col-xl-5"><CommissionTextPreview id="commission-basis-text" label="检测依据模板文字" :text="commissionBasisText"
-                  v-model:separator="s.basisSeparator" :readonly="readOnly" placeholder="选择检测依据后，按委托单文字格式显示。" /></div>
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-book me-1 text-primary" aria-hidden="true"></i>1. 检测依据 <span class="text-danger">*</span> <span class="badge bg-primary-lt text-primary ms-1">{{ commissionBasisRecords.length }} 项</span></span>
+              <div class="d-flex flex-wrap gap-2">
+                <el-button v-if="externalQualificationStatus.enabled" type="info" plain size="small" :disabled="readOnly" @click="externalQualificationOpen = true"><i class="ti ti-world-search me-1" aria-hidden="true"></i>外部资质库查询</el-button>
+                <el-button type="primary" plain size="small" :disabled="readOnly" @click="openBasisDialog"><i class="ti ti-search me-1" aria-hidden="true"></i>从标准库选择</el-button>
               </div>
+            </div>
+            <div class="p-3 d-flex flex-column gap-2">
+              <div v-if="!readOnly" class="input-group input-group-sm">
+                <input v-model="manualBasisInput" type="text" class="form-control" aria-label="直接输入检测依据标准" placeholder="直接输入标准编号或名称，例如 GB/T 2406.1-2008，回车或点击添加" @keydown.enter.prevent="addManualBasis" />
+                <button type="button" class="btn btn-outline-primary" :disabled="!manualBasisInput.trim()" @click="addManualBasis">添加标准</button>
+              </div>
+              <div v-if="commissionBasisRecords.length" class="d-flex flex-wrap gap-2">
+                <el-tag v-for="row in commissionBasisRecords" :key="row.key" :closable="!readOnly" @close="removeBasis(row.code)">{{ row.name ? `${row.code} · ${row.name}` : row.code }}</el-tag>
+              </div>
+              <span v-else class="text-muted small">尚未选择或输入检测依据</span>
+              <details class="mt-1">
+                <summary class="small text-muted">高级排版选项（书名号与分隔符）</summary>
+                <div class="row g-3 pt-2">
+                  <div class="col-12 col-xl-7"><StandardTitleChoices id="commission-standard" v-model="s.basisTitleStyles" :codes="commissionBasisRecords.map(row => row.key)" :names="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.name]))" :labels="Object.fromEntries(commissionBasisRecords.map(row => [row.key, row.code]))" default-style="none" :readonly="readOnly" /></div>
+                  <div class="col-12 col-xl-5"><CommissionTextPreview id="commission-basis-text" label="检测依据模板文字" :text="commissionBasisText"
+                    v-model:separator="s.basisSeparator" :readonly="readOnly" placeholder="选择检测依据后，按委托单文字格式显示。" /></div>
+                </div>
+              </details>
             </div>
           </section>
 
-          <!-- 3. 检测项目 / 参数与地点 -->
+          <!-- 2. 检测项目 / 参数与地点 -->
           <section class="border rounded-2 overflow-hidden bg-white" aria-label="能力项目/参数">
             <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
-              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-list-check me-1 text-primary" aria-hidden="true"></i>3. 检测项目 / 参数与地点 <span class="badge bg-primary-lt text-primary ms-1">{{ selectedTestItemRows.length }} 项</span></span>
-              <el-button type="primary" plain size="small" :disabled="readOnly" @click="openCapabilityDialog"><i class="ti ti-list-check me-1" aria-hidden="true"></i>选择检测项目</el-button>
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-list-check me-1 text-primary" aria-hidden="true"></i>2. 检测项目 / 参数与地点 <span class="text-danger">*</span> <span class="badge bg-primary-lt text-primary ms-1">{{ selectedTestItemRows.length }} 项</span></span>
+              <div class="d-flex flex-wrap gap-2">
+                <el-button v-if="externalQualificationStatus.enabled" type="info" plain size="small" :disabled="readOnly" @click="externalQualificationOpen = true"><i class="ti ti-world-search me-1" aria-hidden="true"></i>外部资质库查询</el-button>
+                <el-button type="primary" plain size="small" :disabled="readOnly" @click="openCapabilityDialog"><i class="ti ti-list-check me-1" aria-hidden="true"></i>从能力库选择</el-button>
+              </div>
             </div>
             <div class="p-3 d-flex flex-column gap-3">
-              <CommissionTextPreview id="commission-items-text" label="检测项目模板文字" :text="commissionItemsText"
-                v-model:separator="s.itemsSeparator" :readonly="readOnly" placeholder="选择库内项目或添加库外参数后，按委托单文字格式显示。" />
+              <div v-if="!readOnly" class="input-group input-group-sm">
+                <input v-model="manualItemInput" type="text" class="form-control" aria-label="直接输入检测项目" placeholder="直接输入检测项目或参数名称（可多项，顿号或逗号分隔），回车或点击添加" @keydown.enter.prevent="addManualTestItem" />
+                <button type="button" class="btn btn-outline-primary" :disabled="!manualItemInput.trim()" @click="addManualTestItem">添加项目</button>
+              </div>
+              <div v-if="selectedTestItemRows.length" class="d-flex flex-wrap gap-2">
+                <el-tag v-for="row in selectedTestItemRows" :key="row.key" :closable="!readOnly" @close="removeTestItem(row.key)">{{ row.label }}</el-tag>
+              </div>
+              <span v-else class="text-muted small">尚未添加检测项目或参数</span>
+              <details>
+                <summary class="small text-muted">项目排版分隔符</summary>
+                <div class="pt-2">
+                  <CommissionTextPreview id="commission-items-text" label="检测项目模板文字" :text="commissionItemsText"
+                    v-model:separator="s.itemsSeparator" :readonly="readOnly" placeholder="选择或添加项目后，按委托单文字格式显示。" />
+                </div>
+              </details>
               <el-alert v-if="capabilityUnavailable" type="warning" :closable="false" show-icon
                 title="该标准暂未匹配到已启用的能力项目"
-                description="可在“选择检测项目”中添加库外参数。库外参数不影响流程流转；CMA/CNAS 授权按所选标准核对。" />
+                description="可直接输入检测项目，或在“从能力库选择”中添加项目。" />
               <div class="p-3 rounded-2 border text-body" style="background-color: #f8fafc;">
-                <label class="form-label fw-medium mb-1 text-body">检测地点</label>
-                <el-input v-if="s.isOnsiteTesting" v-model="s.onsiteTestLocation" :disabled="readOnly" placeholder="请输入实际现场检测完整地址，可与标准认可场所不同" @input="syncParameterLocations" />
-                <el-input v-else :model-value="s.testLocation" type="textarea" :autosize="{ minRows: 1, maxRows: 4 }" readonly placeholder="选择检测参数后自动汇总完整地址，多个地点全部列出" />
+                <label class="form-label fw-medium mb-1 text-body">检测地点（选填）</label>
+                <el-input v-if="s.isOnsiteTesting" v-model="s.onsiteTestLocation" :disabled="readOnly" placeholder="选填，请输入实际现场检测地址" @input="syncParameterLocations" />
+                <el-input v-else v-model="s.testLocation" :disabled="readOnly" type="textarea" :autosize="{ minRows: 1, maxRows: 3 }" placeholder="选填；选择能力参数时自动带入，也可直接填写实验室地址" @input="s.manualTestLocation = s.testLocation" />
               </div>
               <div v-if="unavailableCapabilityIds.length" role="alert">
                 <div class="alert alert-warning mb-0">
@@ -299,112 +223,215 @@
                   <button v-if="!readOnly" type="button" class="btn btn-sm btn-outline-primary" @click="openCapabilityDialog">处理不可用参数</button>
                 </div>
               </div>
-              <p v-if="parameterLocationError" class="text-danger small mb-0" role="alert">{{ parameterLocationError }}；请打开“选择检测项目”补齐地点。</p>
-              <div v-if="s.manualCapabilityItems.length" class="d-flex flex-column gap-1"><label class="form-label mb-1">库外使用说明（选填）</label>
+              <p v-if="parameterLocationError" class="text-danger small mb-0" role="alert">{{ parameterLocationError }}；请打开“从能力库选择”补齐地点。</p>
+              <div v-if="s.manualCapabilityItems.length" class="d-flex flex-column gap-1"><label class="form-label mb-1">项目补充说明（选填）</label>
                 <el-input v-model="s.manualCapabilityReason" type="textarea" :rows="2"
                   placeholder="可填写补充说明；留空不影响流程流转" />
-              </div>
-              <div v-if="s.manualCapabilityItems.length && !s.isOnsiteTesting" class="d-flex flex-column gap-1"><label class="form-label mb-1">库外检测地点</label>
-                <p class="mb-0 text-body small">在“选择检测项目”中为每个库外参数选择与库内一致或单独地点。</p>
               </div>
             </div>
           </section>
 
-          <!-- 4. 判定标准与报告编号 -->
+          <!-- 3. 签章、判定标准与报告设置 -->
           <div class="border rounded-2 overflow-hidden bg-white">
             <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2" style="background-color: #f8fafc;">
-              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-certificate me-1 text-primary" aria-hidden="true"></i>4. 判定标准、签章与报告编号</span>
+              <span class="fw-semibold text-body" style="font-size: 14px;"><i class="ti ti-certificate me-1 text-primary" aria-hidden="true"></i>3. 签章要求、判定标准与报告编号</span>
             </div>
             <div class="p-3 d-flex flex-column gap-3">
+              <div class="row g-3">
+                <div class="col-12 col-lg-4"><label for="sample-test-category" class="form-label mb-1">检测类别</label>
+                  <el-select id="sample-test-category" v-model="s.testCategory" :disabled="readOnly" aria-label="检测类别">
+                    <el-option v-if="s.testCategory && !sampleTestCategories.includes(s.testCategory)" :label="s.testCategory" :value="s.testCategory" disabled />
+                    <el-option v-for="category in sampleTestCategories" :key="category" :label="category" :value="category" />
+                  </el-select>
+                </div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">盖章要求</label><div class="col">
+                  <el-select v-model="s.seal" :disabled="readOnly" placeholder="请选择盖章要求">
+                    <el-option label="不盖章" value="" />
+                    <el-option label="CNAS" value="CNAS" />
+                    <el-option label="CMA" value="CMA" />
+                    <el-option label="CMA + CNAS" value="CMA + CNAS" />
+                  </el-select>
+                </div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" :model-value="sampleReportNo" @update:model-value="correctedReportNo = $event" /><el-input v-else :model-value="sampleReportNo" disabled placeholder="提交后按机构编号规则自动生成" /></div></div></div>
+              </div>
+
+              <section v-if="layoutChoices.length || layoutIssue" class="border rounded p-3 my-2" data-test="layout-sample">
+                <div v-if="layoutIssue" class="text-danger" role="alert">{{ layoutIssue }}</div>
+                <template v-if="layoutChoices.length">
+                  <label class="form-label w-100">项目 {{ s.schemeCode }} · 报告类型与模板
+                    <select data-test="layout-sample-choice" class="form-select mt-1" :disabled="readOnly" :value="s.layoutBinding?.versionId || ''" @change="pickLayout(($event.target as HTMLSelectElement).value)">
+                      <option value="" disabled>本项目有多种报告，请选择</option>
+                      <option v-for="v in layoutChoices" :key="v.id" :value="v.id" :disabled="v.active===false">{{ layoutTitle(v) }}{{ v.active===false?'（历史版本）':'' }}</option>
+                    </select>
+                  </label>
+                  <template v-if="activeLayout && s.layoutBinding">
+                    <div class="small text-secondary" data-test="layout-fields">关联 {{ activeLayout.fields.length }} 项　{{ activeLayout.fields.map(f=>f.label).join('、') }}</div>
+                    <div v-if="layoutInputs.length || layoutExtras.length" class="row g-2 mt-1">
+                      <label v-for="f in layoutInputs" :key="f.key" class="col-md-4">{{ f.label }}
+                        <input v-model="s[f.key]" :disabled="readOnly" :data-source="f.key" class="form-control" />
+                      </label>
+                      <label v-for="f in layoutExtras" :key="f.key" class="col-md-4">{{ f.label }} <small class="text-secondary">模板补充项</small>
+                        <input v-model="s.layoutBinding.values[f.key]" :disabled="readOnly" :data-extra="f.key" class="form-control" maxlength="2000" />
+                      </label>
+                    </div>
+                  </template>
+                </template>
+              </section>
+              <div v-if="layoutChoices.length || hasTemplateService || s.reportCategory !== '普通'" class="row g-3 border-top pt-3">
+                <div class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告标题 / 检测中心</label><div class="col"><el-select v-model="s.centerPrefix" :disabled="readOnly" placeholder="决定报告编号前缀与报告标题"><el-option v-for="c in centers" :key="c.prefix" :label="`${c.name}（${c.prefix}）`" :value="c.prefix" /></el-select></div></div></div>
+                <div v-if="!layoutChoices.length" class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告格式</label><div class="col"><el-select v-model="s.reportType" :disabled="!s.centerPrefix" placeholder="先选报告标题"><el-option v-for="rt in centerTypes" :key="rt" :label="rt" :value="rt" /></el-select></div></div></div>
+                <div v-if="!layoutChoices.length" class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告语言</label><div class="col"><el-select :model-value="s.reportCategory === '英文' ? 'EN' : s.reportLanguage" :disabled="readOnly || !s.centerPrefix || s.reportType.includes('校准') || s.reportCategory === '英文'" @change="s.reportLanguage = $event"><el-option label="中文" value="CN" /><el-option label="英文" value="EN" /></el-select></div></div></div>
+                <div v-if="!layoutChoices.length" class="col-12 col-md-6 col-xl-3"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封面首页版式</label><div class="col"><el-select v-model="s.reportTemplateVariant" :disabled="readOnly || !s.centerPrefix"><el-option label="标准版" value="Standard" /><el-option v-if="['产品报告', '抽样报告'].includes(s.reportType)" label="扩展版" value="Extended" /></el-select></div></div></div>
+                <div v-if="!isChange" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告类别</label><div class="col">
+                  <el-select v-model="s.reportCategory" :disabled="!!effectiveReportNo || sampleFormLoading">
+                    <el-option label="普通委托" value="普通" />
+                    <el-option label="补充报告(原号+BC)" value="补充" />
+                    <el-option label="英文报告(原号+(E))" value="英文" />
+                    <el-option label="分项报告(原号+-后缀)" value="分项" />
+                  </el-select>
+                </div></div></div>
+                <div v-if="s.reportCategory !== '普通'" class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原报告(继承委托+样品信息)</label><div class="col">
+                  <SourceReportSelect v-model="s.baseReportNo" @selected="selectSourceReport" :category="s.reportCategory" :disabled="readOnly || submitting || !!effectiveReportNo" />
+                </div></div></div>
+                <div v-if="s.reportCategory === '分项'" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">分项后缀</label><div class="col"><el-input v-model="s.subSuffix" placeholder="如 1 / 主体结构" /></div></div></div>
+              </div>
+
+              <el-alert v-if="(hasComplianceService || externalQualificationStatus.enabled) && cmaScopeWarn" type="warning" :closable="false" show-icon
+                title="盖章含 CMA，但检测依据不在已验证范围内，请核实" />
+
               <div>
-                <label class="form-label fw-medium d-block mb-2">判定标准</label>
+                <label class="form-label fw-medium d-block mb-2">判定标准（选填）</label>
                 <JudgmentBasisInput :key="`${props.modelValue}:${props.changeReportNo || ''}`" ref="judgmentInput"
                   :model-value="s.judgmentEntries" :legacy="s.standardJudge" :disabled="readOnly" @update:model-value="setJudgmentEntries" />
-                <JudgmentStandardDisplay class="mt-3" id="commission-judgment" :source="s.judgmentEntries ?? s.standardJudge" :records="commissionBasisRecords" :settings="s.judgmentDisplay" :language="s.reportLanguage" :readonly="readOnly" />
-              </div>
-              <el-alert v-if="cmaScopeWarn" type="warning" :closable="false" show-icon
-                title="盖章含 CMA，但检测依据不在「一单一库」范围内，请核实（合同评审及后续阶段会持续提示）" />
-              <div class="border-top pt-3">
-                <div class="row g-3">
-                  <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">盖章要求</label><div class="col"><el-select v-if="['NCSA', 'NCAS'].includes(s.centerPrefix)" v-model="s.seal" :disabled="readOnly"><el-option label="不加 CMA（保留 CNAS）" value="CNAS" /><el-option label="加 CMA + CNAS" value="CMA + CNAS" /></el-select><el-input v-else :model-value="s.seal" disabled placeholder="由检测中心决定" /></div></div></div>
-                  <div v-if="!isChange" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告类别</label><div class="col">
-                    <el-select v-model="s.reportCategory" :disabled="!!effectiveReportNo || sampleFormLoading">
-                      <el-option label="普通委托" value="普通" />
-                      <el-option label="补充报告(原号+BC)（免费版不支持）" value="补充" disabled />
-                      <el-option label="英文报告(原号+(E))（免费版不支持）" value="英文" disabled />
-                      <el-option label="分项报告(原号+-后缀)（免费版不支持）" value="分项" disabled />
-                    </el-select>
-                    <small class="text-muted d-block mt-1">免费开源版支持普通委托；补充/英文/分项衍生报告为商业版功能</small>
-                  </div></div></div>
-                  <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告编号</label><div class="col"><el-input v-if="administratorEditing && effectiveReportNo" :model-value="sampleReportNo" @update:model-value="correctedReportNo = $event" /><el-input v-else :model-value="sampleReportNo" disabled placeholder="选择报告标题和检测方案后显示编号代码" /></div></div></div>
-                  <div v-if="s.reportCategory !== '普通'" class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原报告(继承委托+样品信息)</label><div class="col">
-                    <SourceReportSelect v-model="s.baseReportNo" @selected="selectSourceReport" :category="s.reportCategory" :disabled="readOnly || submitting || !!effectiveReportNo" />
-                  </div></div></div>
-                  <div v-if="s.reportCategory === '分项'" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">分项后缀</label><div class="col"><el-input v-model="s.subSuffix" placeholder="如 1 / 主体结构" /></div></div></div>
-                </div>
+                <details class="mt-2">
+                  <summary class="small text-muted">判定标准排版预览</summary>
+                  <JudgmentStandardDisplay class="mt-2" id="commission-judgment" :source="s.judgmentEntries ?? s.standardJudge" :records="commissionBasisRecords" :settings="s.judgmentDisplay" :language="s.reportLanguage" :readonly="readOnly" />
+                </details>
               </div>
             </div>
           </div>
         </div></details>
 
-        <details class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">项目信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单备注</label><div class="col"><el-input v-model="s.remark" type="textarea" :rows="2" placeholder="出现在委托单上" /></div></div></div>
-            <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告首页备注</label><div class="col"><el-input v-model="s.homepageRemark" type="textarea" :rows="2" placeholder="出现在报告首页（与委托单备注独立）" /></div></div></div>
-          </div>
-        </div></details>
+        <!-- ============ 折叠扩展区（默认全部收起） ============ -->
+        <el-collapse v-model="advancedSections">
+          <el-collapse-item name="scheme" title="检测方案（选填，选定后可自动带入部门与标准）">
+            <div class="d-flex flex-column gap-2">
+              <div class="input-group">
+                <el-input :model-value="schemeDisplay" readonly placeholder="选填：点「选择」按部门选检测方案（留空也可直接完成登记）" />
+                <el-button :disabled="schemeLocked" @click="openSchemeDialog">选择方案</el-button>
+                <el-button v-if="s.schemeCode && !schemeLocked" text type="danger" @click="s.schemeCode = ''; s.schemeName = ''">清除</el-button>
+              </div>
+              <div v-if="schemeLocked" class="text-muted small">{{ derivedSchemeLocked ? '已继承原报告，检测方案及对应部门不可更改' : '样品号/报告号已生成，检测方案及编号类别已锁定，后续更改不能重新选择' }}</div>
+              <div v-if="schemeMappingText" class="text-muted small">{{ schemeMappingText }}</div>
+            </div>
+          </el-collapse-item>
 
-        <details v-if="isSamplingBusiness" class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">抽样信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样单位</label><div class="col"><el-input v-model="s.sampleUnit" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样人</label><div class="col"><el-input v-model="s.sampler" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样时间</label><div class="col"><WorkflowDatePicker v-model="s.sampleTime" strict-order :previous-date="productionDateBoundary(s.produceDate)" :next-date="s.sendDate" placeholder="不早于生产，不晚于送样" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样数量</label><div class="col"><el-input v-model="s.sampleQty" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">基数</label><div class="col"><el-input v-model="s.entrustQty" placeholder="原「委数」" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">受检单位</label><div class="col"><el-input v-model="s.inspectedUnit" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">任务来源</label><div class="col"><TemplateEditableSelect id="sample-task-source" v-model="s.taskSource" label="任务来源" :options="SAMPLE_OPTS.taskSource" :readonly="readOnly || legacyMigrationHold || submitting || sampleFormLoading || Boolean(sampleFormError)" placeholder="选择或直接输入任务来源" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样地点</label><div class="col"><el-input v-model="s.samplingLocation" placeholder="手填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品/抽样单编号</label><div class="col"><el-input :model-value="sampleAutoNo" disabled placeholder="同样品编号" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品到达日期</label><div class="col"><input id="sample-arrival-date" class="form-control" :value="s.sampleArrivalDate" aria-label="样品到达日期" readonly placeholder="随送样日期同步" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品等级</label><div class="col"><el-input v-model="s.sampleGrade" placeholder="手填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封样状态</label><div class="col"><el-input v-model="s.sealStatus" placeholder="手填" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检查封样人员</label><div class="col"><el-input v-model="s.sealChecker" placeholder="手填" /></div></div></div>
-          </div>
-        </div></details>
+          <el-collapse-item v-if="!embeddedSection && sampleEntrustNo" name="entrust-override" title="关联委托详情（已自动继承，需核对或覆盖时展开）">
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">原委托编号</label><div class="col"><el-input v-model="sampleEntrust.entrustNo" disabled /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托日期</label><div class="col"><WorkflowDatePicker v-model="sampleEntrust.entrustDate" disabled placeholder="由原委托单带入（只读）" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目类型</label><div class="col"><el-input v-model="sampleEntrust.projectType" disabled /></div></div></div>
+              <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目名称</label><div class="col"><el-input v-model="sampleEntrust.projectName" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人</label><div class="col"><el-input v-model="sampleEntrust.consignor" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托人电话</label><div class="col"><el-input v-model="sampleEntrust.consignorPhone" /></div></div></div>
+              <div class="col-12"><label class="form-label d-block">合同甲方</label><CustomerPicker v-model="sampleEntrust.contractPartyA" label="样品合同甲方" allow-manual :disabled="readOnly || !modelValue || sampleContractPartyALocked" /></div>
+              <div class="col-12"><label class="form-label d-block">其他甲方（付款方）</label><CustomerPicker v-model="sampleEntrust.otherPartyA" label="样品其他甲方（付款方）" allow-manual :disabled="readOnly || !modelValue" /></div>
+              <div class="col-12"><label class="form-label d-block">委托单位</label><CustomerPicker v-model="sampleEntrust.client" label="样品委托单位" multiple allow-manual :disabled="readOnly || !modelValue" @picked="onPickSampleClient" /></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">单位地址</label><div class="col"><el-input v-model="sampleEntrust.clientAddr" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">法人</label><div class="col"><el-input v-model="sampleEntrust.clientLegal" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">单位电话</label><div class="col"><el-input v-model="sampleEntrust.clientPhone" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">邮编</label><div class="col"><el-input v-model="sampleEntrust.clientZip" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目编号 / 备案号</label><div class="col"><el-input v-model="sampleEntrust.projectRecordNo" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">外部关联编码</label><div class="col"><el-input v-model="sampleEntrust.projectTradeCode" placeholder="选填" /></div></div></div>
+              <div class="col-12"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">项目 / 现场地址</label><div class="col"><el-input v-model="sampleEntrust.projectAddr" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品登记部门</label><RegistrarPicker kind="departments" :value="sampleEntrust.handleDept" :disabled="!administratorEditing || readOnly" @picked="selectRegistrarDepartment" /></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品登记人</label><RegistrarPicker kind="people" :value="sampleEntrust.handler" :disabled="!administratorEditing || readOnly" @picked="selectRegistrarPerson" /></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">经办人电话</label><div class="col"><el-input v-model="sampleEntrust.handlerPhone" /></div></div></div>
+            </div>
+          </el-collapse-item>
 
-        <el-collapse v-model="advancedSections" >
-          <el-collapse-item name="business" title="更多业务信息（结算、子项目、报告交付）">
-        <details class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">结算信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">标准价格</label><div class="col"><el-input v-model="s.stdPrice" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">缴费情况</label><div class="col"><el-select v-model="s.payStatus" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.payStatus" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><div class="d-flex flex-wrap justify-content-between gap-1"><label class="form-label mb-1">支付方式</label><small class="text-muted">为空默认银行转账</small></div><div class="col"><el-input v-model="s.payWay" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">已缴费</label><div class="col"><el-input v-model="s.paid" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">其他</label><div class="col"><el-input v-model="s.otherSettle" /></div></div></div>
-          </div>
-        </div></details>
+          <el-collapse-item name="sample-extra" title="样品补充属性与备注（厂家、批号、生产日期、商标、备注，选填）">
+            <div class="row g-3">
+              <div v-if="!layoutInputs.some(f=>f.key==='engineeringName')" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label for="curtain-engineering-name" class="form-label mb-1">项目 / 工程补充名称（选填）</label><div class="col"><el-input id="curtain-engineering-name" v-model="s.engineeringName" placeholder="选填" /></div></div></div>
+              <div v-if="!layoutInputs.some(f=>f.key==='manufacturer')" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">生产厂家</label><div class="col"><el-input v-model="s.manufacturer" placeholder="选填" /></div></div></div>
+              <div v-if="!layoutInputs.some(f=>f.key==='factoryNo')" class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">出厂编号 / 批号</label><div class="col"><el-input v-model="s.factoryNo" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">铭牌</label><div class="col"><el-select v-model="s.nameplate" clearable placeholder="有/无"><el-option v-for="o in SAMPLE_OPTS.nameplate" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">是否加急</label><div class="col"><el-select v-model="s.urgent"><el-option label="否" value="否" /><el-option label="是" value="是" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检测期限</label><div class="col"><el-input v-model="s.deadline" placeholder="正常/加急" /></div></div></div>
+              <div class="col-12 col-lg-6"><label class="form-label d-block">商标</label>
+                <div>
+                  <el-input v-model="s.trademark" placeholder="商标文字（可选）" />
+                  <el-upload :disabled="sampleImageBlocked" :show-file-list="false" accept="image/png,image/jpeg" :auto-upload="false" :on-change="onTrademarkPick">
+                    <el-button size="small" :disabled="sampleImageBlocked">{{ s.trademarkImage ? '更换图样' : '上传图样' }}</el-button>
+                  </el-upload>
+                  <el-image v-if="s.trademarkImage" :src="s.trademarkImage" :preview-src-list="[s.trademarkImage]" preview-teleported hide-on-click-modal fit="contain" alt="商标图片" title="点击查看大图" class="img-thumbnail avatar-lg" />
+                  <el-button v-if="s.trademarkImage" :disabled="sampleImageBlocked" size="small" text type="danger" @click="s.trademarkImage = ''">清除</el-button>
+                  <span v-if="sampleImageLoading" role="status">商标图样加载中，文字资料可先查看；图样就绪后可保存、预览和导出。</span>
+                  <span v-if="sampleImageError" role="alert">{{ sampleImageError }}<el-button size="small" @click="loadSavedSampleImage">重试图样</el-button></span>
+                </div>
+              </div>
+              <div class="col-12"><label class="form-label mb-2">生产日期</label><ProductionDatesEditor v-model="s.produceDate" v-model:rows="s.productionDates" :disabled="readOnly" :language="s.reportLanguage" :limits="{ sampleTime: s.sampleTime, sendDate: s.sendDate, entrustDate: selectedEntrustDate }" /></div>
+              <div class="col-12 col-lg-6"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">委托单备注</label><div class="col"><el-input v-model="s.remark" type="textarea" :rows="2" placeholder="出现在委托单上" /></div></div></div>
+              <div class="col-12 col-lg-6"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告首页备注</label><div class="col"><el-input v-model="s.homepageRemark" type="textarea" :rows="2" placeholder="出现在报告首页（与委托单备注独立）" /></div></div></div>
+            </div>
+          </el-collapse-item>
 
-        <details class="card" open><summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">子项目信息</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <SampleSubprojectEditor v-model="s.subItems" :entrust-no="sampleEntrustNo" :contract-no="sampleEntrust.contractNo" :report-no="effectiveReportNo" :internal-contract="sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || sampleFormLoading || Boolean(sampleFormError)" :departments="organizationDepartments.map(department => department.fullName || department.name)" />
-        </div></details>
+          <el-collapse-item v-if="isSamplingBusiness" :open="activeLayout ? true : undefined" name="sampling" title="抽样信息（抽样业务选填）">
+            <div class="row g-3">
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样单位</label><div class="col"><el-input v-model="s.sampleUnit" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样人</label><div class="col"><el-input v-model="s.sampler" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样时间</label><div class="col"><WorkflowDatePicker v-model="s.sampleTime" strict-order :previous-date="productionDateBoundary(s.produceDate)" :next-date="s.sendDate" placeholder="不早于生产，不晚于送样" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样数量</label><div class="col"><el-input v-model="s.sampleQty" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样基数</label><div class="col"><el-input v-model="s.entrustQty" placeholder="抽样基数（选填）" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">受检单位</label><div class="col"><el-input v-model="s.inspectedUnit" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">任务来源</label><div class="col"><TemplateEditableSelect id="sample-task-source" v-model="s.taskSource" label="任务来源" :options="SAMPLE_OPTS.taskSource" :readonly="readOnly || legacyMigrationHold || submitting || sampleFormLoading || Boolean(sampleFormError)" placeholder="选择或直接输入任务来源" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">抽样地点</label><div class="col"><el-input v-model="s.samplingLocation" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品/抽样单编号</label><div class="col"><el-input :model-value="sampleAutoNo" disabled placeholder="同样品编号" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品到达日期</label><div class="col"><input id="sample-arrival-date" class="form-control" :value="s.sampleArrivalDate" aria-label="样品到达日期" readonly placeholder="随送样日期同步" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品等级</label><div class="col"><el-input v-model="s.sampleGrade" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">封样状态</label><div class="col"><el-input v-model="s.sealStatus" placeholder="选填" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">检查封样人员</label><div class="col"><el-input v-model="s.sealChecker" placeholder="选填" /></div></div></div>
+            </div>
+          </el-collapse-item>
 
-        <details class="card" open>
-          <summary class="card-header d-flex align-items-center justify-content-between gap-2"><h5 class="card-title mb-0">报告发送</h5><span class="text-muted small">展开 / 收起</span></summary><div class="card-body">
-          <div class="row g-3">
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告承诺时间(外部)</label><div class="col"><WorkflowDatePicker v-model="s.sendOutTime" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告承诺时间(内部)</label><div class="col"><WorkflowDatePicker v-model="s.sendInTime" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品处理方式</label><div class="col"><el-select v-model="s.sampleHandle" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.sampleHandle" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告交付方式</label><div class="col"><el-select v-model="s.deliverWay" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.deliverWay" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">邮寄地址</label><div class="col"><el-input v-model="s.mailAddr" /></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告交付份数（只填数字）</label><div class="col"><el-input v-model="s.deliverStd" inputmode="numeric" maxlength="3" :formatter="digitsOnly"><template #append>份</template></el-input></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告形式</label><div class="col"><el-select v-model="s.reportForm" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.reportForm" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">现场检测时间约定</label><div class="col"><el-select v-model="s.fieldAgreement" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.fieldAgreement" :key="o" :label="o" :value="o" /></el-select></div></div></div>
-            <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">约定检测日期</label><div class="col"><WorkflowDatePicker v-model="s.innerStdDate" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
-          </div>
-        </div></details>
+          <el-collapse-item name="finance" title="财务开票、结算与子项目信息（选填）">
+            <div class="d-flex flex-column gap-3">
+              <div v-if="!embeddedSection && sampleEntrustNo" class="row g-3">
+                <div class="col-12"><strong class="small text-muted">财务开票信息</strong></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">发票类型</label><div class="col"><el-input v-model="sampleEntrust.invoiceType" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">纳税人识别号</label><div class="col"><el-input v-model="sampleEntrust.taxNo" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开票单位名称</label><div class="col"><el-input v-model="sampleEntrust.companyName" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开票地址</label><div class="col"><el-input v-model="sampleEntrust.bizAddr" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">开户银行</label><div class="col"><el-input v-model="sampleEntrust.bank" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">银行账号</label><div class="col"><el-input v-model="sampleEntrust.account" /></div></div></div>
+              </div>
+              <div class="row g-3">
+                <div class="col-12"><strong class="small text-muted">结算信息</strong></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">标准价格</label><div class="col"><el-input v-model="s.stdPrice" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">缴费情况</label><div class="col"><el-select v-model="s.payStatus" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.payStatus" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><div class="d-flex flex-wrap justify-content-between gap-1"><label class="form-label mb-1">支付方式</label><small class="text-muted">为空默认银行转账</small></div><div class="col"><el-input v-model="s.payWay" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">已缴费</label><div class="col"><el-input v-model="s.paid" /></div></div></div>
+                <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">其他</label><div class="col"><el-input v-model="s.otherSettle" /></div></div></div>
+              </div>
+              <div>
+                <strong class="small text-muted d-block mb-2">子项目信息</strong>
+                <SampleSubprojectEditor v-model="s.subItems" :entrust-no="sampleEntrustNo" :contract-no="sampleEntrust.contractNo" :report-no="effectiveReportNo" :internal-contract="!sampleContractType || sampleContractType === '不回传外部ERP合同'" :disabled="readOnly || sampleFormLoading || Boolean(sampleFormError)" :departments="organizationDepartments.map(department => department.fullName || department.name)" />
+              </div>
+            </div>
+          </el-collapse-item>
+
+          <el-collapse-item name="delivery" title="报告交付与时间约定（选填）">
+            <div class="row g-3">
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告承诺时间(外部)</label><div class="col"><WorkflowDatePicker v-model="s.sendOutTime" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告承诺时间(内部)</label><div class="col"><WorkflowDatePicker v-model="s.sendInTime" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">样品处理方式</label><div class="col"><el-select v-model="s.sampleHandle" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.sampleHandle" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告交付方式</label><div class="col"><el-select v-model="s.deliverWay" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.deliverWay" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">邮寄地址</label><div class="col"><el-input v-model="s.mailAddr" /></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告交付份数（只填数字）</label><div class="col"><el-input v-model="s.deliverStd" inputmode="numeric" maxlength="3" :formatter="digitsOnly"><template #append>份</template></el-input></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">报告形式</label><div class="col"><el-select v-model="s.reportForm" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.reportForm" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">现场检测时间约定</label><div class="col"><el-select v-model="s.fieldAgreement" filterable allow-create default-first-option clearable placeholder="选择/输入"><el-option v-for="o in SAMPLE_OPTS.fieldAgreement" :key="o" :label="o" :value="o" /></el-select></div></div></div>
+              <div class="col-12 col-lg-4"><div class="d-flex flex-column gap-1"><label class="form-label mb-1">约定检测日期</label><div class="col"><WorkflowDatePicker v-model="s.innerStdDate" :previous-date="sampleFlowBaseDate" require-previous placeholder="选择日期" missing-previous-reason="请先填写送样日期或补全委托日期。" /></div></div></div>
+            </div>
           </el-collapse-item>
         </el-collapse>
         </template>
@@ -489,7 +516,7 @@
             <el-radio-button value="all">全部</el-radio-button>
             <el-radio-button value="cnas">CNAS 范围</el-radio-button>
             <el-radio-button value="cma">CMA 范围</el-radio-button>
-            <el-radio-button value="single">一单一库</el-radio-button>
+            <el-radio-button v-if="hasComplianceService || externalQualificationStatus.enabled" value="single">一单一库</el-radio-button>
           </el-radio-group>
           <el-checkbox v-model="basisSelectedOnly" @change="runBasisSearchFromStart">只显示已选标准</el-checkbox>
           <el-checkbox v-model="basisCapabilityOnly" @change="runBasisSearchFromStart">只看有能力项目</el-checkbox>
@@ -521,11 +548,11 @@
         </el-table-column>
         <el-table-column prop="code" label="标准编号" min-width="170" sortable show-overflow-tooltip />
         <el-table-column prop="name" label="标准名称" min-width="310" show-overflow-tooltip />
-        <el-table-column label="资质范围" width="210">
+        <el-table-column label="资质范围" width="180">
           <template #default="{ row }">
             <div class="d-flex flex-wrap gap-2">
               <el-tag size="small" :type="row.cnas ? 'success' : 'info'" effect="plain">{{ row.cnas ? 'CNAS' : '非CNAS' }}</el-tag>
-              <el-tag size="small" :type="row.cma && row.singleList ? 'primary' : (row.cma ? 'warning' : 'info')" effect="plain">{{ cmaScopeLabel(row) }}</el-tag>
+              <el-tag size="small" :type="row.cma ? 'primary' : 'info'" effect="plain">{{ row.cma ? 'CMA' : '非CMA' }}</el-tag>
             </div>
           </template>
         </el-table-column>
@@ -574,9 +601,15 @@
       :manual-locations="s.manualParameterLocations" :legacy-manual-location="s.manualTestLocation" :onsite="s.isOnsiteTesting" :location-options="manualLocationOptions" :locations-loading="manualLocationsLoading" :locations-error="manualLocationsError" @retry-locations="loadManualLocations"
       :standards="s.testBases" :catalog-locations="capabilityLocations" :manual-items="s.manualCapabilityItems" :item-order="s.testItemOrder" :history-rows="s.capabilitySnapshots" :selected-rows="capabilityCatalogSelections" :total="capabilityTotal" :context-key="selectionContext()" :loading="catalogLoading" :error="catalogError"
       @confirm="confirmCapabilitySelection" @query="loadCapabilityCatalog" @retry="loadCapabilityCatalog()" />
+    <ExternalQualificationPicker
+      v-model="externalQualificationOpen"
+      :status="externalQualificationStatus"
+      :default-date="selectedEntrustDate || s.sendDate || ''"
+      @apply="applyExternalQualifications"
+    />
     <!-- 已有表单复制：搜索保存过的委托/样品，一键复制 -->
     <el-dialog v-model="copyDialogOpen" :title="mode === 'entrust' ? '已有委托复制' : '已有样品复制'" width="1100px" append-to-body  :class="{}">
-      <el-input v-model="copyKeyword" clearable :placeholder="mode === 'entrust' ? '搜索委托编号 / 委托单位 / 工程名称 / 外部ERP合同编号' : '搜索样品编号 / 报告编号 / 委托单位 / 检测项目'" />
+      <el-input v-model="copyKeyword" clearable :placeholder="mode === 'entrust' ? '搜索委托编号 / 委托单位 / 项目名称' : '搜索样品编号 / 报告编号 / 委托单位 / 检测项目'" />
       <p v-if="mode === 'samples'">已保存样品库：包含全部流程状态，按数据权限显示。仅复制表单内容，不复制编号、检测结果和签章。</p>
       <el-alert v-if="copyError" :title="copyError" type="error" :closable="false" />
       <div v-loading="copyLoading" class="list-group">
@@ -603,16 +636,19 @@
       </template>
     </el-dialog>
 
-    <el-dialog v-model="entrustExportOpen" title="选择委托单导出版本" width="min(560px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :close-on-press-escape="!previewing" :show-close="!previewing">
-      <p>选择本次导出的版本。扩展版为加长版，无需先打开预览；不会更改报告封面模板。</p>
-      <el-radio-group v-model="exportTemplateKind" :disabled="previewing" aria-label="委托单导出版本" >
-        <el-radio v-for="option in BUSINESS_FORM_TEMPLATE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</el-radio>
-      </el-radio-group>
-      <div class="mt-2">
-        <el-radio-group v-model="exportLanguage" :disabled="previewing" aria-label="导出字段语言">
-          <el-radio v-for="option in entrustLanguages" :key="option.value" :value="option.value">{{ option.label }}</el-radio>
+    <el-dialog v-model="entrustExportOpen" title="导出委托单 PDF" width="min(560px, calc(100vw - 32px))" append-to-body :close-on-click-modal="false" :close-on-press-escape="!previewing" :show-close="!previewing">
+      <template v-if="hasTemplateService">
+        <p>选择本次导出的版本与语言，无需先打开预览；不会更改报告封面模板。</p>
+        <el-radio-group v-model="exportTemplateKind" :disabled="previewing" aria-label="委托单导出版本" >
+          <el-radio v-for="option in BUSINESS_FORM_TEMPLATE_OPTIONS" :key="option.value" :value="option.value">{{ option.label }}</el-radio>
         </el-radio-group>
-      </div>
+        <div class="mt-2">
+          <el-radio-group v-model="exportLanguage" :disabled="previewing" aria-label="导出字段语言">
+            <el-radio v-for="option in entrustLanguages" :key="option.value" :value="option.value">{{ option.label }}</el-radio>
+          </el-radio-group>
+        </div>
+      </template>
+      <p v-else class="mb-2">将使用标准委托单模板生成并导出 PDF。</p>
       <p v-if="previewing" role="status">{{ entrustPreviewMessage }}</p>
       <template #footer>
         <el-button :disabled="previewing" @click="entrustExportOpen = false">取消</el-button>
@@ -622,7 +658,7 @@
 
     <!-- 当前样品自己的委托信息预览；修改不会影响原委托或其他样品。 -->
     <el-dialog v-model="coverPreviewOpen" title="样品委托单预览（当前样品独立信息）" width="900px" append-to-body >
-      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+      <div v-if="hasTemplateService" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <span>委托单模板</span>
         <el-segmented
           v-model="previewTemplateKind"
@@ -633,9 +669,12 @@
         />
         <el-button size="small" :loading="previewing" @click="onPreviewEntrust">刷新预览</el-button>
       </div>
-      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <div v-if="hasTemplateService" class="d-flex flex-wrap align-items-center gap-2 mb-3">
         <span>检测类别和日期</span>
         <el-segmented v-model="previewLanguage" :options="entrustLanguages" size="small" aria-label="预览字段语言" :disabled="previewing" @change="onPreviewEntrust" />
+      </div>
+      <div v-else class="d-flex justify-content-end mb-3">
+        <el-button size="small" :loading="previewing" @click="onPreviewEntrust">刷新预览</el-button>
       </div>
       <CommissionPdfPages :url="coverPdfUrl" :filename="`${s.sampleNo || sampleReportNo || 'sample'}-WT-${previewTemplateKind}${previewLanguage === 'CN' ? '' : '-' + previewLanguage}.pdf`" :disabled="previewing || !coverPreviewOpen" :before-download="validateEntrustPreviewDownload" />
       <DataEntryPreview v-if="coverPdfUrl" :url="coverPdfUrl" title="样品委托单预览" name="" type="application/pdf" embedded compact persistent hide-download hide-print />
@@ -646,6 +685,7 @@
 </template>
 
 <script setup lang="ts">
+import { useLayouts, title as layoutTitle, type Binding } from '../../platformUi/documentForms/reportLayouts'
 import TemplateEditableSelect from '../../components/common/TemplateEditableSelect.vue'
 import SourceReportSelect from '../../platformUi/commissions/SourceReportSelect.vue'
 import { sampleQuantityText, setSampleQuantity } from '../composables/sampleQuantity'
@@ -688,6 +728,9 @@ import AttachmentManagerDialog from '@/components/AttachmentManagerDialog.vue'
 import WorkflowDatePicker from '@/components/WorkflowDatePicker.vue'
 import ProductionDatesEditor from '@/components/ProductionDatesEditor.vue'
 import SampleSubprojectEditor from '@/components/SampleSubprojectEditor.vue'
+import ExternalQualificationPicker from './ExternalQualificationPicker.vue'
+import { fetchQualificationStatus, type QualificationItem, type QualificationStatus } from '@/services/qualificationLookup'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus, type IntegrationsStatus } from '@/services/integrations'
 import TechnicalSubprojectPicker from '@/components/TechnicalSubprojectPicker.vue'
 import { technicalSummary, type TechnicalSubproject } from '@/services/technicalSubprojects'
 import { normalizeSubprojects, parseLegacySubprojects, samplePricingErrors, subprojectSummary, type SampleSubproject } from '@/composables/sampleSubprojects'
@@ -1060,28 +1103,37 @@ function onPickSampleClient(rows: Customer[]) {
 
 // ---- 样品（按委托单） ----
 // 检测中心 + 各自可出具的报告类型（与封面/首页模板完全对应）
-const centers = [
+const baseCenters = [
   { name: '示例中心', prefix: 'LAB', types: ['产品报告', '工程报告', '抽样报告', '检验（检查）报告', '校准报告'] },
-  { name: '专业检测中心', prefix: 'NCSA', types: ['产品报告', '工程报告', '抽样报告'] },
+  { name: '专业检测中心', prefix: 'CENTERB', types: ['产品报告', '工程报告', '抽样报告'] },
 ]
+const defaultCenterPrefix = computed(() => integrationsStatus.value.defaultCenterPrefix || 'LAB')
+const centers = computed(() => {
+  const custom = defaultCenterPrefix.value
+  if (!custom || baseCenters.some((c) => c.prefix === custom)) return baseCenters
+  return [
+    { name: `默认中心（${custom}）`, prefix: custom, types: ['产品报告', '工程报告', '抽样报告', '检验（检查）报告', '校准报告'] },
+    ...baseCenters,
+  ]
+})
 // 专业检测中心默认加 CMA + CNAS，可显式选择不加 CMA；加载历史表单时保留其已存要求。
 const sealByCenter = (prefix: string) => (prefix === 'LAB' ? 'CNAS' : 'CMA + CNAS')
 
 // 样品登记各下拉字段的可选项（可下拉选，也允许手输）
 const SAMPLE_OPTS: Record<string, string[]> = {
-  testCategory: ['委托', '委托（有见证送检）', '型式检验', '型式试验', '抽样检测', '抽样型式检验'],
-  dept: ['综合业务部', '模拟客户检测中心', '综合检测部', '环境可靠性室', '材料物理检测部', '声学检测部'],
-  // 检测类别：委托 / 校准 / 抽样（对应报告封面检测类别）
+  testCategory: ['委托', '型式检验', '抽样检测', '监督抽查'],
+  dept: [],
+  // 检测类别：委托 / 抽样
   taskSource: ['委托', '抽样', '监督抽查', '政府委托'],
-  // 委托方要求（按真实系统下拉）
-  sampleHandle: ['客户取回', '中心处置', '委托中心托运'],
+  // 委托方要求
+  sampleHandle: ['客户取回', '实验室处置', '邮寄退回'],
   deliverWay: ['自取', '邮寄', '其他'],
   reportForm: ['单页', '多页'],
   fieldAgreement: ['正常', '客户指定', '联系后确认'],
-  appearance: ['正常', '异常'],
+  appearance: ['正常', '完好', '异常'],
   nameplate: ['有', '无'],
   // 缴费情况
-  payStatus: ['委托时缴纳', '取报告时缴纳', '委托时已缴费合同额'],
+  payStatus: ['委托时缴纳', '取报告时缴纳', '按协议结算'],
 }
 type WorkflowEntrustOption = EntrustOption & {
   entrustDate?: string
@@ -1187,6 +1239,7 @@ function sampleEntrustPayload(): EntrustSnapshot {
 // Original sample options are loaded on demand by SourceReportSelect.
 const today = businessToday()
 const sampleBlank = () => ({
+  layoutBinding: null as Binding | null,
   // 送样信息：幕墙工程名称独立填写，检测类别默认委托。
   sampleNo: '', sampleName: '', engineeringName: '', project: '', projectList: [] as string[], spec: '', batch: '', manufacturer: '',
   testDept: '', testRoom: '', urgent: '否', deadline: '正常',
@@ -1197,15 +1250,17 @@ const sampleBlank = () => ({
   reportLanguage: 'CN', reportTemplateVariant: 'Standard',
   testLocation: '', sampleAmount: '', factoryNo: '', produceDate: '', productionDates: [] as ProductionDateRow[],
   isOnsiteTesting: false, onsiteTestLocation: '', manualTestLocation: '', manualParameterLocations: null as ManualParameterLocations | null, actualTestLocations: [] as string[], locationWorkflowVersion: 1,
-  testPlan: '', standardJudge: '', judgmentEntries: undefined as string[] | undefined, seal: 'CMA + CNAS', centerPrefix: '',
+  testPlan: '', standardJudge: '', judgmentEntries: undefined as string[] | undefined, seal: '', centerPrefix: 'LAB',
   judgmentDisplay: { standardShowName: true, standardTitleStyles: {} as Record<string, TitleStyle>, standardSeparatorText: '；' },
   // 第三类：补充/英文/分项报告（基于原报告派生）
   reportCategory: '普通', baseReportNo: '', subSuffix: '',
   // 检测方案（按部门选，方案编号进报告号）+ 检测依据（标准库）
   basisSeparator: '；', basisTitleStyles: {} as Record<string, TitleStyle>, itemsSeparator: '、', commissionText: { basis: '', items: '' },
+  schemeMode: 'none' as 'none' | 'scheme',
   schemeName: '', schemeCode: '', testBasis: '', testBases: [] as string[], testBasisSingle: false,
   standardItemId: 0, standardItemIds: [] as number[], standardRecords: [] as StandardDisplayRecord[], standardNames: {} as Record<string, string>,
   capabilityEntryIds: [] as number[], capabilitySnapshots: [] as CapabilityItemRow[],
+  qualificationMatches: [] as Record<string, unknown>[],
   manualCapabilityItems: [] as string[], manualCapabilityReason: '', testItemOrder: [] as TestItemRef[],
   // 项目信息：备注拆为「委托单备注」「报告首页备注」（两份独立数据）
   remark: '', homepageRemark: '', innerRemark: '',
@@ -1243,9 +1298,18 @@ const sourceSample = ref<{ reportNo: string; sampleNo: string }>()
 watch(() => s.baseReportNo, value => { if (sourceSample.value?.reportNo !== value) sourceSample.value = undefined }, { flush: 'sync' })
 const sampleTestCategories = SAMPLE_OPTS.testCategory
 const sampleDepartmentOptions = computed(() => Array.from(new Set(
-  [s.testDept, ...SAMPLE_OPTS.dept].map((value) => value.trim()).filter(Boolean),
+  [
+    s.testDept,
+    session.dataScope.department || '',
+    ...organizationDepartments.value.map((d) => d.fullName || d.name),
+  ].map((value) => value.trim()).filter(Boolean),
 )))
 const advancedSections = ref<string[]>([])
+watch(() => s.testCategory, (value) => {
+  if (/抽样|监督抽查/.test(String(value || '')) && !advancedSections.value.includes('sampling')) {
+    advancedSections.value = [...advancedSections.value, 'sampling']
+  }
+})
 const configChecking = ref(false)
 const sampleConfigErrors = ref<string[]>([])
 const DERIVE_SUFFIX: Record<string, string> = { 补充: 'BC', 英文: '(E)' }
@@ -1266,16 +1330,17 @@ const sampleReportNo = computed(() => {
   return reportPrefix.value ? `${reportPrefix.value}-****` : ''
 })
 // 报告类型选项 = 当前检测中心可出具的类型（与模板一一对应）
-const centerTypes = computed(() => centers.find((c) => c.prefix === s.centerPrefix)?.types ?? ['产品报告', '工程报告'])
+const centerTypes = computed(() => centers.value.find((c) => c.prefix === s.centerPrefix)?.types ?? ['产品报告', '工程报告'])
 watch(() => s.reportType, (kind) => {
+  if (s.layoutBinding) return
   if (!['产品报告', '抽样报告'].includes(kind)) s.reportTemplateVariant = 'Standard'
   if (kind.includes('校准')) s.reportLanguage = 'CN'
 })
 // 切换检测中心：仅调整可用报告类型，盖章默认值由用户选择事件设置。
 watch(() => s.centerPrefix, (p) => {
   if (!p) return
-  const types = centers.find((c) => c.prefix === p)?.types ?? []
-  if (types.length && !types.includes(s.reportType)) s.reportType = types[0]
+  const types = centers.value.find((c) => c.prefix === p)?.types ?? []
+  if (!s.layoutBinding && types.length && !types.includes(s.reportType)) s.reportType = types[0]
 })
 // 登记界面统一为一个“检测部门/检测室”字段；继续镜像 testRoom，兼容既有模板与历史接口。
 watch(() => s.testDept, (value) => { s.testRoom = value || '' }, { immediate: true })
@@ -1420,6 +1485,126 @@ async function confirmCapabilitySelection(ids: number[], manual = s.manualCapabi
   s.testItemOrder = reconcileTestItemOrder(order, ids, manual)
   onCapabilityChange(ids)
   capabilityDialogOpen.value = false
+}
+const integrationsStatus = ref<IntegrationsStatus>(defaultIntegrationsStatus())
+const hasTemplateService = computed(() => integrationsStatus.value.templateService.enabled)
+const hasComplianceService = computed(() => integrationsStatus.value.complianceGuard.enabled)
+void fetchIntegrationsStatus()
+  .then((res) => {
+    integrationsStatus.value = res
+    if (!effectiveReportNo.value && s.centerPrefix === 'LAB' && res.defaultCenterPrefix && res.defaultCenterPrefix !== 'LAB') {
+      s.centerPrefix = res.defaultCenterPrefix
+    }
+  })
+  .catch(() => {
+    // Optional integration status; keep all optional panels hidden when unavailable.
+  })
+const manualBasisInput = ref('')
+async function addManualBasis() {
+  if (readOnly.value) return
+  const entries = splitBasisValues(manualBasisInput.value)
+  if (!entries.length) return
+  const merged = splitBasisValues([...selectedBasisCodes(), ...entries])
+  rememberBasis()
+  await onBasesChange(merged)
+  manualBasisInput.value = ''
+}
+const manualItemInput = ref('')
+function addManualTestItem() {
+  if (readOnly.value) return
+  const entries = manualItemInput.value
+    .split(/[、,，;；\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+  if (!entries.length) return
+  const nextManual = [...s.manualCapabilityItems]
+  for (const name of entries) {
+    if (!nextManual.includes(name)) nextManual.push(name)
+  }
+  s.manualCapabilityItems = nextManual
+  s.testItemOrder = reconcileTestItemOrder(s.testItemOrder, s.capabilityEntryIds, nextManual)
+  onCapabilityChange(s.capabilityEntryIds)
+  manualItemInput.value = ''
+}
+const externalQualificationOpen = ref(false)
+const externalQualificationStatus = ref<QualificationStatus>({
+  enabled: false,
+  categories: [],
+  locales: [],
+  locations: [],
+  timeoutSeconds: 10,
+})
+void fetchQualificationStatus()
+  .then((res) => {
+    externalQualificationStatus.value = res
+  })
+  .catch(() => {
+    // External qualification plugin is optional; keep disabled when unavailable.
+  })
+function applyExternalQualifications(selected: QualificationItem[]) {
+  if (readOnly.value || !selected.length) return
+  const manual = [...s.manualCapabilityItems]
+  const matches = [...s.qualificationMatches]
+  const matchKeys = new Set(matches.map((entry) => `${entry.id || ''}|${entry.itemName || ''}`))
+  const basisCodes = [...selectedBasisCodes()]
+  const notes: string[] = []
+  for (const item of selected) {
+    const label = item.itemName.trim()
+    if (label && !manual.includes(label)) {
+      manual.push(label)
+    }
+    const detailNotes: string[] = []
+    if (item.complianceSnapshot) {
+      const snap = item.complianceSnapshot
+      if (snap.badges.length) detailNotes.push(`标识:${snap.badges.join('/')}`)
+      if (snap.hasCma && !snap.cmaSealEligible) detailNotes.push('不可盖CMA章')
+    }
+    const itemStandards: string[] = []
+    for (const detail of item.details) {
+      const codes = detail.standards.map((std) => std.codeRaw || std.codeNormalized).filter(Boolean)
+      for (const code of codes) {
+        if (!basisCodes.includes(code)) basisCodes.push(code)
+        if (!itemStandards.includes(code)) itemStandards.push(code)
+      }
+      const parts: string[] = []
+      if (codes.length) parts.push(`依据:${codes.join('、')}`)
+      if (detail.restrictionText) parts.push(`限制:${detail.restrictionText}`)
+      if (parts.length) detailNotes.push(parts.join(' '))
+    }
+    const key = `${item.id || ''}|${label}`
+    if (!matchKeys.has(key)) {
+      matchKeys.add(key)
+      matches.push({
+        id: item.id,
+        objectNo: item.objectNo,
+        itemNo: item.itemNo,
+        objectName: item.objectName,
+        itemName: label,
+        category: item.category,
+        onsiteAllowed: item.onsiteAllowed,
+        complianceSnapshot: item.complianceSnapshot ?? null,
+        standards: itemStandards,
+        details: item.details,
+      })
+    }
+    if (label) {
+      const prefix = item.objectName ? `${item.objectName}/${label}` : label
+      notes.push(detailNotes.length ? `${prefix}（${detailNotes.join('；')}）` : prefix)
+    }
+  }
+  s.manualCapabilityItems = manual
+  s.qualificationMatches = matches
+  s.testItemOrder = reconcileTestItemOrder(s.testItemOrder, s.capabilityEntryIds, manual)
+  onCapabilityChange(s.capabilityEntryIds)
+  if (basisCodes.length > selectedBasisCodes().length) {
+    void onBasesChange(basisCodes)
+  }
+  if (notes.length) {
+    const appended = `外部资质库选用：${notes.join('；')}`
+    s.manualCapabilityReason = s.manualCapabilityReason.trim()
+      ? `${s.manualCapabilityReason.trim()}\n${appended}`
+      : appended
+  }
 }
 function reorderBases(codes: string[]) {
   if (readOnly.value) return
@@ -1745,6 +1930,15 @@ function syncParameterLocations() {
   const rows = s.capabilityEntryIds.map((id) => byId.get(id)).filter((row): row is CapabilityItemRow => Boolean(row))
   try {
     if (rows.length !== s.capabilityEntryIds.length) throw new Error('所选参数未完整读取')
+    if (!s.isOnsiteTesting && !s.capabilityEntryIds.length && s.manualParameterLocations == null && !s.manualTestLocation.trim() && s.testLocation.trim()) {
+      s.manualTestLocation = s.testLocation.trim()
+    }
+    if (!s.isOnsiteTesting && !s.capabilityEntryIds.length && s.manualParameterLocations == null) {
+      const addresses = actualParameterAddresses(rows, s, false)
+      s.actualTestLocations = addresses
+      if (addresses.length) s.testLocation = addresses.join('；')
+      return
+    }
     s.actualTestLocations = actualParameterAddresses(rows, s)
     s.testLocation = s.actualTestLocations.join('；')
   } catch (error) {
@@ -1919,7 +2113,7 @@ async function pickScheme(sc: SchemeRow) {
   s.standardJudge = sc.standardJudge || sc.testBasis || ''
   s.deadline = sc.defaultCycle || s.deadline
   if (s.centerPrefix !== previousCenter) s.seal = sealByCenter(s.centerPrefix)
-  else if (!['NCSA', 'NCAS'].includes(s.centerPrefix)) s.seal = sc.sealRequirement || s.seal
+  else if (s.centerPrefix !== 'CENTERB') s.seal = sc.sealRequirement || s.seal
   sampleConfigErrors.value = []
   if (s.testBases.length) await hydrateStandardOptions(s.testBases)
   syncBasisFields()
@@ -1979,6 +2173,7 @@ async function confirmEntrustExport() {
   if (await downloadEntrustPreviewPdf()) entrustExportOpen.value = false
 }
 function inferredEntrustTemplateKind(): BusinessFormTemplateKind {
+  if (!hasTemplateService.value) return 'product'
   const item = currentSampleItem()
   const projectType = `${item.entrustSnapshot.projectType || ''} ${item.reportType || ''}`
   return projectType.includes('工程') ? 'engineering' : 'product'
@@ -2294,11 +2489,19 @@ async function copyFromSample(row: SampleRow) {
       Object.assign(s, sampleBlank(), { locationWorkflowVersion: 0 }, formFields)
       normalizeSampleBasisState()
       s.subItems = normalizeSubprojects(raw.subItems)
+      const explicitNoScheme = raw.schemeMode === 'none' || ('schemeCode' in raw && !String(raw.schemeCode || '').trim() && !String(raw.schemeName || '').trim())
       const scheme = savedSchemeIdentity(row, d?.summary ?? [])
-      s.schemeName = s.schemeName || scheme.name
-      s.schemeCode = s.schemeCode || scheme.code
-      s.testPlan = s.testPlan || scheme.label
-      s.centerPrefix = s.centerPrefix || scheme.centerPrefix
+      if (explicitNoScheme) {
+        s.schemeMode = 'none'
+        s.schemeName = ''
+        s.schemeCode = ''
+      } else {
+        s.schemeMode = (s.schemeCode || scheme.code) ? 'scheme' : 'none'
+        s.schemeName = s.schemeName || scheme.name
+        s.schemeCode = s.schemeCode || scheme.code
+        s.testPlan = s.testPlan || scheme.label
+      }
+      s.centerPrefix = s.centerPrefix || scheme.centerPrefix || defaultCenterPrefix.value
       // “已有表单复制”只复用填写内容，不复用原报告/样品标识。
       // 历史演示数据曾在这三个字段末尾写入“-添加样品”，复制时清理该展示性尾缀。
       s.sampleName = cleanCopiedSampleText(s.sampleName)
@@ -2355,11 +2558,19 @@ async function selectSourceReport(row: { reportNo: string; mainReportNo?: string
       sampleNo: d.sampleNo, reportCategory: category, baseReportNo: target, subSuffix: suffix,
       testDept: String(d.department || raw.testDept || s.testDept || ''),
     })
+    const explicitNoScheme = raw.schemeMode === 'none' || ('schemeCode' in raw && !String(raw.schemeCode || '').trim() && !String(raw.schemeName || '').trim())
     const scheme = savedSchemeIdentity(d, d.summary || [])
-    s.schemeCode = s.schemeCode || scheme.code
-    s.schemeName = s.schemeName || scheme.name
-    s.testPlan = s.testPlan || scheme.label
-    s.centerPrefix = s.centerPrefix || scheme.centerPrefix
+    if (explicitNoScheme) {
+      s.schemeMode = 'none'
+      s.schemeCode = ''
+      s.schemeName = ''
+    } else {
+      s.schemeCode = s.schemeCode || scheme.code
+      s.schemeName = s.schemeName || scheme.name
+      s.schemeMode = s.schemeCode ? 'scheme' : 'none'
+      s.testPlan = s.testPlan || scheme.label
+    }
+    s.centerPrefix = s.centerPrefix || scheme.centerPrefix || defaultCenterPrefix.value
     s.testRoom = s.testDept
     if (category === '英文') s.reportLanguage = 'EN'
     if (d.requestedSeal !== undefined) s.seal = d.requestedSeal
@@ -2473,10 +2684,20 @@ async function preloadChange() {
   }
   s.testDept = s.testDept || d.department || ''
   s.testRoom = s.testDept
+  const explicitNoScheme = Boolean(
+    raw && (raw.schemeMode === 'none' || ('schemeCode' in raw && !String(raw.schemeCode || '').trim() && !String(raw.schemeName || '').trim()))
+  )
   const savedScheme = savedSchemeIdentity({ reportNo: savedReportNo, sampleNo: savedSampleNo }, sum)
-  s.schemeCode = s.schemeCode || savedScheme.code
-  s.schemeName = s.schemeName || savedScheme.name
-  s.testPlan = s.testPlan || savedScheme.label
+  if (explicitNoScheme) {
+    s.schemeMode = 'none'
+    s.schemeCode = ''
+    s.schemeName = ''
+  } else {
+    s.schemeCode = s.schemeCode || savedScheme.code
+    s.schemeName = s.schemeName || savedScheme.name
+    s.schemeMode = s.schemeCode ? 'scheme' : 'none'
+    s.testPlan = s.testPlan || savedScheme.label
+  }
   s.reportCategory = String(d.reportCategory || raw?.reportCategory || '普通')
   s.baseReportNo = String(d.mainReportNo || d.derivedFrom || raw?.baseReportNo || '')
   if (s.reportCategory === '英文') s.reportLanguage = 'EN'
@@ -2569,23 +2790,22 @@ async function validateCurrentSample() {
     if (capabilityError.value) errors.push(capabilityError.value)
     if (unavailableCapabilityIds.value.length) errors.push('存在当前不可用的历史参数，请移除或重新选择后完成登记')
   }
+  if (s.reportCategory === '普通' && !s.centerPrefix.trim()) {
+    s.centerPrefix = defaultCenterPrefix.value
+  }
   s.testRoom = s.testDept
-  if (!s.schemeCode) errors.push('请选择检测方案')
   if (!s.testDept) errors.push('请选择检测部门/检测室')
-  if (!s.testBasis) errors.push('请选择检测依据')
+  if (!s.testBasis) errors.push('请填写或选择检测依据')
   if (s.locationWorkflowVersion === 1) {
     syncParameterLocations()
     if (parameterLocationError.value) errors.push(parameterLocationError.value)
-    if (s.isOnsiteTesting && !s.testLocation) errors.push('请填写现场检测完整地址')
-  } else {
-    if (!s.testLocation && !s.capabilityEntryIds.length) errors.push('请填写检测地点完整地址')
   }
-  if (!s.capabilityEntryIds.length && !s.manualCapabilityItems.length) errors.push('请选择能力项目/参数，或填写库外项目')
+  if (!s.capabilityEntryIds.length && !s.manualCapabilityItems.length && !s.projectList.length && !s.project.trim()) {
+    errors.push('请填写或选择检测项目')
+  }
   errors.push(...sampleDateErrors())
   errors.push(...samplePricingErrors(s.subItems, s.stdPrice, true, sampleContractType.value))
-  if (s.reportCategory === '普通') {
-    if (!s.centerPrefix) errors.push('请选择报告标题/检测中心')
-  } else {
+  if (s.reportCategory !== '普通') {
     if (!s.baseReportNo) errors.push('请选择原报告')
     if (s.reportCategory === '分项' && !s.subSuffix.trim()) errors.push('请填写分项报告后缀')
   }
@@ -2600,12 +2820,12 @@ async function validateCurrentSample() {
     const result = await validateSampleConfiguration({
       schemeCode: s.schemeCode,
       department: s.testDept,
-      project: s.projectList.join('、'),
+      project: s.projectList.join('、') || s.project.trim(),
       testRoom: s.testRoom,
       testBasis: s.testBasis,
       testBases: [...selectedBasisCodes()],
       standardItemIds: [...s.standardItemIds],
-      standardJudge: s.standardJudge || s.testBasis,
+      standardJudge: s.standardJudge || '',
       seal: s.seal,
     })
     sampleConfigErrors.value = result.errors
@@ -2675,13 +2895,15 @@ function currentSampleItem(): SampleItem {
   const previousById = new Map(s.capabilitySnapshots.map((item) => [item.id, item]))
   return {
     ...s,
+    schemeMode: s.schemeCode.trim() ? 'scheme' : 'none',
     commissionText: { basis: commissionBasisText.value, items: commissionItemsText.value },
     testCategory: s.testCategory,
     testItemOrder: selectedTestItemOrder.value.map(item => ({ ...item })),
     capabilitySnapshots: s.capabilityEntryIds
       .map((id) => optionById.get(id) || previousById.get(id))
       .filter((item): item is CapabilityItemRow => Boolean(item)),
-    project: s.projectList.join('、'),
+    qualificationMatches: s.qualificationMatches.map((entry) => ({ ...entry })),
+    project: s.projectList.join('、') || s.project.trim(),
     subItems: normalizeSubprojects(s.subItems),
     sampleNo: s.reportCategory !== '普通' ? sampleAutoNo.value : s.sampleNo,
     reportNo: sampleReportNo.value,
@@ -2693,8 +2915,7 @@ function currentSampleItem(): SampleItem {
 function validateSampleDraft() {
   const errors: string[] = []
   if (s.reportCategory === '普通') {
-    if (!s.schemeCode) errors.push('请选择检测方案，以生成稳定的报告编号')
-    if (!s.centerPrefix) errors.push('请选择报告标题/检测中心')
+    if (!s.centerPrefix.trim()) s.centerPrefix = defaultCenterPrefix.value
   } else {
     if (!s.baseReportNo) errors.push('请选择原报告')
     if (s.reportCategory === '分项' && !s.subSuffix.trim()) errors.push('请填写分项报告后缀')
@@ -2832,6 +3053,9 @@ watch(() => [props.modelValue, props.changeReportNo, props.mode, props.editEntru
       sampleEditVersion.value = undefined
       activeSavedReportNo.value = ''
       Object.assign(s, sampleBlank())
+      s.centerPrefix = defaultCenterPrefix.value
+      s.seal = ''
+      s.testDept = session.dataScope.department || ''
       samples.splice(0, samples.length)
       sampleEntrustNo.value = ''
       Object.assign(sampleEntrust, entrustBlank())
@@ -3021,7 +3245,7 @@ function buildDetail(item: SampleItem) {
       { title: '子项目信息', fields: subprojectSummary(item.subItems) },
       { title: '检测子项目信息', fields: technicalSummary(item.detectionSubprojects) },
       { title: '报告发送', fields: [['报告承诺时间(外部)', dash(item.sendOutTime)], ['报告承诺时间(内部)', dash(item.sendInTime)], ['样品处理方式', dash(item.sampleHandle)], ['报告交付方式', dash(item.deliverWay)], ['邮寄地址', dash(item.mailAddr)], ['报告交付份数', dash(deliveryCopies)], ['报告形式', dash(item.reportForm)], ['现场检测时间约定', dash(item.fieldAgreement)], ['约定检测日期', dash(item.innerStdDate)]] as [string, string][] },
-      { title: '实验信息', fields: [['检测项目', item.commissionText.items], ['能力项目/参数', capabilityText], ['库外项目', manualCapabilityText], ['检测方案', item.schemeName ? `${item.schemeName}（${item.schemeCode}）` : dash(item.testPlan)], ['检测依据', dash(basisDocumentText)], ['检测依据范围', item.seal.includes('CMA') ? (item.testBasisSingle ? '一单一库内' : '超出一单一库（需复核）') : '—（非CMA盖章）'], ['判定标准', dash(judgmentDocumentText)], ['标准/判定', dash(judgmentDocumentText)], ['执行标准', dash(basisDocumentText)], ['检测设备', '待检测人员录入'], ['检测日期', '待检测人员录入']] as [string, string][] },
+      { title: '实验信息', fields: [['检测项目', item.commissionText.items], ['能力项目/参数', capabilityText], ['库外项目', manualCapabilityText], ['检测方案', item.schemeName ? `${item.schemeName}（${item.schemeCode}）` : dash(item.testPlan)], ['检测依据', dash(basisDocumentText)], ['检测依据范围', (!hasComplianceService.value && !externalQualificationStatus.value.enabled) ? '未启用外部合规核查' : (item.seal.includes('CMA') ? (item.testBasisSingle ? '一单一库内' : '超出一单一库（需复核）') : '—（非CMA盖章）')], ['判定标准', dash(judgmentDocumentText)], ['标准/判定', dash(judgmentDocumentText)], ['执行标准', dash(basisDocumentText)], ['检测设备', '待检测人员录入'], ['检测日期', '待检测人员录入']] as [string, string][] },
       { title: '原始记录', fields: [['记录编号', '待录入'], ['实测值', '待录入'], ['校核状态', '待检测人员录入并上传']] as [string, string][] },
     ],
     checks: [],
@@ -3038,9 +3262,17 @@ function buildDetail(item: SampleItem) {
 const selectedEntrust = computed(() => entrustOptions.value.find((o) => o.entrustNo === sampleEntrustNo.value))
 const selectedEntrustDate = computed(() => sampleEntrust.entrustDate || selectedEntrust.value?.workflowDates?.entrustAt || selectedEntrust.value?.entrustDate || '')
 const sampleFlowBaseDate = computed(() => s.sendDate || selectedEntrustDate.value)
-// 与原业务系统保持一致：新增/修改样品时固定展示抽样信息。
-// 非抽样业务允许留空，抽样业务的数据仍写入同一组样品字段。
-const isSamplingBusiness = computed(() => true)
+const {
+  configured: useProjectTemplates, matches: layoutChoices, selected: activeLayout, extras: layoutExtras, hasSampling: isSamplingBusiness,
+  issue: layoutIssue, pick: pickLayout, validate: validateLayout,
+} = useLayouts(s, () => props.modelValue && props.mode === 'samples', sampleFormLoading)
+const layoutSources = {
+  EngineeringName: 'engineeringName', Manufacturer: 'manufacturer', Serial: 'factoryNo',
+} as const
+const layoutInputs = computed(() => (activeLayout.value?.fields || []).flatMap(field => {
+  if (field.source !== 'standard' || !(field.key in layoutSources)) return []
+  return [{ label:field.label, key:layoutSources[field.key as keyof typeof layoutSources] }]
+}))
 const schemeMappingText = computed(() => {
   if (!s.schemeCode) return ''
   const fields = [
@@ -3069,6 +3301,8 @@ async function saveSamples(regState: '登记中' | '登记完成' = '登记完�
   if (judgmentInput.value?.hasPending) return ElMessage.warning('请先添加或取消尚未保存的判定标准')
   if (sampleFormLoading.value || sampleFormError.value) return ElMessage.warning('原报告或样品资料尚未完整加载，请重新选择或重试')
   if (sampleImageBlocked.value) return ElMessage.warning('原商标图样尚未加载完成，不能保存，请等待或重试图样')
+  const layoutError = validateLayout()
+  if (layoutError) return ElMessage.warning(layoutError)
   if (isChange.value) return saveSampleChange()
   const isCurrent = sampleFormSession()
   if (!sampleEntrustNo.value) return ElMessage.warning('请先选择委托单')

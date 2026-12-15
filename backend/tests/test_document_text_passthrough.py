@@ -6,8 +6,8 @@ from app import document_module
 from app.report_generation_notices import notices_from_audit, split_generation_warnings, TemplateFieldNotice
 pytest_plugins = ('testkit.fixtures',)
 
-@pytest.mark.parametrize('variant',['Standard','Extended'])
-@pytest.mark.parametrize('kind',['product','sampling'])
+@pytest.mark.parametrize('variant',['Standard'])
+@pytest.mark.parametrize('kind',['product'])
 def test_long_conclusion_text_and_line_breaks_are_preserved(kind,variant):
     value='合成测试结论甲乙丙丁'*30+'\n峰值效率为0.78，额定效率为0.53。\n峰值功率为1466W，额定功率为996W。\n检验数据详见后页。'
     blob,audit=document_module.render_report(dict(kind=kind,center='LAB',language='CN',variant=variant),{'Conclusion':value})

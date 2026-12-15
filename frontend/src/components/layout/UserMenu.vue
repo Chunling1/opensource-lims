@@ -22,14 +22,14 @@ function settings() { dropdown?.hide(); emit('settings') }
 </script>
 
 <template>
-  <div class="dropdown" :class="sidebar ? 'sidebar-user m-1 rounded' : 'ms-sm-3 header-item topbar-user'">
-    <button :id="id" ref="trigger" type="button" class="btn material-shadow-none" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" :aria-label="sidebar ? '侧栏用户菜单' : '用户菜单'">
+  <div class="dropdown" :class="sidebar ? 'm-1 rounded' : 'nav-item ms-sm-2'" :data-testid="sidebar ? 'sidebar-account-menu' : 'header-account-menu'">
+    <button :id="id" ref="trigger" type="button" class="btn" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false" :aria-label="sidebar ? '侧栏用户菜单' : '用户菜单'">
       <span class="d-flex align-items-center" :class="{ 'gap-2': sidebar }">
-        <UserAvatar class="header-profile-user" :class="sidebar ? 'rounded' : 'rounded-circle'" :src="currentActor.avatar" />
+        <UserAvatar :class="sidebar ? 'rounded' : 'rounded-circle'" :src="currentActor.avatar" />
         <span class="text-start" :class="{ 'ms-xl-2': !sidebar }">
-          <span :class="sidebar ? 'd-block fw-medium sidebar-user-name-text' : 'd-none d-xl-inline-block ms-1 fw-medium user-name-text'">{{ currentActor.name }}</span>
-          <span v-if="sidebar" class="d-block fs-5 sidebar-user-name-sub-text"><i aria-hidden="true" class="ti ti-circle small text-success align-baseline"></i> <span class="align-middle">在线</span></span>
-          <span v-else class="d-none d-xl-block ms-1 small user-name-sub-text">{{ profile?.personal?.departmentName || '未设置部门' }}</span>
+          <span :class="sidebar ? 'd-block fw-medium' : 'd-none d-xl-inline-block ms-1 fw-medium'">{{ currentActor.name }}</span>
+          <span v-if="sidebar" class="d-block fs-5"><i aria-hidden="true" class="ti ti-circle small text-success align-baseline"></i> <span class="align-middle">在线</span></span>
+          <span v-else class="d-none d-xl-block ms-1 small text-muted">{{ profile?.personal?.departmentName || '未设置部门' }}</span>
         </span>
       </span>
     </button>

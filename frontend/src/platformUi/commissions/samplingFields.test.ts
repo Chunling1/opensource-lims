@@ -56,8 +56,8 @@ it('does not save changes from a readonly sample',async()=>{
 })
 
 
-it.each(['CNAS','CMA + CNAS'])('preserves NCSA seal choice %s through load/save/reopen',async seal=>{
- api.detail.mockResolvedValue({...record(),rawSample:{...record().rawSample,centerPrefix:'NCSA',seal}})
+it.each(['CNAS','CMA + CNAS'])('preserves CENTERB seal choice %s through load/save/reopen',async seal=>{
+ api.detail.mockResolvedValue({...record(),rawSample:{...record().rawSample,centerPrefix:'CENTERB',seal}})
  const x=await start();expect(x.s.seal).toBe(seal);x.sampleEntrustNo='WT-QA';x.s.sendDate='2026-09-12'
  await x.saveSampleChange('save');expect(api.edit).toHaveBeenCalledOnce()
  const detail=api.edit.mock.calls.at(-1)![1].fullDetail;expect(detail.rawSample.seal).toBe(seal)

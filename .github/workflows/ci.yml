@@ -24,6 +24,8 @@ jobs:
       - run: npm run test:platform
   backend:
     runs-on: ubuntu-24.04
+    env:
+      OPENLIMS_SENSITIVE_TERMS: ${{ secrets.OPENLIMS_SENSITIVE_TERMS }}
     defaults:
       run:
         working-directory: backend
@@ -34,5 +36,10 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: backend/requirements.txt
+      - name: Install LibreOffice and CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-noto-cjk
       - run: python -m pip install -r requirements.txt pytest
-      - run: python -m pytest tests/test_list_projection.py tests/test_root_organization_authority.py tests/test_admin_corrections.py tests/test_report_publication.py tests/test_esign_quick_sign_config.py tests/test_sample_pricing.py tests/test_workflow_text_capacity.py tests/test_list_query_indexes.py -q
+      - run: python scripts/check_open_source_hygiene.py
+      - run: python -m pytest -q

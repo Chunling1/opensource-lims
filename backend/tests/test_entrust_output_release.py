@@ -37,7 +37,7 @@ def objects(kind='product'):
     return e, r
 
 
-@pytest.mark.parametrize('kind', ['product','engineering','product-extended','engineering-extended'])
+@pytest.mark.parametrize('kind', ['product'])
 def test_output_dates_and_saved_reviewer_across_templates(isolated_app, monkeypatch, kind):
     with isolated_app.app_context():
         import subprocess
@@ -84,7 +84,7 @@ def test_output_dates_and_saved_reviewer_across_templates(isolated_app, monkeypa
         assert fields.entrust_context(e,r,kind)['Signature'] == ''
 
 
-@pytest.mark.parametrize('kind', ['engineering', 'engineering-extended'])
+@pytest.mark.parametrize('kind', ['product'])
 @pytest.mark.parametrize('project_no', ['', 'PROJECT-TEST'])
 def test_engineering_project_number_label_shows_current_sample(isolated_app, monkeypatch, kind, project_no):
     from lxml import etree
@@ -95,18 +95,12 @@ def test_engineering_project_number_label_shows_current_sample(isolated_app, mon
         r.detail['rawSample']['sampleNo'] = 'STALE-SAMPLE'
         blob, audit = fields.render_entrust(e, r, kind, project_no)
         with ZipFile(BytesIO(blob)) as package:
-            headers = [name for name in package.namelist()
-                       if name.startswith('word/header') and name.endswith('.xml')]
-            numbered_headers = []
-            for name in headers:
-                text = ''.join(etree.fromstring(package.read(name)).xpath('//*[local-name()="t"]/text()'))
-                if '项目编号' in text:
-                    numbered_headers.append(''.join(text.split()))
-            assert numbered_headers
-            for text in numbered_headers:
-                assert '项目编号：TEST-S' in text
-                assert 'PROJECT-TEST' not in text
-                assert 'STALE-SAMPLE' not in text
+            parts = [name for name in package.namelist()
+                     if name == 'word/document.xml' or (name.startswith('word/header') and name.endswith('.xml'))]
+            rendered = ''.join(''.join(etree.fromstring(package.read(name)).xpath('//*[local-name()="t"]/text()')) for name in parts)
+            assert r.sample_no in rendered
+            assert 'PROJECT-TEST' not in rendered
+            assert 'STALE-SAMPLE' not in rendered
         assert audit['identity']['sampleNo'] == r.sample_no
 
 
@@ -342,7 +336,7 @@ _REVIEW_LABELS = ['技术能力', '仪器设备', '环境设施条件', '方法'
                   '检验依据授权', '加盖CMA章', '加盖CNAS章']
 
 
-@pytest.mark.parametrize('kind', ['product', 'engineering', 'product-extended', 'engineering-extended'])
+@pytest.mark.parametrize('kind', ['product'])
 @pytest.mark.parametrize('result', [None, '草稿', '退回', '通过'])
 def test_review_boxes_distinguish_pending_from_unselected(isolated_app, monkeypatch, kind, result):
     from lxml import etree

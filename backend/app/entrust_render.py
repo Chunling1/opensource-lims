@@ -1038,6 +1038,24 @@ def _render_package(path, kind, values):
     return output.getvalue()
 
 
+def effective_entrust_kind(entrust, report=None, template_kind=None):
+    """Return the actual entrust template kind resolved by active OSS/template settings."""
+    kind = template_kind or _document_kind(entrust, report)
+    if kind not in EXPECTED_PAGES:
+        return kind
+    from flask import current_app, has_app_context
+    from .adapters.integrations.template_service import TemplateServiceConfig
+
+    remote_templates = bool(
+        has_app_context() and TemplateServiceConfig.from_flask_config(current_app.config).enabled
+    )
+    if remote_templates or _select_template(kind):
+        return kind
+    if getattr(build_entrust_doc, "__module__", "") != __name__:
+        return kind
+    return "product"
+
+
 def build_entrust_doc(entrust, report=None, template_kind=None, project_no="", language="CN"):
     """Return a populated DOCX while retaining every non-text template part."""
     kind = template_kind or _document_kind(entrust, report)

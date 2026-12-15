@@ -96,7 +96,7 @@ def test_picker_and_completion_use_retained_period(case):
     assert response['data']['rows'][0]['eligibility']['selectable']
     assert case[-1]([e.id])['code']==0
     from app.checks import compute_report_checks
-    assert compute_report_checks(report)[0][1]['status']=='通过'
+    assert compute_report_checks(report)[0][0]['status']=='已记录'
 
 
 def test_batch_renewal_atomic_and_retains_periods(case):

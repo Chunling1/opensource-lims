@@ -27,6 +27,7 @@ export type PageType =
   | 'bim_cad_lab'
   | 'esign'
   | 'esign_settings'
+  | 'report_layouts'
   | 'template_mapping'
 
 export interface PageConfig {
@@ -189,6 +190,13 @@ export const modules: ModuleConfig[] = [
         name: '电子签章设置',
         path: '/inspection/system/esign_settings',
         type: 'esign_settings',
+        permission: 'system.view',
+      },
+      {
+        key: 'report_layouts',
+        name: '报告模板处理',
+        path: '/inspection/system/report_layouts',
+        type: 'report_layouts',
         permission: 'system.view',
       },
       {

@@ -2,13 +2,13 @@
   <ReportWorkspace :title="pageName" :area-name="areaName" :module-name="moduleName" :path="route.path" :pages="pages" :active-key="pageKey" :show-command="false" :show-content="false">
 
   <div v-if="isReportModule" >
-    <ReportReviewPresentation v-if="formOpen && selectedReport && fullReviewPage" :key="`${selectedReport.reportNo}:${formSessionId}`" :controller="reviewContext"><template #scope-review><ReportScopePanel v-if="isDecisionNode && USE_BACKEND" :report-no="selectedReport.reportNo" :view="currentReportDetailView()" :read-only="formReadOnly" @changed="onScopeReviewed" /></template></ReportReviewPresentation>
+    <ReportReviewPresentation v-if="formOpen && selectedReport && fullReviewPage" :key="`${selectedReport.reportNo}:${formSessionId}`" :controller="reviewContext"><template #scope-review><ReportScopePanel v-if="hasComplianceService && isDecisionNode && USE_BACKEND" :report-no="selectedReport.reportNo" :view="currentReportDetailView()" :read-only="formReadOnly" @changed="onScopeReviewed" /></template></ReportReviewPresentation>
     <template v-else>
     <ReportStagePresentation v-if="['review','approval'].includes(pageKey)" :context="reportStagePresentation" />
     <ReportCorrections v-else-if="pageKey === 'change_request'" :rows="workRows" :total="USE_BACKEND ? reportPageState.total : undefined" :loading="reportPresentationLoading" :error="reportPresentationError" :can-request="session.canAction('report.change.request')" @query="setReportQuery" @view="openForm($event, true)" @refresh="refreshReportList" />
     <template v-else-if="['print','release','archive','query'].includes(pageKey)">
       <ReportQueryListPresentation v-if="pageKey === 'query'" :context="reportOutputPresentation" />
-      <ReportOutputListPresentation v-else :context="reportOutputPresentation"><template #finance><ManualFinanceAction v-if="pageKey === 'print'" :report-no="reportOutputPresentation.selected.length === 1 ? reportOutputPresentation.selected[0] : ''" mode="reverse" /></template></ReportOutputListPresentation>
+      <ReportOutputListPresentation v-else :context="reportOutputPresentation" />
     </template>
     <template v-else>
     <ModuleCommandBar
@@ -25,7 +25,6 @@
             <el-tag v-if="selectedListRows.length" size="small" type="success">已选 {{ selectedListRows.length }} 条</el-tag>
       </template>
       <template #actions>
-          <ManualFinanceAction v-if="actionPageKey === 'print'" :report-no="selectedReport?.reportNo || ''" mode="reverse" />
             <el-button size="small" :disabled="selectedListRows.length !== 1" @click="viewSelectedReport">查看</el-button>
             <el-button v-if="pageKey !== 'query'" size="small" type="primary" :disabled="selectedListRows.length !== 1" @click="processSelectedReport">处理</el-button>
       </template>
@@ -36,7 +35,7 @@
         <el-table-column label="报告编号" min-width="170">
           <template #default="{ row }">
             <el-button link type="primary" @click.stop="openForm(row, true)">{{ row.reportNo }}</el-button>
-            <el-tag v-if="row.outOfScope" type="danger" size="small" effect="dark">超范围</el-tag>
+            <el-tag v-if="hasComplianceService && row.outOfScope" type="danger" size="small" effect="dark">超范围</el-tag>
           </template>
         </el-table-column>
         <el-table-column prop="client" label="委托单位" min-width="140" show-overflow-tooltip />
@@ -61,7 +60,7 @@
     </template>
     <ReleasedDepartmentReports v-if="pageKey === 'release' && USE_BACKEND" />
     <BootstrapModal v-if="!fullReviewPage" :open="formOpen" :title="(formReadOnly ? '只读查看' : pageName) + ' · ' + (selectedReport?.reportNo || '')" size="xl" scrollable fullscreen-mobile @close="formOpen=false">
-      <ReportScopePanel v-if="selectedReport && USE_BACKEND && !['print','query','release'].includes(actionPageKey)" :key="selectedReport.reportNo + currentReportDetailView()" :report-no="selectedReport.reportNo" :view="currentReportDetailView()" :read-only="formReadOnly" @changed="onScopeReviewed" />
+      <ReportScopePanel v-if="hasComplianceService && selectedReport && USE_BACKEND && !['print','query','release'].includes(actionPageKey)" :key="selectedReport.reportNo + currentReportDetailView()" :report-no="selectedReport.reportNo" :view="currentReportDetailView()" :read-only="formReadOnly" @changed="onScopeReviewed" />
       <ReportArtifactPanel v-if="selectedReport && USE_BACKEND" :key="selectedReport.reportNo + ':' + currentReportDetailView()" :report-no="selectedReport.reportNo" :view="currentReportDetailView()" />
       <EsignFlowPanel
         v-if="actionPageKey === 'print' && selectedReport"
@@ -245,8 +244,8 @@ import {createReportStageUndo} from '../../platformUi/reports/reportStageUndo'
 import {AppError} from '../../services/common/errors'
 const reportPresentationLoading=ref(false),reportPresentationError=ref<AppError|''>('')
 // END TEMPLATE STAGE IMPORTS
-import ManualFinanceAction from '../../platformUi/finance/ManualFinanceAction.vue'
 import { shallowRef, computed, reactive, ref, watch, watchEffect, onBeforeUnmount } from 'vue'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus } from '@/services/integrations'
 import ReportArtifactPanel from '@/components/ReportArtifactPanel.vue'
 import ReportScopePanel from '@/components/ReportScopePanel.vue'
 import { artifactObjectUrl, fetchReportArtifact } from '@/services/reportAssurance'
@@ -274,6 +273,9 @@ import {
   type ReportRenderJob,
 } from '@/services/pipeline'
 import { fetchReportRows, reportAction, USE_BACKEND, type ReportRow } from '@/services/auth'
+const integrationsStatus = ref(defaultIntegrationsStatus())
+const hasComplianceService = computed(() => integrationsStatus.value.complianceGuard.enabled)
+void fetchIntegrationsStatus().then((res) => { integrationsStatus.value = res }).catch(() => {})
 import { fetchReportDetail, type ReportDetailView } from '@/services/reports'
 import {
   attachmentObjectUrl,
@@ -382,7 +384,7 @@ const reviewWorkspaceTabs = computed(() => [
   },
   {
     key: 'checks' as const,
-    label: '三库核查结果',
+    label: '检测校验结果',
     description: '标准、设备与能力范围',
     tag: `${detail.value.checks?.length ?? 0} 项`,
     tagType: selectedReport.value?.outOfScope ? 'danger' as const : 'success' as const,
@@ -882,6 +884,7 @@ async function downloadDocumentVersion(version: ReportDocumentVersion, format: '
 }
 // CMA 盖章但检测依据超出一单一库范围 → 各报告节点持续提示
 const cmaScopeWarn = computed(() => {
+  if (!hasComplianceService.value) return false
   const f = detail.value.summary?.find((s) => s.title === '实验信息')?.fields.find(([k]) => k === '检测依据范围')
   return String(f?.[1] ?? '').includes('超出一单一库')
 })
@@ -1034,13 +1037,13 @@ async function saveTestInfo() {
   try {
     await updateTestInfo(row.reportNo, { ...testInfo, testEditVersion: (detail.value as any)?.testEditVersion })
     if (!isCurrentForm(context)) return
-    // 刷新明细（三库校验结果 + 实验信息回填）
+    // 刷新明细（校验结果 + 实验信息回填）
     const next = { ...detailCache.value }
     delete next[row.reportNo]
     detailCache.value = next
     await loadDocumentState()
     if (!isCurrentForm(context)) return
-    ElMessage.success('检测信息已录入，已自动校验三库')
+    ElMessage.success('检测信息已保存')
   } catch (e) {
     if (isCurrentForm(context)) ElMessage.error(e instanceof Error ? e.message : '保存失败')
   } finally {

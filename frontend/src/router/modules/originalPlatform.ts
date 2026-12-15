@@ -42,6 +42,7 @@ const pageComponents = {
   bim_cad_lab: BimCadLabPage,
   esign: EsignCenterPage,
   esign_settings: EsignSettingsView,
+  report_layouts: () => import('../../platformUi/documentForms/ReportLayoutAdmin.vue'),
   template_mapping: TemplateMappingView,
   portal: PortalPage,
   approval: ApprovalPage,

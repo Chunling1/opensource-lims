@@ -209,6 +209,6 @@ it('reopening a derivative keeps its report number independently of sample numbe
   await flushPromises()
   expect(x.sampleAutoNo).toBe('2026HR-0053')
   expect(x.sampleReportNo).toBe('LAB-2026HR-0053-1')
-  x.s.centerPrefix='NCSA'
+  x.s.centerPrefix='CENTERB'
   expect(x.sampleReportNo).toBe('LAB-2026HR-0053-1')
 })

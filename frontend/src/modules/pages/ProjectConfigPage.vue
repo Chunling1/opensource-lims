@@ -445,7 +445,7 @@ const dialogOpen = ref(false)
 const editingId = ref<number | null>(null)
 const reportTitleOptions = [
   { name: '示例中心', prefix: 'LAB' },
-  { name: '专业检测中心', prefix: 'NCSA' },
+  { name: '专业检测中心', prefix: 'CENTERB' },
 ]
 const testCategoryOptions = ['委托', '校准', '抽样']
 const reportTypeOptions = ['产品报告', '工程报告', '抽样报告', '检验（检查）报告', '校准报告']

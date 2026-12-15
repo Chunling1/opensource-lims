@@ -52,3 +52,14 @@ open-source fonts (e.g. Noto Serif/Sans CJK, Liberation).
 ----------------
 - Poppins (frontend/public/fonts/Poppins-*.ttf) — SIL Open Font License 1.1 (OFL-1.1)
 - Liberation Sans Bold (backend/app/vendor_docparser_20260911/assets/fonts/LiberationSans-Bold.ttf) — SIL Open Font License 1.1 (OFL-1.1)
+
+4. First-Party Components & Accreditation Marks
+-----------------------------------------------
+- DocParser (backend/app/vendor_docparser_20260911/) is a first-party document
+  rendering component of Open-LIMS, NOT a third-party dependency, and is governed
+  by this project's LICENSE.
+- Official accreditation and qualification marks (such as CNAS, ilac-MRA, CMA)
+  are NOT distributed with this software. Only a generic placeholder image
+  (accreditation_mark_placeholder.png) is included. Laboratories must supply
+  their own authorized marks and comply with the applicable accreditation body's
+  mark usage rules.

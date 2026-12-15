@@ -17,7 +17,11 @@
     @entrust-updated="onEntrustEdited"
   />
 
-  <div v-show="!(wizardOpen && wizardMode === 'entrust')" v-if="moduleKey === 'entrust' && ['registration','query'].includes(pageKey)"><RegistrationPresentation :model="registrationPresentation" /></div>
+  <div v-show="!(wizardOpen && wizardMode === 'entrust')" v-if="moduleKey === 'entrust' && ['registration','query'].includes(pageKey)">
+    <DocumentFormEntry v-if="pageKey==='registration'" kind="entrust"
+      :number="registrationPresentation.selectedCommissions?.length===1 ? String(registrationPresentation.current?.code || '') : ''" />
+    <RegistrationPresentation :model="registrationPresentation" />
+  </div>
   <component :is="specialListComponent" v-else-if="specialListComponent" :context="specialListContext" />
   <template v-else>
   <BusinessFilters
@@ -95,12 +99,10 @@
         </template>
       </el-table-column>
       <el-table-column type="selection" width="42" />
-      <el-table-column prop="erpProjectNo" label="外部ERP项目编号" min-width="150" />
       <el-table-column prop="no" label="委托编号" min-width="145" />
       <el-table-column prop="contractPartyA" label="合同甲方" min-width="150" show-overflow-tooltip />
       <el-table-column prop="otherPartyA" label="其他甲方（付款方）" min-width="170" show-overflow-tooltip />
       <el-table-column prop="entrustDate" label="委托时间" width="120" />
-      <el-table-column prop="erpProjectType" label="外部ERP项目类型" width="130" />
       <el-table-column prop="handler" label="委托经办人" width="120" />
       <el-table-column prop="handlerDepartment" label="委托经办部门" min-width="140" show-overflow-tooltip />
       <el-table-column prop="amount" label="委托金额" width="110" />
@@ -134,7 +136,6 @@
       <el-table-column prop="amount" label="应收金额" width="120" />
       <el-table-column prop="paid" label="实收金额" width="120" />
       <el-table-column prop="invoice" label="发票状态" width="110" />
-      <el-table-column prop="erp" label="外部ERP同步" width="110" />
       <el-table-column prop="status" label="当前状态" width="110" />
     </el-table>
 
@@ -202,12 +203,12 @@
   <!-- 打印委托合同单：PDF 预览 + 下载 Word（与模板完全一致） -->
   <el-dialog v-model="printOpen" title="打印委托单" width="1200px" top="5vh" @closed="clearPrintPreview">
     <div >
-      <div >
+      <div v-if="hasTemplateService">
         <span>打印模板</span>
         <el-segmented v-model="printTemplateKind" :options="BUSINESS_FORM_TEMPLATE_OPTIONS" size="small" :disabled="printLoading" @change="onPrintTemplateChange" />
       </div>
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <el-tag v-if="printEngine" size="small" type="success">WPS PDF</el-tag>
+        <el-tag v-if="printEngine" size="small" type="success">PDF 预览</el-tag>
         <el-button size="small" :loading="printLoading" @click="reloadPrint">刷新预览</el-button>
         <el-button size="small" @click="downloadEntrustDoc">导出 Word</el-button>
       </div>
@@ -233,6 +234,7 @@ import {useListPresentation} from "../../platformUi/lists/listPresentation"
 import DataEntryPreview from '../../components/testing/DataEntryPreview.vue'
 import {reactive,defineComponent,h} from 'vue'
 import RegistrationPresentation from '../../platformUi/commissions/RegistrationPresentation.vue'
+import DocumentFormEntry from '../../platformUi/documentForms/DocumentFormEntry.vue'
 import {useRegistrationPresentation} from '../../platformUi/commissions/registrationPresentation'
 import {AppError} from '../../services/common/errors'
 const entrustPresentationLoading=ref(false),entrustPresentationError=ref<AppError|''>('')
@@ -247,6 +249,7 @@ import type { ReportDetailView } from '@/services/reports'
 import { useTableFilter, type FilterConfig } from '@/composables/tableFilter'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { BUSINESS_FORM_TEMPLATE_OPTIONS, PIPELINE_AVAILABLE, fetchDepartments, fetchSamples, fetchEntrustList, fetchEntrustDetail, fetchEntrustPrint, completeEntrust, uncompleteEntrust, submitSampleReturnStock, submitSampleDispose, type BusinessFormTemplateKind, type EntrustOrder, type SampleRow } from '@/services/pipeline'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus } from '@/services/integrations'
 import { useSessionStore } from '@/stores/session'
 import ModuleWorkspace from '@/components/ModuleWorkspace.vue'
 import BusinessFilters from '@/components/BusinessFilters.vue'
@@ -258,6 +261,9 @@ import AttachmentManagerDialog from '@/components/AttachmentManagerDialog.vue'
 import { exportRowsXlsx, type XlsxColumn } from '@/services/xlsxExport'
 
 const route = useRoute()
+const integrationsStatus = ref(defaultIntegrationsStatus())
+const hasTemplateService = computed(() => integrationsStatus.value.templateService.enabled)
+void fetchIntegrationsStatus().then((res) => { integrationsStatus.value = res }).catch(() => {})
 const router = useRouter()
 const session = useSessionStore()
 const drawerOpen = ref(false)

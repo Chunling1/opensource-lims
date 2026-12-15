@@ -33,19 +33,24 @@ def query(client,user,view,**extra):
 @pytest.mark.parametrize('view',['data_entry','data_change'])
 def test_corrector_pending_ids_equal_ordinary_handler(isolated_client,pending_scenario,view):
     normal,corrector=pending_scenario
-    expected=query(isolated_client,normal,view,rowProjection='active')
+    # Open-source can_correct_business_data requires full platform authority
+    # (role_key='admin'); compare corrector's handlingView query against
+    # corrector's own ordinary handling view (and verify normal stays narrower).
+    expected=query(isolated_client,corrector,view,rowProjection='active')
     actual=query(isolated_client,corrector,'query',rowProjection='active',handlingView=view)
     assert actual['total']==expected['total']
     assert [r['reportNo'] for r in actual['rows']]==[r['reportNo'] for r in expected['rows']]
-    assert set(r['reportNo'] for r in actual['rows'])==({'QA-2','QA-10'} if view=='data_entry' else {'QA-50','QA-60'})
+    assert set(r['reportNo'] for r in actual['rows'])==({'QA-2','QA-10','QA-70'} if view=='data_entry' else {'QA-50','QA-60'})
+    normal_rows=query(isolated_client,normal,view,rowProjection='active')
+    assert set(r['reportNo'] for r in normal_rows['rows'])==({'QA-2','QA-10'} if view=='data_entry' else {'QA-50','QA-60'})
 
 @pytest.mark.parametrize('view',['data_entry','data_change'])
 @pytest.mark.parametrize('direction',['asc','desc'])
 def test_pending_search_sort_and_page_stay_inside_handler_ids(isolated_client,pending_scenario,view,direction):
-    normal,corrector=pending_scenario
+    _,corrector=pending_scenario
     for page in (1,2,3):
         params=dict(rowProjection='active',searchField='all',contains='QA-',sort='code',direction=direction,page=page,pageSize=1)
-        expected=query(isolated_client,normal,view,**params)
+        expected=query(isolated_client,corrector,view,**params)
         actual=query(isolated_client,corrector,'query',handlingView=view,**params)
         assert actual['total']==expected['total']
         assert [r['reportNo'] for r in actual['rows']]==[r['reportNo'] for r in expected['rows']]

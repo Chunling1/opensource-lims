@@ -221,7 +221,7 @@ def save_test_draft(
     if validate_for_completion:
         return TestingCommandResult(
             0,
-            "检测信息已保存，三库校验已完成",
+            "检测信息已保存",
             {"checks": checks, "draft": False, "testEditVersion": saved_form_version},
             report=report,
         )
@@ -264,7 +264,7 @@ def complete_test_data(
     if not check_input.get("validatedForCompletion"):
         return TestingCommandResult(
             1,
-            "请点击“保存并完成检测”，完成必填项及三库校验后再提交",
+            "请点击“保存并完成检测”，完成必填项校验后再提交",
             report=report,
         )
     missing = [label for label, key in (

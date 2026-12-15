@@ -355,6 +355,7 @@ def print_entrust(eid):
         EXPECTED_PAGES,
         _document_kind,
         build_entrust_doc,
+        effective_entrust_kind,
     )
     e = _scope(Entrust.query, g.current_user).filter(Entrust.id == eid).first()
     if not e:
@@ -387,6 +388,7 @@ def print_entrust(eid):
     actual_kind = template_kind or _document_kind(e, report)
     try:
         docx = build_entrust_doc(e, report, actual_kind, "")
+        effective_kind = effective_entrust_kind(e, report, actual_kind)
     except ValueError as error:
         return jsonify({"code": 1, "message": str(error), "data": None}), 200
     if not docx:
@@ -395,8 +397,8 @@ def print_entrust(eid):
     source_headers = {
         "Cache-Control": "no-store",
         "X-Source-Document-SHA256": source_hash,
-        "X-Template-Kind": actual_kind,
-        "X-Expected-Pages": str(EXPECTED_PAGES[actual_kind]),
+        "X-Template-Kind": effective_kind,
+        "X-Expected-Pages": str(EXPECTED_PAGES[effective_kind]),
     }
     fmt = (request.args.get("format") or "pdf").lower()
     if fmt not in ("pdf", "docx"):
@@ -408,7 +410,7 @@ def print_entrust(eid):
                         headers={**source_headers, "Content-Disposition": disp})
     try:
         from ..entrust_preview_cache import render_pdf
-        pdf, actual_pages = render_pdf(docx, actual_kind)
+        pdf, actual_pages = render_pdf(docx, effective_kind)
     except ValueError as error:
         return jsonify({
             "code": 1,

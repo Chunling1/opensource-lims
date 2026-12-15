@@ -623,7 +623,7 @@ def run(payload):
         from report_demo import ReportConfig
         if not payload.get('conclusion') and isinstance(context.get('Conclusion'), str) and Path(context['Conclusion']).suffix.lower() == '.docx':
             raise ValueError('Conclusion must be an uploaded document, not a path')
-        center = 'NCSA' if profile['center'] == 'NCAS' else profile['center']
+        center = profile['center']
         # The supplied demo asks for lowercase standard/extended while its
         # immutable assets use Standard/Extended. Resolve only that path here;
         # context and rendering still belong to the vendor's public classes.
@@ -634,10 +634,10 @@ def run(payload):
         if ctx is None:
             raise RuntimeError('Unknow context')
         ctx.update(context)
-        # An explicit NCSA sample choice may omit only CMA. Institution names,
+        # An explicit CENTERB sample choice may omit only CMA. Institution names,
         # CNAS and vendor assets stay fixed; absent historical choices retain
         # their original output. Never accept arbitrary raw CMAText overrides.
-        if center == 'NCSA' and (profile.get('requirements') or {}).get('seal') == 'CNAS':
+        if center == 'CENTERB' and (profile.get('requirements') or {}).get('seal') == 'CNAS':
             ctx['CMAText'] = ''
         template = config.template
         if not template:

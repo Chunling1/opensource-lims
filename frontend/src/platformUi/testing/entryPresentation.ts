@@ -49,14 +49,14 @@ export function createEntryPresentation(c: any) {
   {id:'platform-trial-supplement',title:'报告信息',fields:[field('recordNo','原始记录编号'),field('result','检测结果','textarea'),
    {id:'platform-standard-display',label:'检测依据显示',control:'custom',slot:'standard-display',width:'col-12'},
    {id:'platform-judgment-display',label:'判定依据显示',control:'custom',slot:'judgment-display',width:'col-12'},
-   {id:'platform-report-language',label:'报告语言',control:'select',options:[{value:'CN',label:'中文'},{value:'EN',label:'英文'}],disabled:()=>c.isCalibrationReport,binding:{get:()=>c.documentContent?.compositionOptions?.reportLanguage||'CN',set:(_:any,v:any)=>c.saveDocumentOption('reportLanguage',v)}},
+   {id:'platform-report-language',label:'报告语言',control:'select',visible:Boolean(c.hasTemplateService),options:[{value:'CN',label:'中文'},{value:'EN',label:'英文'}],disabled:()=>c.isCalibrationReport,binding:{get:()=>c.documentContent?.compositionOptions?.reportLanguage||'CN',set:(_:any,v:any)=>c.saveDocumentOption('reportLanguage',v)}},
    {id:'platform-no-supplement',label:'无需补充正文，使用平台模板生成报告',control:'checkbox',visible:!!c.documentPreflight?.noSupplementSupported&&!c.documentContent?.compositionOptions?.preserveUploadedReport,disabled:c.completedReportAttachments.length>0||c.reportPageAttachments.length>0,binding:{get:()=>!!c.documentPreflight?.noSupplementBody,set:(_:any,v:any)=>c.confirmNoSupplement(v)}},
   ]},
   {id:'platform-included-files',title:'并入正式报告的附件',visible:c.orderedOtherAttachments.length>0,fields:c.orderedOtherAttachments.map((f:any)=>({id:'platform-include-'+f.id,label:f.name,control:'checkbox',disabled:!f.mergeEligible,binding:{get:()=>c.isOtherIncluded(f),set:(_:any,v:any)=>c.toggleOtherAttachment(f,v)}}))},
  ])
  provide('platform-entry-presentation',reactive({conclusions:[{value:'判定合格',label:'合格'},{value:'判定不合格',label:'不合格'},{value:'不判定',label:'不判定'}],extraSections,hasCompleteIntervals:computed(()=>c.t.testIntervals.length>0&&c.t.testIntervals.every((r:any)=>r.start&&r.end)),fileDisposition:(f:any)=>f.kind==='report'?'完整报告（当前有效，必并入）':c.includedOtherAttachmentIds.includes(Number(f.id))?'附加文件（已选入正式报告）':'附加文件（未选入正式报告）',
   judgmentSource:computed(()=>c.detail?.rawSample?.judgmentEntries ?? c.detail?.rawSample?.standardJudge ?? (c.detail?.summary||[]).filter((s:any)=>s.title==='实验信息').flatMap((s:any)=>s.fields||[]).find((f:any)=>['判定依据','判定标准','标准/判定'].includes(f[0]))?.[1] ?? ''),textSettings:c.t,standardOptions:computed(()=>c.standardOptions||[]),standardLoading:computed(()=>!!c.standardLoading),reportLanguage:computed(()=>c.documentContent?.compositionOptions?.reportLanguage||'CN'),isCalibrationReport:computed(()=>c.isCalibrationReport),reportEquipment:computed(()=>c.equipment||[]),
-  environmentFields:[field('calibrationPlace','试验／校准地点'),field('temperature','温度'),field('humidity','湿度'),field('pressure','压力')]}))
+  environmentFields:[field('calibrationPlace','检测地点'),field('temperature','温度'),field('humidity','湿度'),field('pressure','大气压 / 其他环境条件')]}))
  // Invalidate verdicts immediately whenever report or intervals change. Only
  // the latest response may repopulate them; no local duplicate date rules.
  let equipmentEpoch=0, peopleEpoch=0

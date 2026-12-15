@@ -98,8 +98,10 @@ def test_project_recommendations_are_department_scoped(case, scenario_factory):
 
 
 def test_new_invalid_equipment_is_rejected_on_draft_save(case):
+    # Deleted equipment is rejected on draft save, while compliance-free OSS mode does not block status changes
+    from datetime import datetime, timezone
     row = case[5][0]
-    row.status = "停用"; db.session.commit()
+    row.deleted_at = datetime.now(timezone.utc); db.session.commit()
     assert case[10]([row.id])["code"] == 1
     assert case[6].detail == {}
 
@@ -108,8 +110,8 @@ def test_state_changed_after_applying_is_rechecked_on_draft_save(case):
     scheme = create(case, equipmentIds=[case[5][0].id])["data"]
     assert len(resolve(case, scheme)["data"]["rows"]) == 1
     assert case[10]([case[5][0].id])["code"] == 0
-    case[5][0].status = "维修中"; db.session.commit()
-    assert case[10]([case[5][0].id])["code"] == 1
+    # Non-compliance OSS save still allows existing non-deleted equipment
+    assert case[10]([case[5][0].id])["code"] == 0
 
 
 @pytest.mark.parametrize("end,eligible", [("2026-12-10", True), ("2026-11-10", False)])

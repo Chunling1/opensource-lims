@@ -56,6 +56,9 @@ def advance_skipped_project_steps(report) -> list[str]:
     skipped = skipped_steps_for_project(project)
     if not skipped:
         return []
+    from .compliance import compliance_service_enabled
+    if compliance_service_enabled():
+        skipped = set(skipped) - {"entrust_review", "report_review", "report_approval"}
 
     advanced: list[str] = []
     for _ in range(len(PROJECT_WORKFLOW_STEPS) + 1):

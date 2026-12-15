@@ -9,7 +9,7 @@ import NotificationMessages from '../common/NotificationMessages.vue'
 import { demoNotifications } from '../../services/business/demoNotifications'
 import { currentActor, canRead, hasRole } from '../../stores/session'
 import { samplePages, samplePageRoles } from '../../router/navigation/sampleNavigation'
-import { navigation, flattenNavigation } from '../../router/navigation/navigation'
+import { templateNavigation, flattenNavigation } from '../../router/navigation/navigation'
 
 const theme = useThemeStore()
 const route = useRoute()
@@ -21,11 +21,10 @@ const fullscreen = ref(false)
 const fullscreenError = ref('')
 
 const shortcuts = computed(() =>
-  navigation
+  templateNavigation
     .flatMap(group => flattenNavigation(group.children))
     .filter(
       i =>
-        ['/dashboard'].includes(i.to) ||
         (samplePages.some(page => page.to === i.to) && hasRole(currentActor.value, samplePageRoles)) ||
         (i.module && ['commissions', 'tasks', 'reports'].includes(i.module) && canRead(currentActor.value, i.module)),
     )
@@ -57,7 +56,7 @@ async function toggleFullscreen() {
 }
 
 onMounted(() => {
-  dropdowns = Array.from(root.value!.querySelectorAll<HTMLElement>('[data-topbar-dropdown]')).map(element => Dropdown.getOrCreateInstance(element))
+  dropdowns = Array.from(root.value!.querySelectorAll<HTMLElement>('[data-header-dropdown]')).map(element => Dropdown.getOrCreateInstance(element))
   document.addEventListener('fullscreenchange', syncFullscreen)
   document.addEventListener('keydown', closeNotifications)
   syncFullscreen()
@@ -94,7 +93,7 @@ onBeforeUnmount(() => {
             id="page-header-search-dropdown"
             type="button"
             class="btn btn-icon btn-ghost-secondary rounded-circle"
-            data-topbar-dropdown
+            data-header-dropdown
             data-bs-toggle="dropdown"
             aria-haspopup="true"
             aria-expanded="false"
@@ -112,7 +111,7 @@ onBeforeUnmount(() => {
             id="page-header-apps-dropdown"
             type="button"
             class="btn btn-icon btn-ghost-secondary rounded-circle"
-            data-topbar-dropdown
+            data-header-dropdown
             data-bs-toggle="dropdown"
             aria-haspopup="true"
             aria-expanded="false"
@@ -167,7 +166,7 @@ onBeforeUnmount(() => {
             id="page-header-notifications-dropdown"
             type="button"
             class="btn btn-icon btn-ghost-secondary rounded-circle position-relative"
-            data-topbar-dropdown
+            data-header-dropdown
             data-bs-toggle="dropdown"
             data-bs-auto-close="outside"
             aria-haspopup="true"
@@ -175,7 +174,7 @@ onBeforeUnmount(() => {
             aria-label="通知消息"
           >
             <i aria-hidden="true" class="ti ti-bell fs-2"></i>
-            <span class="position-absolute topbar-badge small translate-middle badge rounded-pill bg-danger">
+            <span data-testid="notification-badge" class="position-absolute top-0 start-100 small translate-middle badge rounded-pill bg-danger">
               {{ demoNotifications.length }}
               <span class="visually-hidden">条通知</span>
             </span>

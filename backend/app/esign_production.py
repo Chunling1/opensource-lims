@@ -5,7 +5,17 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
-ROOT = Path('/opt/lims-platform-20261005')
+def _default_root() -> Path:
+    configured = (os.environ.get('ESIGN_PRODUCTION_ROOT') or '').strip()
+    if configured:
+        return Path(configured)
+    lims_home = (os.environ.get('LIMS_HOME') or '').strip()
+    if lims_home:
+        return Path(lims_home) / 'esign-production'
+    return Path(__file__).resolve().parents[1] / 'instance' / 'esign-production'
+
+
+ROOT = _default_root()
 CONFIG = ROOT / 'esign-production.private.json'
 STATE = ROOT / 'esign-production-state.json'
 ORIGIN = 'https://openapi.esign.cn'
@@ -19,7 +29,8 @@ def validate(data):
         raise ValueError('PRODUCTION_CREDENTIALS_REQUIRED')
     if not isinstance(data.get('sealId'), str) or not data['sealId'].strip() or type(data.get('agreeSkipWillingness')) is not bool:
         raise ValueError('PRODUCTION_SEAL_OR_SIGN_CONFIG_CHANGED')
-    if data.get('organizationName') != '示例检测机构':
+    from .lab_identity import VALID_LAB_NAMES_CN
+    if data.get('organizationName') not in VALID_LAB_NAMES_CN:
         raise ValueError('ORGANIZATION_MISMATCH')
     return data
 

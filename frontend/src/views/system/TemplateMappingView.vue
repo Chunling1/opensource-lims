@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { getSessionToken, platformRequest } from '../../services/platform/http'
 import { normalizeError } from '../../services/common/errors'
+import DocumentFormAdmin from '../../platformUi/documentForms/DocumentFormAdmin.vue'
 
 interface TemplateItem {
   id: number
@@ -22,6 +23,8 @@ interface SystemField {
 
 const loading = ref(true)
 const uploading = ref(false)
+const assisted = ref(false)
+const showManual = ref(false)
 const error = ref('')
 const notice = ref('')
 const items = ref<TemplateItem[]>([])
@@ -178,6 +181,16 @@ onMounted(() => { void load() })
     </div>
   </div>
 
+  <nav v-if="assisted" class="nav nav-tabs mb-3" aria-label="模板设置方式">
+    <button type="button" data-test="assisted-mode" class="nav-link" :class="{active:!showManual}"
+      :aria-pressed="!showManual" @click="showManual=false">受控模板自动配表</button>
+    <button type="button" data-test="manual-mode" class="nav-link" :class="{active:showManual}"
+      :aria-pressed="showManual" @click="showManual=true">占位符手工映射</button>
+  </nav>
+  <div v-show="!showManual">
+    <DocumentFormAdmin @available="assisted=true" />
+  </div>
+  <div v-show="!assisted||showManual">
   <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
   <div v-if="notice" class="alert alert-success" role="status">{{ notice }}</div>
 
@@ -289,5 +302,6 @@ onMounted(() => { void load() })
         </tbody>
       </table>
     </div>
+  </div>
   </div>
 </template>

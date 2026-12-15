@@ -21,7 +21,7 @@ const source = (no=reportNo) => ({reportNo:no,sampleNo:'2026YP-0017',department:
  rawSample:{schemeCode:'YP',schemeName:'焓差',testPlan:'焓差(YP)',testDept:'SOURCE',sampleName:'完整样品',spec:'ABC',
  trademarkImage:'data:image/png;base64,AA',productionDates:[{name:'室内机',precision:'day',value:'2026-01-01',note:''}],sendDate:'2026-02-01',
  testBases:['STD'],testBasis:'STD',standardItemIds:[11,12],standardRecords:[{id:11,code:'STD'},{id:12,code:'STD'}],reportCategory:'普通',reportLanguage:'CN',
- innerRemark:'保留备注',testLocation:'原完整地址',locationWorkflowVersion:0,manualCapabilityItems:['温度'],projectList:['温度'],subItems:[{projectName:'检测',dept:'SOURCE',businessCategory:'检测',amount:'100',receivedAmount:'0',paymentDescription:'按合同'}],stdPrice:'100',reportType:'产品报告',centerPrefix:'NCSA'},
+ innerRemark:'保留备注',testLocation:'原完整地址',locationWorkflowVersion:0,manualCapabilityItems:['温度'],projectList:['温度'],subItems:[{projectName:'检测',dept:'SOURCE',businessCategory:'检测',amount:'100',receivedAmount:'0',paymentDescription:'按合同'}],stdPrice:'100',reportType:'产品报告',centerPrefix:'CENTERB'},
  entrustSnapshot:{sourceEntrustId:17,amount:'1234',entrustNo:'WT-SOURCE',contractNo:'ACTUAL',client:'客户',projectName:'工程',projectType:'虚拟框架',department:'SOURCE',owner:'原登记人',info:{entrustDate:'2026-02-01',clientPhone:'123',payWay:'BT'}}})
 async function start(){
  w=shallowMount(Form,{props:{modelValue:false,mode:'samples',pageView:true},global:{renderStubDefaultSlot:true,directives:{loading:{}},config:{warnHandler:()=>undefined}}})

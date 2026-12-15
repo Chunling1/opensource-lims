@@ -20,7 +20,7 @@ def test_composed_document_matches_v196_text_coordinates_and_pixels(tmp_path,mon
     # Execute the real worker; restore only its previous text-search method.
     import hashlib
     reference = Path(__file__).with_name('fixtures').joinpath('v196_document_module_worker.py').read_text(encoding='utf-8')
-    assert hashlib.sha256(reference.encode()).hexdigest() == '17566f948baaae5b7cf410cf69039baddc2074f5bc2aa8a8bfd6a3df672be679'
+    assert hashlib.sha256(reference.encode()).hexdigest() == '873fa89fe36546a0e39531047292a861c3f30b1f9b5cc0d932faedaa96a6ba17'
     # This fixture always contains the literal spaced English anchor. Keep
     # full text-coordinate/pixel equality, without calling a removed vendor API.
     old_call = "return PdfMaker.find_text(writer, r'No\\.[ \\t\\u00a0]*of[ \\t\\u00a0]*Report:', regex=True)"

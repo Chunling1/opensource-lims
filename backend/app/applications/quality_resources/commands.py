@@ -40,6 +40,7 @@ PERSONNEL_PROFILE_FIELDS = {
     "school": "school",
     "workStartTime": "work_start_time",
     "joinTime": "join_time",
+    "mobile": "mobile",
 }
 
 

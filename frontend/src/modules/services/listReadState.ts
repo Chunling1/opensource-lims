@@ -21,7 +21,7 @@ export function isListRead(path: string, method = 'GET'): boolean {
   if (verb !== 'GET') return false
   // Read-only collection URLs, including paged customers, capability libraries,
   // organization and workflow workbenches. Detail polling and auth are excluded.
-  return /\/(query|search|list|options|claimable|claimed|contract-library|contracts|customers|departments|personnel|users|roles|permissions|entries|standards|schemes|items|capability-items|batches|tree|inbox|tasks|notifications|templates|devices|equipment|records|pending|derivable|std-library|instruments|project-masters|external-entrustments|permission-templates|bindings|attachments|catalog|standard-catalog)$/.test(url)
+  return /\/(query|search|list|options|claimable|claimed|contract-library|contracts|customers|departments|personnel|users|roles|permissions|entries|standards|schemes|items|capability-items|batches|tree|inbox|tasks|notifications|templates|devices|equipment|records|pending|derivable|std-library|instruments|project-masters|external-entrustments|permission-templates|bindings|attachments|catalog|standard-catalog|qualification\/status|qualification\/facets|qualification\/search|qualification\/lookup)$/.test(url)
 }
 
 export function beginListRead(path: string, method?: string): (error?: unknown) => void {

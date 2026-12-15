@@ -53,7 +53,7 @@ const schema = computed<FormSchema<TrialForm>>(() => ({ sections: [
     { id: 'trial-entry-person', label: '数据录入人', control: 'text', readonly: true, binding: { get: () => props.detail.sample.assignmentInfo?.dataEntryPerson || '未分配' } },
     person('tester1Id'), person('tester2Id'),
     person('reviewerId'), person('approverId'),
-    { ...text('calibrationDate', '校准日期', 'date'), labelSlot: 'calibration-label', disabled: form => !form.calibrationEnabled },
+    ...(bridge.isCalibrationReport ? [{ ...text('calibrationDate', '校准日期', 'date'), labelSlot: 'calibration-label', disabled: (form: TrialForm) => !form.calibrationEnabled }] : []),
     { id: 'trial-testDates', errorKey: 'testDates', label: '试验日期', control: 'custom', slot: 'test-dates', required: true, ownLabel: true, width: 'col-12 col-md-6 col-xl-8' },
   ] },
   { id: 'trial-environment-section', title: '环境与设备', fields: [...bridge.environmentFields, { id: 'trial-equipmentIds', errorKey: 'equipmentIds', label: '试验设备', control: 'custom', slot: 'equipment', width: 'col-12' }] },
@@ -71,22 +71,27 @@ const schema = computed<FormSchema<TrialForm>>(() => ({ sections: [
       </div>
     </template>
     <template #test-dates><DataEntryDates v-model="form.testDates" :readonly="readonly" :errors="errors" /></template>
-    <template #standard-display><ReportStandardDisplay :settings="bridge.textSettings" :options="bridge.standardOptions" :language="bridge.reportLanguage" :loading="bridge.standardLoading" :readonly="readonly" /></template>
-    <template #judgment-display><JudgmentStandardDisplay v-if="bridge.textSettings.judgmentDisplay" id="report-judgment" :source="bridge.judgmentSource" :records="bridge.textSettings.standardRecords" :settings="bridge.textSettings.judgmentDisplay" :language="bridge.reportLanguage" :readonly="readonly" /></template>
+    <template #standard-display><details><summary class="small text-muted">高级排版选项（检测依据展示格式）</summary><div class="pt-2"><ReportStandardDisplay :settings="bridge.textSettings" :options="bridge.standardOptions" :language="bridge.reportLanguage" :loading="bridge.standardLoading" :readonly="readonly" /></div></details></template>
+    <template #judgment-display><details><summary class="small text-muted">高级排版选项（判定依据展示格式）</summary><div class="pt-2"><JudgmentStandardDisplay v-if="bridge.textSettings.judgmentDisplay" id="report-judgment" :source="bridge.judgmentSource" :records="bridge.textSettings.standardRecords" :settings="bridge.textSettings.judgmentDisplay" :language="bridge.reportLanguage" :readonly="readonly" /></div></details></template>
     <template #equipment>
-      <div class="row g-3">
-        <div class="col-12 col-xl-5">
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <button class="btn btn-light" type="button" :disabled="readonly" @click="equipmentOpen = true"><i class="ti ti-search me-1" aria-hidden="true"></i>选择仪器设备</button>
-            <button class="btn btn-light" type="button" :disabled="readonly || !form.equipmentIds.length" @click="form.equipmentIds = []">清空设备</button>
-            <span class="small text-muted">已选 {{ form.equipmentIds.length }} 台</span>
+      <div class="d-flex flex-column gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button class="btn btn-light" type="button" :disabled="readonly" @click="equipmentOpen = true"><i class="ti ti-search me-1" aria-hidden="true"></i>选择仪器设备</button>
+          <button class="btn btn-light" type="button" :disabled="readonly || !form.equipmentIds.length" @click="form.equipmentIds = []">清空设备</button>
+          <span class="small text-muted">已选 {{ form.equipmentIds.length }} 台</span>
+        </div>
+        <details>
+          <summary class="small text-muted">高级排版选项（设备展示字段与效果预览）</summary>
+          <div class="row g-3 pt-2">
+            <div class="col-12 col-xl-5">
+              <div class="row g-2" role="group" aria-label="设备填充选项"><div v-for="option in displayFlags" :key="option.key" class="col-12 col-sm-6"><div class="form-check mb-0"><input :id="`trial-${option.key}`" v-model="form[option.key]" class="form-check-input" type="checkbox" :disabled="readonly" /><label :for="`trial-${option.key}`" class="form-check-label">{{ option.label.replace('是否体现', '显示') }}</label></div></div></div>
+            </div>
+            <div class="col-12 col-xl-7">
+              <ReportTextPreview id="trial-equipmentIds" label="设备文字效果" :text="equipmentText" :separator="bridge.textSettings.equipmentSeparatorText ?? '；'" :readonly="readonly" :hide-separator="bridge.isCalibrationReport" @update:separator="bridge.textSettings.equipmentSeparatorText = $event" />
+              <p v-if="bridge.isCalibrationReport" class="small text-muted mt-1 mb-0">校准报告按模板分列展示设备信息。</p>
+            </div>
           </div>
-          <div class="row g-2" role="group" aria-label="设备填充选项"><div v-for="option in displayFlags" :key="option.key" class="col-12 col-sm-6"><div class="form-check mb-0"><input :id="`trial-${option.key}`" v-model="form[option.key]" class="form-check-input" type="checkbox" :disabled="readonly" /><label :for="`trial-${option.key}`" class="form-check-label">{{ option.label.replace('是否体现', '显示') }}</label></div></div></div>
-        </div>
-        <div class="col-12 col-xl-7">
-          <ReportTextPreview id="trial-equipmentIds" label="设备文字效果" :text="equipmentText" :separator="bridge.textSettings.equipmentSeparatorText ?? '；'" :readonly="readonly" :hide-separator="bridge.isCalibrationReport" @update:separator="bridge.textSettings.equipmentSeparatorText = $event" />
-          <p v-if="bridge.isCalibrationReport" class="small text-muted mt-1 mb-0">校准报告按模板分列展示设备信息。</p>
-        </div>
+        </details>
       </div>
     </template>
     <template #calibration-label><div class="form-check mb-2"><input id="trial-calibration-enabled" v-model="form.calibrationEnabled" type="checkbox" class="form-check-input" :disabled="true" title="由平台报告类型确定，校准报告必须填写校准时间" /><label for="trial-calibration-enabled" class="form-check-label">填写校准日期</label></div><label for="trial-calibrationDate" class="visually-hidden">校准日期</label></template>

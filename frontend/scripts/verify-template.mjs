@@ -8,6 +8,13 @@ const forbidden = [
   { name: 'commercial SimpleBar reference', regex: /\bSimpleBar\b/ },
   { name: 'commercial Waves reference', regex: /\bWaves\b/ },
   { name: 'non-Tabler icon class', regex: /\b(?:ri-[a-z0-9-]+|bx-[a-z0-9-]+|mdi-[a-z0-9-]+)\b/ },
+  { name: 'Velzon page-title-box class', regex: /\bpage-title-box\b/ },
+  { name: 'Velzon bg-galaxy class', regex: /\bbg-galaxy(?:-[a-z0-9-]+)?\b/ },
+  { name: 'Velzon topbar-* class', regex: /\btopbar-[a-z0-9-]+\b/ },
+  { name: 'Velzon material-shadow-none class', regex: /\bmaterial-shadow-none\b/ },
+  { name: 'Velzon sidebar-user class', regex: /(?<!-)\bsidebar-user(?!-dropdown|-show)(?:-name-(?:sub-)?text)?\b/ },
+  { name: 'Velzon header-profile-user class', regex: /\bheader-profile-user\b/ },
+  { name: 'Velzon app-search class', regex: /\bapp-search\b/ },
 ]
 
 const failures = []

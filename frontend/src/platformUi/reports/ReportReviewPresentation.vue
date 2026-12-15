@@ -11,7 +11,6 @@ import FormTabs from '../../components/forms/FormTabs.vue'
 import SchemaForm from '../../components/forms/SchemaForm.vue'
 import PipelineWizard from '@/components/PipelineWizard.vue'
 import EsignFlowPanel from '@/components/EsignFlowPanel.vue'
-import ManualFinanceAction from '../finance/ManualFinanceAction.vue'
 import RegistrationSampleFields from '../../components/commissions/RegistrationSampleFields.vue'
 import RegistrationTestBasisField from '../../components/commissions/RegistrationTestBasisField.vue'
 import RegistrationReportSettings from '../../components/commissions/RegistrationReportSettings.vue'
@@ -80,7 +79,6 @@ const {reportStage,stageConfig,stageText,route,router,detail,form,saved,layoutId
       <button v-if="!reportOnly && !readonlyMode && detail.capabilities.canEdit" type="submit" class="btn btn-primary" :disabled="working || loading || stale || originalBusy">保存</button>
       <button v-if="checkMode && !reportOnly && reportStage !== 'print'" type="button" class="btn btn-primary" :disabled="!canCheck" @click="openCheck">{{ reportCheckMode ? stageConfig.label : '校核' }}</button>
       <button v-if="!controller.formReadOnly && controller.undoAction && controller.session.canAction(controller.undoAction)" type="button" class="btn btn-light" :disabled="working || !controller.canUndoSelected" @click="controller.handleUndo">{{ controller.undoLabel }}</button>
-      <ManualFinanceAction v-if="reportStage === 'print'" :report-no="controller.selectedReport.reportNo" mode="reverse" />
       <button v-if="reportStage === 'print' && !controller.formReadOnly && controller.session.canAction(controller.passAction)" type="button" class="btn btn-primary" :disabled="working || !controller.canPass" @click="controller.handlePass">{{ controller.nextActionName }}</button>
     </div>
     </section>

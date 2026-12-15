@@ -7,7 +7,7 @@ export const sampleReportConfig: ReportSettingsConfig = {
   version: '2',
   options: {
     formatId: [{ id: 'product', label: '产品' }, { id: 'sampling', label: '抽样' }, { id: 'engineering', label: '工程' }, { id: 'inspection', label: '检验' }, { id: 'calibration', label: '校准' }],
-    titleId: [{ id: 'default_lab', label: '示例检测' }, { id: 'air-conditioning', label: '空调中心' }],
+    titleId: [{ id: 'default_lab', label: '示例检测' }, { id: 'air-conditioning', label: '示例专业中心' }],
     languageId: [{ id: 'zh', label: '中文' }, { id: 'en', label: '英文' }],
     layoutId: [{ id: 'standard', label: '标准版' }, { id: 'extended', label: '扩展版' }],
   },

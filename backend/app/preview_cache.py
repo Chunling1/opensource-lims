@@ -8,6 +8,10 @@ try:
     import fcntl
 except ImportError:  # Windows
     fcntl = None
+try:
+    import msvcrt
+except ImportError:  # POSIX
+    msvcrt = None
 import hashlib
 import json
 import os
@@ -59,13 +63,14 @@ def _root():
 
 def _entry(report_no, key):
     # Neither user-supplied report numbers nor file names enter a storage path.
-    path = _root() / hashlib.sha256(report_no.encode()).hexdigest() / key
+    # Bound hash directory segments to stay safely under Windows MAX_PATH (260).
+    path = _root() / hashlib.sha256(report_no.encode()).hexdigest()[:24] / str(key)[:24]
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     return path
 
 
 def _atomic(path, data):
-    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    temporary = path.with_name(path.name + '.' + uuid.uuid4().hex[:8] + '.tmp')
     try:
         with temporary.open('xb') as stream:
             os.chmod(temporary, 0o600)
@@ -90,12 +95,34 @@ def _write(path, status, **extra):
     return value
 
 
+def _read_state_json(path):
+    state_file = path / 'state.json'
+    for attempt in range(8):
+        try:
+            return json.loads(state_file.read_text(encoding='utf-8'))
+        except PermissionError:
+            if attempt == 7:
+                raise
+            time.sleep(0.01 * (attempt + 1))
+
+
 def _claim(path, blocking=False):
-    handle = (path / 'claim.lock').open('a+b')
-    os.chmod(path / 'claim.lock', 0o600)
+    lock_path = path / 'claim.lock'
+    handle = lock_path.open('a+b')
+    os.chmod(lock_path, 0o600)
     try:
         if fcntl is not None:
             fcntl.flock(handle, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+        elif msvcrt is not None:
+            while True:
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if not blocking:
+                        raise BlockingIOError('claim lock is held')
+                    time.sleep(0.01)
         return handle
     except BlockingIOError:
         handle.close()
@@ -105,6 +132,12 @@ def _claim(path, blocking=False):
 def _release(handle):
     if fcntl is not None:
         fcntl.flock(handle, fcntl.LOCK_UN)
+    elif msvcrt is not None:
+        try:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
     handle.close()
 
 
@@ -144,7 +177,7 @@ def _locked(report):
 
 def _state(path):
     try:
-        value = json.loads((path / 'state.json').read_text(encoding='utf-8'))
+        value = _read_state_json(path)
     except (FileNotFoundError, ValueError):
         return {'status': 'missing', 'message': '尚未生成预览'}
     if value['status'] in ('queued', 'running'):
@@ -281,7 +314,7 @@ def prepare(report, retry=False):
         # Recheck after acquiring the cross-worker lock (another request may
         # have finished between the first state read and lock acquisition).
         try:
-            latest = json.loads((path / 'state.json').read_text(encoding='utf-8'))
+            latest = _read_state_json(path)
         except (FileNotFoundError, ValueError):
             latest = {}
         if latest.get('status') == 'ready' and value['status'] != 'failed':

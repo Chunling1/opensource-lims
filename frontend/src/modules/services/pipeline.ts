@@ -721,10 +721,10 @@ export type BusinessFormPrint =
   | { type: 'docx'; url: string; name: string; sourceHash: string; expectedPages: number }
 export type BusinessFormTemplateKind = 'product' | 'engineering' | 'product-extended' | 'engineering-extended'
 export const BUSINESS_FORM_TEMPLATE_OPTIONS: { label: string; value: BusinessFormTemplateKind }[] = [
-  { label: '产品类（4204d）', value: 'product' },
-  { label: '工程类（4204g）', value: 'engineering' },
-  { label: '产品类扩展版（4204d）', value: 'product-extended' },
-  { label: '工程类扩展版（4204g）', value: 'engineering-extended' },
+  { label: '标准委托单', value: 'product' },
+  { label: '工程类委托单', value: 'engineering' },
+  { label: '标准委托单（扩展版）', value: 'product-extended' },
+  { label: '工程类委托单（扩展版）', value: 'engineering-extended' },
 ]
 
 function responseFilename(response: Response, fallback: string) {

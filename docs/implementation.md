@@ -8,7 +8,7 @@
 
 ## 从源码启动（本仓库）
 
-本项目采用 Apache-2.0，见 LICENSE；第三方组件仍适用各自许可证，见 THIRD_PARTY.txt。
+自 2026-11-27 起，本项目采用 Open-LIMS 非商业使用许可协议 v1.0（源码可见、禁止未经授权商用），见 LICENSE（2026-11-27 之前的早期历史提交曾以 Apache-2.0 发布）；第三方组件仍适用各自许可证，见 THIRD_PARTY.txt。
 当前为开发中的业务切片，不是完整 LIMS，不构成 CNAS 或其他认证声明。
 
 需要 Python 3.10+、Node.js 22.12+。在仓库根目录执行：
@@ -76,6 +76,17 @@ python -m unittest discover -s tests -v
 
 前端开发从 frontend 目录执行 `npm ci` 和 `npm run build`。Vite 开发模式用 `npm run dev` 并将 API 代理到 8876，后端相应使用 `python manage.py serve --port 8876`。正式构建的 dist 由 Flask 同源提供。
 
+## 运行目录与环境变量
+
+后端不再使用硬编码的 `/opt/...` 目录，相关路径统一按以下环境变量与推导顺序解析：
+
+| 变量 | 用途 | 未设置时 |
+|---|---|---|
+| `LIMS_HOME` | 安装根目录，用来推导下面几项 | — |
+| `LIMS_PROTECTED_DATA_DIR` | 生产数据目录；数据库在这个目录下时，禁止自动初始化 | 用 `LIMS_HOME/data` |
+| `ESIGN_PRODUCTION_ROOT` | 电子签章生产配置目录 | 用 `LIMS_HOME/esign-production`，否则用 `backend/instance/esign-production` |
+| `LIMS_WPS_RUNTIME_DIR` | WPS 转换脚本目录，用于缓存指纹 | 用 `LIMS_HOME`，否则不计入指纹 |
+
 ## 交付边界
 
-当前可重复验证 P-02、P-10/P-11 及审1待办的生成。委托登记与评审结果、收样确认、人员权限与模板版本由演示种子提供。后续阶段仍需交付上游维护页面、P-12 的实际审核和批准、签章与发放，以及列表导出、备份恢复。开源许可证为 Apache-2.0（用户选择）；正式产品名称仍待定。运行时前端的第三方声明见 THIRD_PARTY.txt。
+当前可重复验证 P-02、P-10/P-11 及审1待办的生成。委托登记与评审结果、收样确认、人员权限与模板版本由演示种子提供。后续阶段仍需交付上游维护页面、P-12 的实际审核和批准、签章与发放，以及列表导出、备份恢复。（历史）2026-11-27 之前的早期提交使用 Apache-2.0；自 2026-11-27 起，本项目许可证已变更为 Open-LIMS 非商业使用许可协议 v1.0（详见 LICENSE）。运行时前端的第三方声明见 THIRD_PARTY.txt。

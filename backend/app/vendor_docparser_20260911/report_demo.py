@@ -3,7 +3,7 @@ from typing import Literal
 from pathlib import Path
 from template_helper import ReportProduct, ReportSampling, ReportEngineering, ReportInspection, ReportCalibration
 
-ReportCenter = Literal['LAB', 'NCSA']
+ReportCenter = Literal['LAB', 'CENTERB']
 ReportCategory = Literal['Product', 'Sampling', 'Engineering', 'Inspection', 'Calibration']
 ReportLanguage = Literal['CN', 'EN']
 
@@ -30,7 +30,7 @@ class ReportConfig:
                 'Calibration': {'CNASText': '中国认可\n国际互认\n校准\nCALIBRATION\nCNAS L00000'},
             }
         },
-        'NCSA': {
+        'CENTERB': {
             'context': {
                 'CMAText': '202600000001',  # CMA证书编号（12位示例编号），留空则不显示
                 'CNASText': '中国认可\n国际互认\n检测\nTESTING\nCNAS L00000',  # CNAS证书信息，留空则不显示
@@ -59,34 +59,24 @@ class ReportConfig:
 
     @property
     def context(self) -> dict | None:
-        context = self.report_context.get(self._center, {}).get('context', {})
-        category_context = self.report_context.get(self._center, {}).get('category', {}).get(self._category, None)
-        if category_context is None:
+        context = dict(self.report_context.get(self._center, {}).get('context', {}))
+        category_context = self.report_context.get(self._center, {}).get('category', {}).get(self._category)
+        if not context:
             return None
-        context.update(category_context)
+        if isinstance(category_context, dict):
+            context.update(category_context)
         return context
 
     @property
     def template(self) -> str | Path:
-        version = 'Extended' if self._extended else 'Standard'
-        filepath = f"assets/templates/LAB-Report-{self._category}-{self._language}-{version}-202609_tpl.docx"
+        filepath = "assets/templates/LAB-Report-Product-CN-Standard-202609_tpl.docx"
         if os.path.isfile(filepath):
             return filepath
         return ''
 
     @property
     def instance(self) -> object | None:
-        if self._category == 'Product':
-            return ReportProduct
-        elif self._category == 'Sampling':
-            return ReportSampling
-        elif self._category == 'Engineering':
-            return ReportEngineering
-        elif self._category == 'Inspection':
-            return ReportInspection
-        elif self._category == 'Calibration':
-            return ReportCalibration
-        return None
+        return ReportProduct
 
 
 def make_report(context: dict, output: str | Path, center: ReportCenter, category: ReportCategory,

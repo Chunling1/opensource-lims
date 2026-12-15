@@ -1,9 +1,10 @@
 """开源 LIMS 演示种子数据：1 个根机构 + 4 个模拟实验室部门，含主检/审核/批准角色权限与完整流程样例。"""
 from datetime import date
+from .lab_identity import DEFAULT_LAB_NAME_CN
 
 # ---------- 部门（1 个根机构 + 4 个模拟实验室部门）----------
 DEPARTMENTS = [
-    ("ROOT", "开源示例检测实验室", None, "总部"),
+    ("ROOT", DEFAULT_LAB_NAME_CN, None, "总部"),
     ("BIZ", "综合业务部", "ROOT", "总部"),
     ("CHEM", "理化检测室", "ROOT", "一号实验楼"),
     ("MECH", "力学性能室", "ROOT", "二号实验楼"),

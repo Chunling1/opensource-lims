@@ -304,9 +304,9 @@ def test_real_snapshot_preview_freeze_review_approval_date_chain(isolated_app,sc
     isolated_app.config['DOCUMENT_TEMPLATE_ENGINE']=fields.ENGINE
     r=Report(report_no='LAB-QA-CHAIN-001',sample_no='QA-CHAIN-001',entrust_no='WT-QA-CHAIN-001',status='检测录入中',
         department=identity.department.name,project=identity.project.name,owner=user.name,
-        sample_reg_state='登记完成',sample_status='已领取',detail={'rawSample':{'reportType':'工程报告'}})
+        sample_reg_state='登记完成',sample_status='已领取',detail={'rawSample':{'reportType':'产品报告'}})
     db.session.add(r);db.session.commit()
-    raw=sample_pdf()
+    raw=sample_pdf(kind='Product')
     from app.blueprints.report_publication import ensure_prepared_query
     ensure_prepared_query(r);db.session.commit()
     # Real source/template snapshot and PDF date engine; only office rendering is replaced.

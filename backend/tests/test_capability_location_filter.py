@@ -3,7 +3,7 @@ import pytest
 from app.extensions import db
 from app.models import CapabilityEntry, StdLibraryItem
 from test_sample_pricing import business
-from test_capability_report_type import calibration_record
+from testkit.workflow_cases import calibration_record
 
 pytest_plugins = ('testkit.fixtures',)
 

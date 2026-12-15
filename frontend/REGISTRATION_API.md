@@ -168,7 +168,7 @@
 
 `GET /api/registration/samples/report-settings-config` 返回独立配置：`version`、`options`、`defaults` 和 `combinations`。四个设置键为 `formatId/titleId/languageId/layoutId`；每类字典由稳定 `id` 与 `label` 组成，允许组合为四个 ID 的完整记录。当前模拟配置集中在 `server/sampleReportSettings.ts`，不存在前端按报告名称判断的特殊规则，也不提供配置管理界面。
 
-报告标题为示例检测、空调中心；报告格式为产品、抽样、工程、检验、校准。语言为中文、英文；首页版式为标准版、扩展版。初始规则：检验与校准仅示例检测，校准仅中文，扩展版仅产品与抽样。新增默认格式及标题为空，语言为 `zh`，版式为 `standard`；默认值来自配置。新建样品在“公共信息”后展示独立报告设置，检测类别不参与联动。
+报告标题为示例检测、示例专业中心；报告格式为产品、抽样、工程、检验、校准。语言为中文、英文；首页版式为标准版、扩展版。初始规则：检验与校准仅示例检测，校准仅中文，扩展版仅产品与抽样。新增默认格式及标题为空，语言为 `zh`，版式为 `standard`；默认值来自配置。新建样品在“公共信息”后展示独立报告设置，检测类别不参与联动。
 
 `details.reportSettings` 保存四个 ID，替换旧 `reportFormat/reportTitleId/reportTitleCn/reportTitleEn`；`reportForm` 仍是委托方要求中的报告形式。未选项为 `''`，允许不完整设置，但必须能匹配至少一个允许组合。选择按格式、标题、语言、版式的顺序约束下游；有效值保留，无效值在可选项唯一时自动选取，否则清空，自动调整用 Toast 提示。已有记录初始化只恢复值，不自动修正；失效项明确标记并阻止保存。
 

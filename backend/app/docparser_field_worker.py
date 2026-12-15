@@ -19,29 +19,13 @@ ALIASES = {'SAMPLENAME': 'SampleName', 'CLIENT': 'Client', 'MANUFACTURER': 'Manu
            'SERIAL': 'Serial', 'CLIENTADDRESS': 'ClientAddress', 'PLACE': 'Place',
            'ArrivalDate': 'SampleArrivalDate', 'BASIS': 'Basis'}
 FILES = {
-    'product': (
-        'LAB-Report-Product-CN-Standard-202609_tpl.docx',
-        'LAB-Report-Product-CN-Extended-202609_tpl.docx',
-        'LAB-Report-Product-EN-Standard-202609_tpl.docx',
-        'LAB-Report-Product-EN-Extended-202609_tpl.docx',
-    ),
-    'sampling': (
-        'LAB-Report-Sampling-CN-Standard-202609_tpl.docx',
-        'LAB-Report-Sampling-CN-Extended-202609_tpl.docx',
-        'LAB-Report-Sampling-EN-Standard-202609_tpl.docx',
-        'LAB-Report-Sampling-EN-Extended-202609_tpl.docx',
-    ),
-    'engineering': (
-        'LAB-Report-Engineering-CN-Standard-202609_tpl.docx',
-        'LAB-Report-Engineering-EN-Standard-202609_tpl.docx',
-    ),
-    'inspection': (
-        'LAB-Report-Inspection-CN-Standard-202609_tpl.docx',
-        'LAB-Report-Inspection-EN-Standard-202609_tpl.docx',
-    ),
-    'calibration': ('LAB-Report-Calibration-CN-Standard-202609_tpl.docx',),
-    'entrust-product': ('LAB-Entrust-4204d-202601_tpl.docx',),
-    'entrust-engineering': ('LAB-Entrust-4204g-202601_tpl.docx',),
+    'product': ('LAB-Report-Product-CN-Standard-202609_tpl.docx',),
+    'sampling': ('LAB-Report-Product-CN-Standard-202609_tpl.docx',),
+    'engineering': ('LAB-Report-Product-CN-Standard-202609_tpl.docx',),
+    'inspection': ('LAB-Report-Product-CN-Standard-202609_tpl.docx',),
+    'calibration': ('LAB-Report-Product-CN-Standard-202609_tpl.docx',),
+    'entrust-product': ('LAB-Entrust-4204d-Standard-202601_tpl.docx',),
+    'entrust-engineering': ('LAB-Entrust-4204d-Standard-202601_tpl.docx',),
 }
 
 REPORT_CONFIG_META = '__DocParserReportConfig'
@@ -325,20 +309,15 @@ def run(kind, filename, output, context):
                 'center', 'category', 'language', 'extended'}:
             raise FieldError('DocParser 报告配置不完整')
         center = str(report_config['center']).upper()
-        center = 'NCSA' if center == 'NCAS' else center
         category = str(report_config['category']).capitalize()
         language = str(report_config['language']).upper()
         extended = report_config['extended']
-        if (center not in {'LAB', 'NCSA'}
+        if (center not in {'LAB', 'CENTERB'}
                 or category.lower() != kind
                 or language not in {'CN', 'EN'}
                 or not isinstance(extended, bool)):
             raise FieldError('DocParser 报告配置与模板选择不一致')
-        expected_variant = 'Extended' if extended else 'Standard'
-        expected_filename = (
-            f'LAB-Report-{category}-{language}-{expected_variant}-202609_tpl.docx'
-        )
-        if filename != expected_filename:
+        if filename not in FILES.get(kind, ()):
             raise FieldError('DocParser 报告配置与模板文件不一致')
         from report_demo import ReportConfig
         configured = ReportConfig(center, category, language, extended).context

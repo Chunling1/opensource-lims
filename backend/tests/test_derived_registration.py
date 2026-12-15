@@ -5,7 +5,7 @@ from app.extensions import db
 from test_sample_pricing import business, detail
 from testkit.forms import loaded_form
 pytest_plugins = ('testkit.fixtures',)
-ROOT='NCSA-2026YP-0017'
+ROOT='CENTERB-2026YP-0017'
 
 def source(parents):
     value=detail();value['rawSample'].update(schemeCode='YP',schemeName='源方案',testPlan='源方案(YP)',trademarkImage='test-image')
@@ -112,7 +112,7 @@ def test_legacy_unreviewed_english_document_omits_copied_review(business, monkey
     c,h,p=business;r=source(p)
     r.report_kind='english';r.main_report_no='LAB-2026YP-0001'
     r.sample_reg_state='登记中';r.status='待合同评审'
-    r.detail['rawSample']['centerPrefix']='NCSA'
+    r.detail['rawSample']['centerPrefix']='CENTERB'
     r.detail['rawSample'].pop('trademarkImage',None)
     r.detail={**r.detail,'derivedFrom':r.main_report_no,'reportCategory':'英文',
         'contractReview':{'result':'通过','reviewer':'SOURCE','reviewerAccount':'source',

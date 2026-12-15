@@ -598,7 +598,7 @@ class ReportMaker(TemplateHelper):
     @property
     def _cnas_mark(self):
         text = self._content.get('CNASText', '')
-        mark_path = Path(ASSETS_DIR / 'images/cnas_ilac-mra.png')
+        mark_path = Path(ASSETS_DIR / 'images/accreditation_mark_placeholder.png')
         if self.get_display_length(text) > 0 and self.is_jpg_or_png(mark_path):
             return self.inline_image(mark_path, width=150)
         return ''

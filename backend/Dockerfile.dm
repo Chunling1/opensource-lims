@@ -4,7 +4,7 @@ ARG BACKEND_RUNTIME_IMAGE
 FROM ${BACKEND_RUNTIME_IMAGE}
 
 LABEL org.opencontainers.image.title="lims-backend" \
-      org.opencontainers.image.vendor="示例检测科技有限公司"
+      org.opencontainers.image.vendor="OpenLIMS"
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 AUTO_BOOTSTRAP=0
 WORKDIR /opt/lims/app

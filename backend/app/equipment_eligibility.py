@@ -14,7 +14,7 @@ def _result(level, code, message, **evidence):
                 selectable=level != 'block', evidence=evidence)
 
 
-def evaluate_interval(equipment, start=None, end=None, *, selecting=False):
+def evaluate_interval(equipment, start=None, end=None, *, selecting=False, enforce_calibration=True):
     if equipment.deleted_at is not None:
         return _result('block', 'equipment.deleted', '不存在或已删除')
     if equipment.manual_status() != '可用':
@@ -26,12 +26,16 @@ def evaluate_interval(equipment, start=None, end=None, *, selecting=False):
     first = _date(ledger.get('actualCalDate') or ledger.get('lastCalDate'))
     last = _date(ledger.get('validUntil') or ledger.get('planCalDate'))
     evidence = dict(calibrationDate=first.isoformat() if first else '', validUntil=last.isoformat() if last else '')
+    cal_level = 'block' if enforce_calibration else 'notice'
     if not long_term and (not first or not last):
-        return _result('block', 'equipment.missing_dates', '校准日期或有效期未登记完整，请设备管理员补齐台账', **evidence)
+        msg = '校准日期或有效期未登记完整，请设备管理员补齐台账' if enforce_calibration else '校准日期或有效期未登记完整（开源核心仅提示，不阻断）'
+        return _result(cal_level, 'equipment.missing_dates', msg, **evidence)
     if not long_term and first > last:
-        return _result('block', 'equipment.invalid_dates', '校准有效期至早于校准日期，请设备管理员核对', **evidence)
+        msg = '校准有效期至早于校准日期，请设备管理员核对' if enforce_calibration else '校准有效期至早于校准日期（开源核心仅提示，不阻断）'
+        return _result(cal_level, 'equipment.invalid_dates', msg, **evidence)
     if not start or not end:
-        return _result('notice' if selecting else 'block', 'equipment.interval_pending', '填写区间后判断', **evidence)
+        pending_level = 'notice' if (selecting or not enforce_calibration) else 'block'
+        return _result(pending_level, 'equipment.interval_pending', '填写区间后判断', **evidence)
     if end < start:
         return _result('block', 'equipment.interval_invalid', '试验区间结束日期不得早于开始日期')
     if not long_term and (first > start or last < end):
@@ -54,18 +58,18 @@ def evaluate_interval(equipment, start=None, end=None, *, selecting=False):
                 cursor = finish + timedelta(days=1)
             next_start = next((_date(p['start']) for p in periods if _date(p['start']) > cursor), None)
             gap_end = min(end, next_start - timedelta(days=1)) if next_start else end
-            return _result('block', 'equipment.calibration_gap',
+            return _result(cal_level, 'equipment.calibration_gap',
                            f'无有效校准覆盖：{cursor.isoformat()}至{gap_end.isoformat()}，请核对校准记录',
                            **evidence, uncoveredFrom=cursor.isoformat(), uncoveredTo=gap_end.isoformat())
     if not long_term and first > start:
-        return _result('block', 'equipment.calibration_after_test', '校准开始日晚于试验开始', **evidence)
+        return _result(cal_level, 'equipment.calibration_after_test', '校准开始日晚于试验开始', **evidence)
     if not long_term and last < end:
-        return _result('block', 'equipment.expired', '校准有效期不足，未覆盖试验区间', **evidence)
+        return _result(cal_level, 'equipment.expired', '校准有效期不足，未覆盖试验区间', **evidence)
     return _result('notice', 'equipment.covered', '长期有效' if long_term else '覆盖试验区间', **evidence)
 
 
-def evaluate_intervals(equipment, intervals, *, selecting=False):
-    results = [evaluate_interval(equipment, part.get('start'), part.get('end'), selecting=selecting)
+def evaluate_intervals(equipment, intervals, *, selecting=False, enforce_calibration=True):
+    results = [evaluate_interval(equipment, part.get('start'), part.get('end'), selecting=selecting, enforce_calibration=enforce_calibration)
                for part in (intervals or [{}])]
     return next((r for r in results if r['level'] == 'block'),
                 next((r for r in results if r['code'] == 'equipment.interval_pending'), results[0]))

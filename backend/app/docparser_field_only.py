@@ -27,27 +27,39 @@ VENDOR = Path(__file__).parent / 'vendor_docparser_20260911'
 SOURCE_MANIFEST = Path(__file__).with_name('document_module_vendor_20260911.json')
 W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 REPORT_FILES = {
-    'product': 'LAB-Report-Product-{language}-{variant}-202609_tpl.docx',
-    'sampling': 'LAB-Report-Sampling-{language}-{variant}-202609_tpl.docx',
-    'engineering': 'LAB-Report-Engineering-{language}-Standard-202609_tpl.docx',
-    'inspection': 'LAB-Report-Inspection-{language}-Standard-202609_tpl.docx',
-    'calibration': 'LAB-Report-Calibration-CN-Standard-202609_tpl.docx',
+    'product': 'LAB-Report-Product-CN-Standard-202609_tpl.docx',
+    'sampling': 'LAB-Report-Product-CN-Standard-202609_tpl.docx',
+    'engineering': 'LAB-Report-Product-CN-Standard-202609_tpl.docx',
+    'inspection': 'LAB-Report-Product-CN-Standard-202609_tpl.docx',
+    'calibration': 'LAB-Report-Product-CN-Standard-202609_tpl.docx',
 }
 ENTRUST_FILES = {
-    'product': 'LAB-Entrust-4204d-202601_tpl.docx',
-    'engineering': 'LAB-Entrust-4204g-202601_tpl.docx',
+    'product': 'LAB-Entrust-4204d-Standard-202601_tpl.docx',
+    'engineering': 'LAB-Entrust-4204d-Standard-202601_tpl.docx',
 }
 CENTERS = {
-    'LAB': '', 'NCSA': '开源示例专业检测中心',
-    'NCAS': '开源示例专业检测中心',
+    'LAB': '',
+    'CENTERB': '开源示例专业检测中心',
 }
 CENTER_ENGLISH = {
     'LAB': '',
-    'NCSA': 'Open-LIMS Example Testing Center',
-    'NCAS': 'Open-LIMS Example Testing Center',
+    'CENTERB': 'Open-LIMS Example Testing Center',
 }
+
+
+def default_center_prefix() -> str:
+    raw = text(config('OPENLIMS_DEFAULT_CENTER_PREFIX', 'LAB')).upper()
+    return raw if raw and raw.isascii() and raw.isalnum() else 'LAB'
+
+
+def _allowed_centers() -> dict[str, str]:
+    allowed = dict(CENTERS)
+    prefix = default_center_prefix()
+    if prefix not in allowed:
+        allowed[prefix] = ''
+    return allowed
 DEFAULT_DEPARTMENT_RULES = (
-    {'center': 'NCSA', 'keywords': ('空调', '通风', '净化', '热湿')},
+    {'center': 'CENTERB', 'keywords': ('空调', '通风', '净化', '热湿')},
 )
 
 
@@ -667,27 +679,42 @@ def profile_for(report, composition=None, *, allow_unnumbered=False):
                    section_field(report, '送样信息', '报告类型') or '产品报告')
     from .blueprints.technical_subprojects import validate_render_kind
     validate_render_kind(report, report_type)
-    kind = _report_kind(report_type)
+    requested_kind = _report_kind(report_type)
     format_text = text(raw.get('reportFormat'))
     english_derived = text(getattr(report, 'report_kind', '')).lower() == 'english'
-    if english_derived and options.get('reportLanguage', 'EN') != 'EN':
-        raise ValueError('英文派生报告必须使用英文模板')
-    language = ('EN' if english_derived
-                else _report_language(raw, format_text))
-    variant = _report_variant(raw, format_text)
-    if variant == 'Extended' and kind not in ('product', 'sampling'):
-        raise ValueError('新版原包仅产品和抽样报告提供扩展版')
-    if kind == 'calibration' and language != 'CN':
-        raise ValueError('新版原包未提供英文校准证书模板')
+    from .adapters.integrations.template_service import TemplateServiceConfig
+    remote_templates = bool(
+        has_app_context() and TemplateServiceConfig.from_flask_config(current_app.config).enabled
+    )
+    if remote_templates:
+        if english_derived and options.get('reportLanguage', 'EN') != 'EN':
+            raise ValueError('英文派生报告必须使用英文模板')
+        language = ('EN' if english_derived else _report_language(raw, format_text))
+        variant = _report_variant(raw, format_text)
+        kind = requested_kind
+        filename = f"LAB-Report-{kind.title()}-{language}-{variant}-202609_tpl.docx"
+    else:
+        # OSS slim mode provides 1 standard entrust + 1 standard report template;
+        # multi-variant / multi-language templates belong to Service 2.
+        requested_language = ('EN' if english_derived else _report_language(raw, format_text))
+        requested_variant = _report_variant(raw, format_text)
+        kind = 'product'
+        language = 'CN'
+        variant = 'Standard'
+        filename = REPORT_FILES['product']
+        from .document_module import VENDOR as module_vendor
+        if not (module_vendor / 'assets/templates' / filename).is_file():
+            raise ValueError('开源内置标准报告模板文件缺失')
     pages = '2p' if variant == 'Extended' else '1p'
     report_no = text(getattr(report, 'report_no', ''))
     prefix = report_no.partition('-')[0].upper()
     # The form selection is authoritative, never inferred from test department.
     explicit_center = text(raw.get('centerPrefix') or raw.get('reportIssuingCenter')
                            or raw.get('issuingCenter')).upper()
-    if explicit_center and explicit_center not in CENTERS:
+    allowed_centers = _allowed_centers()
+    if explicit_center and explicit_center not in allowed_centers:
         raise ValueError('表单选择的报告标题/检测中心未配置，请重新选择')
-    if prefix not in CENTERS and not (allow_unnumbered and not report_no and explicit_center):
+    if prefix not in allowed_centers and not (allow_unnumbered and not report_no and explicit_center):
         raise ValueError('报告编号的中心前缀未配置，不能自动改为其他中心')
     departments = (raw.get('reportIssuingDepartment'), raw.get('testDept'),
                    getattr(report, 'department', ''), section_field(report, '实验信息', '报告出具部门', '检测部门'))
@@ -700,10 +727,10 @@ def profile_for(report, composition=None, *, allow_unnumbered=False):
             if any(kw in dept_text for kw in rule['keywords']):
                 if not any(m['center'] == rule['center'] for m in matches):
                     matches.append({'center': rule['center'], 'department': dept_text})
-    compatible = {prefix, 'NCSA' if prefix == 'NCAS' else prefix, 'NCAS' if prefix == 'NCSA' else prefix}
+    compatible = {prefix}
     if prefix and explicit_center and explicit_center not in compatible:
         raise ValueError('已生成报告编号与表单选择的报告标题/检测中心不一致，请核对；不能自动改号')
-    if prefix and not explicit_center and prefix != 'LAB' and matches:
+    if prefix and not explicit_center and prefix not in {'LAB', default_center_prefix()} and matches:
         matched_centers = {m['center'] for m in matches}
         if not (matched_centers & compatible):
             raise ValueError('报告编号前缀与出具部门所属检测中心不一致，请核对')
@@ -716,16 +743,16 @@ def profile_for(report, composition=None, *, allow_unnumbered=False):
         'language': language,
         'variant': variant,
     }
-    if center in {'NCSA', 'NCAS'}:
+    if 'finalSeal' in (detail.get('complianceResolution') or {}):
+        final = text(detail['complianceResolution']['finalSeal'])
+        requirements.update(seal=final, cma='CMA' in final.upper(), cnas='CNAS' in final.upper())
+    if center == 'CENTERB':
         requirements['cmaOptionalPolicy'] = 'lab-explicit-seal-v1'
-    filename = REPORT_FILES[kind].format(language=language, variant=variant)
-    from .document_module import VENDOR as module_vendor
-    if not (module_vendor / 'assets/templates' / filename).is_file():
-        raise ValueError('新版原包没有与报告类别、语言和版式完全匹配的模板')
     return {'entity': 'report', 'kind': kind, 'pages': pages,
             'language': language, 'variant': variant, 'center': center,
             'filename': filename,
             'selectionEvidence': {'reportType': report_type, 'prefix': prefix,
+                                  'requestedKind': requested_kind,
                                   'languageRequest': text(raw.get('reportLanguage')
                                                           or raw.get('reportTemplateLanguage')
                                                           or raw.get('language')),
@@ -745,8 +772,9 @@ def institution_profile_for(center):
     profiles = json.loads(raw) if isinstance(raw, str) else raw
     if not isinstance(profiles, dict):
         raise ValueError('DOCPARSER_INSTITUTION_PROFILES 必须为对象')
-    defaults = {'companyName': '示例检测机构', 'companyEnglish': 'Example Testing Lab Co., Ltd.',
-                'centerName': CENTERS[center], 'centerEnglish': CENTER_ENGLISH[center],
+    from .lab_identity import DEFAULT_LAB_NAME_CN, DEFAULT_LAB_NAME_EN
+    defaults = {'companyName': DEFAULT_LAB_NAME_CN, 'companyEnglish': DEFAULT_LAB_NAME_EN,
+                'centerName': CENTERS.get(center, ''), 'centerEnglish': CENTER_ENGLISH.get(center, ''),
                 'businessTel': '', 'fax': '', 'email': '', 'cmaNumber': '', 'cnasText': '',
                 'accountQrUrl': '', 'reportQrBaseUrl': ''}
     configured = profiles.get(center, {})
@@ -756,7 +784,7 @@ def institution_profile_for(center):
     # A national-center report is always bilingual in the fixed institution
     # header. An empty site override must not erase the official English line.
     if merged['centerName'] and not merged['centerEnglish']:
-        merged['centerEnglish'] = CENTER_ENGLISH[center]
+        merged['centerEnglish'] = CENTER_ENGLISH.get(center, '')
     return merged
 
 
@@ -788,7 +816,8 @@ def entrust_profile_for(entrust, report=None, requested_kind=None):
         raise ValueError('显式委托模式与打印请求不一致')
     if report is not None:
         report_profile = profile_for(report, allow_unnumbered=True)
-        inferred = 'engineering' if report_profile['kind'] == 'engineering' else 'product'
+        requested_report_kind = (report_profile.get('selectionEvidence') or {}).get('requestedKind') or report_profile['kind']
+        inferred = 'engineering' if requested_report_kind == 'engineering' else 'product'
         center = report_profile['center']
         department_matches = report_profile['selectionEvidence']['departmentMatches']
     else:
@@ -797,25 +826,45 @@ def entrust_profile_for(entrust, report=None, requested_kind=None):
             info.get('erpProjectType')) if text(value)), '')
         inferred = ('engineering' if '工程' in (structured or text(
             getattr(entrust, 'project_name', ''))) else 'product')
-        center = text(info.get('centerPrefix') or info.get('reportIssuingCenter')
-                      or info.get('issuingCenter')).upper() or 'LAB'
-        if center not in CENTERS:
+        center = (
+            text(info.get('centerPrefix') or info.get('reportIssuingCenter') or info.get('issuingCenter')).upper()
+            or default_center_prefix()
+        )
+        if center not in _allowed_centers():
             raise ValueError('表单选择的报告标题/检测中心未配置，请重新选择')
         department_matches = []
-    kind = explicit_kind or requested or inferred
-    variant = 'Extended' if str(requested_kind or '').endswith('-extended') else 'Standard'
+    from .adapters.integrations.template_service import TemplateServiceConfig
+    remote_templates = bool(
+        has_app_context() and TemplateServiceConfig.from_flask_config(current_app.config).enabled
+    )
+    selected_kind = explicit_kind or requested or inferred
+    selected_variant = 'Extended' if str(requested_kind or '').endswith('-extended') else 'Standard'
+    if remote_templates:
+        kind = selected_kind
+        variant = selected_variant
+        filename = f"LAB-Entrust-{'4204d' if kind == 'product' else '4204g'}-{variant}-202601_tpl.docx"
+    else:
+        kind = 'product'
+        variant = 'Standard'
+        filename = ENTRUST_FILES['product']
     return {'entity': 'entrust', 'kind': kind, 'center': center, 'variant': variant,
-            'filename': f"LAB-Entrust-{'4204d' if kind == 'product' else '4204g'}-{variant}-202601_tpl.docx",
+            'filename': filename,
             'selectionEvidence': {'explicitMode': explicit,
                                   'requestedMode': text(requested_kind),
                                   'inferredMode': inferred,
+                                  'selectedKind': selected_kind,
+                                  'selectedVariant': selected_variant,
                                   'departmentMatches': department_matches}}
 
 
-def entrust_context(entrust, report=None, requested_kind=None, project_no='', language='CN'):
+def entrust_context(entrust, report=None, requested_kind=None, project_no='', language='CN', *, business_only=False):
     from .entrust_render import _business_values
     from .report_date_display import production_date_text
-    selection = entrust_profile_for(entrust, report, requested_kind)
+    if business_only and report is not None:
+        number_identity(report,entrust)
+        if identity_snapshot_conflicts(report):
+            raise ValueError('关联样品留存编号不一致，存在串号风险')
+    selection = None if business_only else entrust_profile_for(entrust, report, requested_kind)
     values = _business_values(entrust, report, project_no)
     raw = ((getattr(report, 'detail', None) or {}).get('rawSample') or {}) if report is not None else {}
     review = values.get('review_items') or {}
@@ -834,6 +883,12 @@ def entrust_context(entrust, report=None, requested_kind=None, project_no='', la
         'Department': 'laboratory',
     }
     context = {key: text(values.get(source)) for key, source in mapping.items()}
+    if business_only:
+        from .report_date_display import format_report_dates
+        context.update(SampleNo=text(values['sample_identifier']),
+                       ManufacturingDate=production_date_text(getattr(report, 'detail', None)),
+                       Serial=text(raw.get('factoryNo')))
+        return format_report_dates(context)
     # Trademark is an existing DocParser raw_context field.  Prefer the uploaded
     # PNG/JPEG data URL when present; the isolated worker validates and converts
     # it to a temporary local image before invoking the unmodified maker.
@@ -889,6 +944,17 @@ def render_entrust(entrust, report=None, requested_kind=None, project_no='', lan
 
 def template_snapshot(report, *, verify_package=True):
     profile = profile_for(report)
+    from .document_module import _remote_template_client
+    client = _remote_template_client()
+    if client is not None:
+        version = client.resolve('report', profile)
+        profile.update(templateId=version['templateId'], templateSha256=version['sha256'])
+        return {'engine': ENGINE, 'release': RELEASE, 'profile': profile,
+                'originalSource': version, 'institution': institution_profile(report),
+                'identity': number_identity(report),
+                'legacyIdentityConflicts': identity_snapshot_conflicts(report),
+                'fieldValues': report_context(report),
+                'files': [{'filename': profile['filename'], 'sha256': version['sha256']}]}
     from .document_module import VENDOR as module_vendor, MANIFEST, verify_vendor
     if verify_package:
         verify_vendor()
@@ -964,7 +1030,7 @@ def report_cover_names(report):
     }
 
 
-def report_context(report):
+def report_context(report, *, business_only=False):
     from .report_correction_dates import original_issue_date
     from .report_date_display import format_report_dates, report_date, production_date_text
     from .report_english_fields import localize_report_fields
@@ -1008,9 +1074,9 @@ def report_context(report):
     unit = sample('unit', '数量单位', '单位')
     if quantity and unit and not quantity.endswith(unit):
         quantity += unit
-    selection = profile_for(report)
+    selection = {'kind': 'data', 'language': 'CN'} if business_only else profile_for(report)
     from .blueprints.report_publication import report_qr_url
-    report_qr = report_qr_url(report)
+    report_qr = '' if business_only else report_qr_url(report)
     from .blueprints.technical_subprojects import report_item_text
 
     def calibration_instruments():

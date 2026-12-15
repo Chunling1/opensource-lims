@@ -185,3 +185,32 @@ class Config:
     ESIGN_ACROSS_SEAL_POSITION_Y = float(os.environ.get("ESIGN_ACROSS_SEAL_POSITION_Y", "420"))
     ESIGN_INITIAL_SMS_ENABLED = _environment_boolean("ESIGN_INITIAL_SMS_ENABLED", False)
     ESIGN_DAILY_SMS_HOUR = int(os.environ.get("ESIGN_DAILY_SMS_HOUR", "9"))
+    # Optional read-only external qualification lookup adapter (generic HTTP plugin contract;
+    # base URL and bearer token must only be supplied via runtime environment variables).
+    QUALIFICATION_API_BASE_URL = os.environ.get("QUALIFICATION_API_BASE_URL", "").strip().rstrip("/")
+    QUALIFICATION_API_KEY = os.environ.get("QUALIFICATION_API_KEY", "").strip()
+    QUALIFICATION_API_TIMEOUT = float(os.environ.get("QUALIFICATION_API_TIMEOUT", "10") or "10")
+    QUALIFICATION_API_LOCATIONS = os.environ.get("QUALIFICATION_API_LOCATIONS", "").strip()
+
+    # Optional external template rendering service (Service 2; falls back to 2 OSS templates).
+    TEMPLATE_API_BASE_URL = os.environ.get("TEMPLATE_API_BASE_URL", "").strip().rstrip("/")
+    TEMPLATE_API_KEY = os.environ.get("TEMPLATE_API_KEY", "").strip()
+    TEMPLATE_API_TIMEOUT = float(os.environ.get("TEMPLATE_API_TIMEOUT", "30") or "30")
+    # Independent from the built-in report and entrust rendering pipeline.
+    DOCUMENT_FORMS_API_BASE_URL = os.environ.get("DOCUMENT_FORMS_API_BASE_URL", "").strip().rstrip("/")
+    DOCUMENT_FORMS_API_KEY = os.environ.get("DOCUMENT_FORMS_API_KEY", "").strip()
+
+    # Optional external CNAS/CMA compliance guard service (Service 3; disabled = OSS pass-through).
+    COMPLIANCE_API_BASE_URL = os.environ.get("COMPLIANCE_API_BASE_URL", "").strip().rstrip("/")
+    COMPLIANCE_API_KEY = os.environ.get("COMPLIANCE_API_KEY", "").strip()
+    COMPLIANCE_API_TIMEOUT = float(os.environ.get("COMPLIANCE_API_TIMEOUT", "10") or "10")
+    COMPLIANCE_API_FAILURE_MODE = (
+        os.environ.get("COMPLIANCE_API_FAILURE_MODE", "fail_closed").strip().lower()
+        or "fail_closed"
+    )
+
+    # Optional external analytics & workload query service + read-only sync feed token (Service 4).
+    ANALYTICS_API_BASE_URL = os.environ.get("ANALYTICS_API_BASE_URL", "").strip().rstrip("/")
+    ANALYTICS_API_KEY = os.environ.get("ANALYTICS_API_KEY", "").strip()
+    ANALYTICS_API_TIMEOUT = float(os.environ.get("ANALYTICS_API_TIMEOUT", "15") or "15")
+    SYNC_FEED_API_KEY = os.environ.get("SYNC_FEED_API_KEY", "").strip()

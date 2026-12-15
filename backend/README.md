@@ -64,3 +64,16 @@ npm run dev -- --mode backend
 
 `--mode backend` 加载 `.env.backend`（`VITE_USE_BACKEND=1`）。
 前后端联讯端到端测试见 `scripts/e2e-backend.mjs`。
+
+## Open-Core 四大外部服务插件接口（均可选）
+
+开源核心内置**极简完整业务闭环**（1 套标准委托单模板 + 1 套标准检测报告模板、基础字段/日期顺序检查、不执行本地三库合规阻断）。当需要更复杂的行业能力时，可通过通用 HTTP 适配器无侵入接入以下 4 个独立服务（全部通过运行期环境变量注入，不在源码中硬编码密钥或私有地址）：
+
+| 服务 | 核心环境变量 | 默认（未配置时） | 说明 |
+|---|---|---|---|
+| **1. 资质库查询服务** | `QUALIFICATION_API_BASE_URL`、`QUALIFICATION_API_KEY`、`QUALIFICATION_API_TIMEOUT`、`QUALIFICATION_API_LOCATIONS` | 使用本地极简标准/能力表 | `/api/integrations/qualification/*` 只读查询、搜索与校验 |
+| **2. 可配置模板服务** | `TEMPLATE_API_BASE_URL`、`TEMPLATE_API_KEY`、`TEMPLATE_API_TIMEOUT` | 使用开源内置 2 套标准模板 | `/api/integrations/templates` 及委托单/报告远端渲染代理 |
+| **3. 合规核查服务** | `COMPLIANCE_API_BASE_URL`、`COMPLIANCE_API_KEY`、`COMPLIANCE_API_TIMEOUT`、`COMPLIANCE_API_FAILURE_MODE`（`fail_closed` / `pass_through`） | 完全跳过本地合规核查（直通放行） | 接管合同评审/审核/批准合规预检（`/api/integrations/compliance/evaluate`）与门禁签批 |
+| **4. 统计与工作量服务** | `ANALYTICS_API_BASE_URL`、`ANALYTICS_API_KEY`、`ANALYTICS_API_TIMEOUT`、`SYNC_FEED_API_KEY` | 基础列表与导出 | 暴露增量只读流 `GET /api/integrations/sync-feed/reports` 及权限透传统计查询 `/api/integrations/analytics/*` |
+
+可通过 `GET /api/integrations/status` 查看 4 项插件接入状态。

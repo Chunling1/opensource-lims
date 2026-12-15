@@ -21,7 +21,7 @@
   <el-dialog v-model="printOpen" :title="`委托单预览${selectedSample ? ` · ${selectedSample.sampleNo}` : ''}`" width="1200px" top="5vh"  @closed="clearPrintPreview">
     <div >
       <div >
-        <div >
+        <div v-if="hasTemplateService">
           <span>委托单模板</span>
           <el-segmented v-model="printTemplateKind" :options="BUSINESS_FORM_TEMPLATE_OPTIONS" size="small" :disabled="printLoading || printDownloadLoading" @change="onPrintTemplateChange" />
         </div>
@@ -33,7 +33,7 @@
         </div>
       </div>
       <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-        <el-tag v-if="printEngine" size="small" type="success">WPS PDF</el-tag>
+        <el-tag v-if="printEngine" size="small" type="success">PDF 预览</el-tag>
         <el-button size="small" :loading="printLoading" :disabled="printDownloadLoading" @click="reloadSamplePrint">刷新预览</el-button>
         <el-button size="small" type="primary" :loading="printDownloadLoading" :disabled="!printUrl || !printSelectedPages.length" @click="downloadSamplePdf">下载委托单 PDF</el-button>
         <el-button size="small" :disabled="!selectedSample || printDownloadLoading" @click="downloadSampleDoc">导出 Word</el-button>
@@ -59,6 +59,7 @@ import { useRoute } from 'vue-router'
 import { modules } from '@/data/modules'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { BUSINESS_FORM_TEMPLATE_OPTIONS, PIPELINE_AVAILABLE, fetchEntrustList, fetchSamplePrint, fetchSamples, sampleRegAction, voidSample, type BusinessFormTemplateKind, type EntrustOrder, type SampleRow } from '@/services/pipeline'
+import { fetchIntegrationsStatus, defaultIntegrationsStatus } from '@/services/integrations'
 import { useSessionStore } from '@/stores/session'
 import ModuleWorkspace from '@/components/ModuleWorkspace.vue'
 import PipelineWizard from '@/components/PipelineWizard.vue'
@@ -70,6 +71,9 @@ import { sampleRegisterDemoRows } from '@/data/workflowDemo'
 const route = useRoute()
 const session = useSessionStore()
 const available = PIPELINE_AVAILABLE
+const integrationsStatus = ref(defaultIntegrationsStatus())
+const hasTemplateService = computed(() => integrationsStatus.value.templateService.enabled)
+void fetchIntegrationsStatus().then((res) => { integrationsStatus.value = res }).catch(() => {})
 const wizardOpen = ref(false)
 const editReportNo = ref('')
 const wizardReadonly = ref(false)

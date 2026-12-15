@@ -10,7 +10,7 @@ from app.entry_references import current_entry_references
 from app.equipment_eligibility import evaluate_interval
 from app.functions.report_standard_text import load_report_standard_names, load_report_standard_records
 from test_equipment_department_authorization import case, headers
-from test_capability_report_type import calibration_record
+from testkit.workflow_cases import calibration_record
 pytest_plugins = ('testkit.fixtures',)
 
 

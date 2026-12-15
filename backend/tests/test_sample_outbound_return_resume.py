@@ -10,7 +10,7 @@ from app.applications.report_lifecycle import (
     apply_return_plan, apply_sample_outbound_return_transition, resumes_sample_outbound,
 )
 from app.platform.workflow.visibility import sample_matches_view
-from test_compliance_review_round import case, payload
+from testkit.workflow_cases import case, payload
 
 pytest_plugins = ("testkit.fixtures",)
 

@@ -85,9 +85,9 @@ def test_title_change_keeps_report_suffix_and_sample(business, stored_sample):
     r=Report(report_no=ROOT+'-1',sample_no=stored_sample,main_report_no=ROOT,
              detail={'rawSample':{'centerPrefix':'LAB','schemeCode':'HR'}})
     db.session.add(r);db.session.commit()
-    edited={'rawSample':{'centerPrefix':'NCSA','schemeCode':'HR'}}
+    edited={'rawSample':{'centerPrefix':'CENTERB','schemeCode':'HR'}}
     assert _apply_report_prefix_change(r,edited) is None
-    assert r.report_no == 'NCSA-2026HR-0053-1'
+    assert r.report_no == 'CENTERB-2026HR-0053-1'
     assert r.sample_no == stored_sample
     assert sample_number(r) == SAMPLE
     assert edited['rawSample']['sampleNo'] == SAMPLE

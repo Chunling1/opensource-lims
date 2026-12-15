@@ -18,7 +18,19 @@ _ROOT = Path(__file__).parent
 _CODE = ('preview_fingerprint.py', 'entrust_preview_cache.py', 'preview_cache.py',
          'docx_pdf.py', 'docx_linked_pictures.py', 'document_module.py', 'document_module_worker.py',
          'docparser_field_worker.py', 'entrust_render.py', 'report_generation_notices.py')
-_RUNTIME = ('/opt/lims/wps_server.py', '/opt/lims/wps_convert_once.py')
+def _default_runtime_files() -> tuple[str, ...]:
+    runtime_dir = (os.environ.get('LIMS_WPS_RUNTIME_DIR') or '').strip()
+    if not runtime_dir:
+        lims_home = (os.environ.get('LIMS_HOME') or '').strip()
+        if lims_home:
+            runtime_dir = lims_home
+    if not runtime_dir:
+        return ()
+    base = Path(runtime_dir)
+    return (str(base / 'wps_server.py'), str(base / 'wps_convert_once.py'))
+
+
+_RUNTIME = _default_runtime_files()
 _ENV = ('WPS_SERVICE_URL', 'WPS_CONVERT_CMD', 'WPS_BIN', 'WPS_RENDERER_REVISION',
         'PDF_PAGE_NUMBER_SIMSUN_FONT_PATH', 'PDF_PAGE_NUMBER_TIMES_FONT_PATH',
         'SOFFICE_BIN', 'LANG', 'LC_ALL', 'TZ')

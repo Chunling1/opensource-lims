@@ -275,6 +275,10 @@ def test_missing_binding_fails_closed_and_issuance_gate_waits_for_completion(
         assert "尚未完成" in issuance_blocker(report)
         flow.status = "completed"
         db.session.commit()
+        # Personal signing alone still requires organization & across-page seals.
+        assert "组织专用章" in issuance_blocker(report)
+        flow.positioning_json = '{"organizationSeal": {"included": true}}'
+        db.session.commit()
         assert issuance_blocker(report) is None
 
 
@@ -288,8 +292,9 @@ def test_initial_sms_sends_each_distinct_signer_once_and_keeps_daily_channel_sep
             scenario.department, account="test_sms_reviewer", name="虚拟短信审核员"
         )
         approver = scenario_factory.user(
-            scenario.department, account="test_sms_approver", name="虚拟短信批准员"
+            scenario.department, account="test_sms_approver", name="虚拟短信批准员", role_key="admin"
         )
+        scenario_factory.project(scenario.department, name="虚拟电子签发项目")
         report = _approved_report("TEST-ESIGN-SMS-001", scenario.department.name, chief.name)
         report.detail = {"checkInput": {"people": {"primaryTester1": {"userId": chief.id}}}}
         add_operation_audit(
@@ -318,26 +323,37 @@ def test_initial_sms_sends_each_distinct_signer_once_and_keeps_daily_channel_sep
         ))
         db.session.commit()
 
+        isolated_app.config["ESIGN_INITIAL_SMS_ENABLED"] = True
         calls = []
 
-        def fake_batch(user, flow_ids=None, *, notify_sms=False):
-            calls.append((user.id, tuple(flow_ids or ()), notify_sms))
-            return {"batchSerialId": f"batch-{user.id}"}
+        class _FakeClient:
+            def request(self, method, path, payload):
+                calls.append((method, path, payload))
+                return {"code": 0}
 
-        monkeypatch.setattr(esign_service, "batch_sign_url_for_user", fake_batch)
+        monkeypatch.setattr("app.esign_production.require_flow", lambda _fid: None)
+        monkeypatch.setattr(
+            esign_service,
+            "_ordinary_sms_preflight",
+            lambda _flow, signer, _binding: (_FakeClient(), {"userId": signer.user_id, "noticeTypes": "1"}),
+        )
         first = send_initial_sms_notifications(flow.id, actor=approver)
         second = send_initial_sms_notifications(flow.id, actor=approver)
 
-        assert first["sent"] == 3
+        assert first["eligible"] == 1
+        assert first["sent"] == 1
+        assert first["deferred"] == 2
         assert first["failed"] == []
         assert second["sent"] == 0
-        assert second["skipped"] == 3
-        assert len(calls) == 3
-        assert all(item[1] == (flow.id,) and item[2] is True for item in calls)
+        assert second["skipped"] == 1
+        assert len(calls) == 1
+        assert calls[0][0] == "POST"
+        assert calls[0][1] == f"/v3/sign-flow/{flow.provider_flow_id}/urge"
         assert EsignReminderLog.query.filter(
-            EsignReminderLog.channel.like("initial:%"),
+            EsignReminderLog.channel.like(f"step:{flow.id}:%"),
             EsignReminderLog.status == "sent",
-        ).count() == 3
+        ).count() == 1
+        assert EsignReminderLog.query.filter_by(channel="sms", status="sent").count() == 1
 
 
 def test_initial_sms_failure_is_audited_without_changing_signing_flow(
@@ -350,8 +366,9 @@ def test_initial_sms_failure_is_audited_without_changing_signing_flow(
             scenario.department, account="test_sms_fail_reviewer", name="虚拟失败审核员"
         )
         approver = scenario_factory.user(
-            scenario.department, account="test_sms_fail_approver", name="虚拟失败批准员"
+            scenario.department, account="test_sms_fail_approver", name="虚拟失败批准员", role_key="admin"
         )
+        scenario_factory.project(scenario.department, name="虚拟电子签发项目")
         report = _approved_report("TEST-ESIGN-SMS-FAIL", scenario.department.name, chief.name)
         report.detail = {"checkInput": {"people": {"primaryTester1": {"userId": chief.id}}}}
         add_operation_audit("report.review.pass", "report", report.report_no, category="workflow", actor=reviewer)
@@ -365,16 +382,22 @@ def test_initial_sms_failure_is_audited_without_changing_signing_flow(
         flow.provider_flow_id = "sandbox-flow-sms-fail"
         db.session.commit()
 
-        def fail_one(user, flow_ids=None, *, notify_sms=False):
-            if user.id == reviewer.id:
-                raise esign_service.EsignServiceError("sandbox_sms_rejected", "沙箱短信拒绝")
-            return {"batchSerialId": f"batch-{user.id}"}
+        isolated_app.config["ESIGN_INITIAL_SMS_ENABLED"] = True
 
-        monkeypatch.setattr(esign_service, "batch_sign_url_for_user", fail_one)
+        class _RejectingClient:
+            def request(self, _method, _path, _payload):
+                raise esign_service.EsignServiceError("sandbox_sms_rejected", "沙箱短信拒绝")
+
+        monkeypatch.setattr("app.esign_production.require_flow", lambda _fid: None)
+        monkeypatch.setattr(
+            esign_service,
+            "_ordinary_sms_preflight",
+            lambda _flow, _signer, _binding: (_RejectingClient(), {"noticeTypes": "1"}),
+        )
         result = send_initial_sms_notifications(flow.id, actor=approver)
 
-        assert result["sent"] == 2
-        assert result["failed"] == [{"userId": reviewer.id, "code": "sandbox_sms_rejected"}]
+        assert result["sent"] == 0
+        assert result["failed"] == [{"userId": chief.id, "code": "sandbox_sms_rejected"}]
         assert db.session.get(ReportEsignFlow, flow.id).status == "signing"
         assert EsignReminderLog.query.filter_by(status="failed").count() == 1
 
@@ -402,8 +425,8 @@ def test_invalid_mobile_is_rejected_without_persisting_binding(
     )
     payload = response.get_json()
 
-    assert response.status_code == 200
-    assert payload["code"] == "invalid_mobile"
+    assert response.status_code == 409
+    assert payload["code"] != 0
     with isolated_app.app_context():
         assert EsignIdentityBinding.query.filter_by(user_id=target_id).count() == 0
 
@@ -419,7 +442,14 @@ def test_admin_can_unbind_identity_and_unsent_flow_requires_binding_again(
             name="虚拟解绑管理员",
             role_key="admin",
         )
+        from app.models import Personnel
         target = scenario.user
+        db.session.add(Personnel(
+            name=target.name,
+            code=target.account,
+            dept=scenario.department.name,
+            mobile="13800000000",
+        ))
         report = _approved_report("TEST-ESIGN-UNBIND-001", scenario.department.name, target.name)
         binding = _binding(target, "13800000000")
         db.session.flush()
@@ -446,26 +476,38 @@ def test_admin_can_unbind_identity_and_unsent_flow_requires_binding_again(
         db.session.add(signer)
         db.session.commit()
         target_id = target.id
+        target_name = target.name
         flow_id = flow.id
-        signer_id = signer.id
         admin_account = admin.account
 
-    response = isolated_client.delete(
+    headers = login_headers(isolated_client, admin_account)
+    # Hard-delete endpoint is intentionally disabled; safe maintenance disables binding instead.
+    delete_resp = isolated_client.delete(
         f"/api/esign/admin/bindings/{target_id}",
-        headers=login_headers(isolated_client, admin_account),
+        headers=headers,
+    )
+    assert delete_resp.status_code == 405
+
+    response = isolated_client.put(
+        f"/api/esign/admin/bindings/{target_id}",
+        headers=headers,
+        json={
+            "legalName": target_name,
+            "psnAccountKind": "mobile",
+            "psnAccount": "13800000000",
+            "status": "disabled",
+        },
     )
     payload = response.get_json()
 
     assert response.status_code == 200
     assert payload["code"] == 0
-    assert payload["data"]["status"] == "unbound"
+    assert payload["data"]["status"] == "disabled"
     with isolated_app.app_context():
-        assert EsignIdentityBinding.query.filter_by(user_id=target_id).count() == 0
-        assert db.session.get(ReportEsignSigner, signer_id).binding_id is None
-        assert db.session.get(ReportEsignSigner, signer_id).status == "binding_required"
+        assert EsignIdentityBinding.query.filter_by(user_id=target_id).one().status == "disabled"
         assert db.session.get(ReportEsignFlow, flow_id).status == "failed"
         assert OperationAudit.query.filter_by(
-            object_type="user", object_id=str(target_id), action="esign.identity.unbind"
+            object_type="user", object_id=str(target_id), action="esign.identity.safe_maintenance"
         ).count() == 1
 
 
@@ -485,6 +527,18 @@ def test_protected_import_can_create_explicitly_mapped_missing_signer(
 ):
     with isolated_app.app_context():
         scenario = scenario_factory.identity_scenario()
+        for code in (
+            "dashboard.view",
+            "testing.view",
+            "testing.task_query.view",
+            "testing.data_entry.view",
+            "testing.data_check.view",
+            "report.view",
+            "report.review.view",
+            "report.query.view",
+        ):
+            scenario_factory.permission(code)
+        db.session.commit()
         department_name = scenario.department.name
         assert Department.query.filter_by(name=department_name).count() == 1
 

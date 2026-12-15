@@ -171,7 +171,7 @@ def report_business_row(report, entrust=None, *, issuance_label=None):
     project_text = first(projects, raw.get("project"), report.project)
     sample_name = first(raw.get("sampleName"), summary_field(detail, "样品/工程名称", "样品名称"), report.project_name)
     seal = first(raw.get("seal"), summary_field(detail, "盖章要求"))
-    # “报告标题”在样品表单中实际保存为中心前缀（LAB/NCSA 等）。
+    # “报告标题”在样品表单中实际保存为中心前缀（LAB/CENTERB 等）。
     # 历史数据可能没有 rawSample.centerPrefix，此时从正式报告编号首段回填，
     # 不能再用样品名称兜底，否则列表会把普通业务字段误显示成报告标题。
     report_title = first(raw.get("centerPrefix"), detail.get("centerPrefix"))

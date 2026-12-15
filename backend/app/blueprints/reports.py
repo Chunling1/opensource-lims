@@ -5,8 +5,9 @@ from ..admin_corrections.existing import audited_form, active as correcting
 """报告接口 — 含数据授权过滤（规格 2.1 数据授权 / 2.5 报告模块）。"""
 import copy
 import hashlib
+import os
 import re
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Blueprint, current_app, g, jsonify, request
 from ..adapters.eln import eln_completion_error
@@ -130,13 +131,26 @@ def report_content_editable(report):
     return application_report_content_editable(report)
 
 
+def _is_explicit_no_scheme(raw_sample):
+    if not isinstance(raw_sample, dict):
+        return False
+    if raw_sample.get("schemeMode") == "none":
+        return True
+    return (
+        "schemeCode" in raw_sample
+        and not str(raw_sample.get("schemeCode") or "").strip()
+        and not str(raw_sample.get("schemeName") or "").strip()
+    )
+
+
 def _numbering_scheme_identity(report, detail=None):
     source = detail if isinstance(detail, dict) else (report.detail or {})
     raw_sample = source.get("rawSample") or {}
-    scheme_code = str(raw_sample.get("schemeCode") or "").strip().upper()
+    explicit_none = _is_explicit_no_scheme(raw_sample)
+    scheme_code = "" if explicit_none else str(raw_sample.get("schemeCode") or "").strip().upper()
     center_prefix = str(raw_sample.get("centerPrefix") or "").strip().upper()
-    scheme_name = str(raw_sample.get("schemeName") or "").strip()
-    if not scheme_code:
+    scheme_name = "" if explicit_none else str(raw_sample.get("schemeName") or "").strip()
+    if not scheme_code and not explicit_none:
         for number in (report.sample_no, report.report_no):
             match = re.search(r"(?:^|-)\d{4}([A-Z0-9]+)-", str(number or "").upper())
             if match:
@@ -156,18 +170,27 @@ def _preserve_numbering_scheme(report, detail):
         error = lock_source_scheme(report, detail)
         if error:
             return error
+    original_raw = (report.detail or {}).get("rawSample")
+    original_explicit_none = _is_explicit_no_scheme(original_raw)
     original_code, original_center, original_name = _numbering_scheme_identity(report)
     requested_code, requested_center, _ = _numbering_scheme_identity(report, detail)
     if original_code and requested_code and requested_code != original_code:
         return f"报告编号已生成，检测方案编号类别已锁定为 {original_code}，不能改为 {requested_code}"
+    if original_explicit_none and requested_code:
+        return f"报告编号已生成，无方案登记不可改为检测方案 {requested_code}"
     raw_sample = dict(detail.get("rawSample") or {})
-    if original_code:
+    if original_explicit_none:
+        raw_sample["schemeMode"] = "none"
+        raw_sample["schemeCode"] = ""
+        raw_sample["schemeName"] = ""
+    elif original_code:
         raw_sample["schemeCode"] = original_code
+        raw_sample["schemeMode"] = "scheme"
     if not requested_center and original_center:
         raw_sample["centerPrefix"] = original_center
     elif requested_center:
         raw_sample["centerPrefix"] = requested_center
-    if original_name:
+    if original_name and not original_explicit_none:
         raw_sample["schemeName"] = original_name
     detail["rawSample"] = raw_sample
     return None
@@ -305,6 +328,8 @@ def _validate_sample_detail_dates(user, detail, entrust, *, require_send=False):
     canonical_financial_subprojects = lambda d, *a, **k: d
     try:
         normalized = canonical_detail(detail)
+        from .document_layouts import check_sample
+        check_sample(user, normalized)
         normalized = canonical_financial_subprojects(normalized, entrust)
         from ..production_dates import canonical_detail as canonical_production_dates
         normalized = canonical_production_dates(normalized)
@@ -459,10 +484,21 @@ def create():
     blocker = entrust_can_add_sample(ent)
     if blocker:
         return jsonify({"code": 1, "message": blocker, "data": None}), 200
+    detail = dict(body.get("detail") or {})
     report_category = (body.get("reportCategory") or "").strip()
     report_no = (body.get("reportNo") or "").strip()
     # 普通报告：前端只给前缀（检测中心-年方案编号，如 LAB-2026ASHP），后端按同前缀顺序自动分配序号（4 位补零）
     prefix = (body.get("reportNoPrefix") or "").strip()
+    if not report_no and not prefix and report_category in ("", "普通"):
+        from ..workflow_dates import business_today
+        raw = detail.get("rawSample") if isinstance(detail.get("rawSample"), dict) else {}
+        default_center = (
+            str(raw.get("centerPrefix") or "").strip().upper()
+            or os.environ.get("OPENLIMS_DEFAULT_CENTER_PREFIX", "LAB").strip().upper()
+            or "LAB"
+        )
+        raw_scheme = str(raw.get("schemeCode") or "").strip().upper()
+        prefix = f"{default_center}-{business_today().year}{raw_scheme or 'R'}"
     # 普通样品只接受后端分配的正式编号；客户端不能指定或复用旧号。
     auto_number = bool(prefix) and report_category in ("", "普通")
     if auto_number:
@@ -500,7 +536,6 @@ def create():
             return jsonify({"code": 1, "message": str(exc), "data": None}), 200
         if report_no != expected_no:
             return jsonify({"code": 1, "message": f"派生报告编号必须为 {expected_no}", "data": None}), 200
-    detail = dict(body.get("detail") or {})
     from ..sample_form_merge import normalize_judgment_entries
     try:
         normalize_judgment_entries(detail)
@@ -539,6 +574,12 @@ def create():
         detail.get("entrustSnapshot"), ent, select_contract=True,
     )
     detail = stamp_sample_registrar(detail, user)
+    if (detail.get("rawSample") or {}).get("layoutBinding"):
+        from .document_layouts import check_sample
+        try:
+            check_sample(user, detail, fresh=True)
+        except ValueError as exc:
+            return jsonify({"code": 1, "message": str(exc), "data": None}), 200
     if reg_state == "登记完成":
         detail, validation_error = _validate_sample_registration_completion(
             user,
@@ -577,13 +618,24 @@ def create():
         if not sample_no:
             return jsonify({"code": 1, "message": "原报告缺少样品编号，请先核对原样品", "data": None}), 200
     if not detail.get("sampleRegisteredAt"):
-        from datetime import date
-        detail["sampleRegisteredAt"] = date.today().isoformat()
+        from ..workflow_dates import business_today
+        detail["sampleRegisteredAt"] = business_today().isoformat()
+    raw_sample_after = detail.get("rawSample") if isinstance(detail.get("rawSample"), dict) else {}
+    resolved_department = (
+        body.get("department")
+        or (base.department if base else None)
+        or str(raw_sample_after.get("testDept") or "").strip()
+        or (user.department.name if user.department else "")
+    )
+    scheme_code_after = str(raw_sample_after.get("schemeCode") or "").strip()
     # Persist allocated identities, never the frontend's pre-save placeholder.
     detail["rawSample"] = {
-        **(detail.get("rawSample") or {}),
+        **raw_sample_after,
         "sampleNo": sample_no,
         "reportNo": report_no,
+        "testDept": str(raw_sample_after.get("testDept") or "").strip() or resolved_department,
+        "testRoom": str(raw_sample_after.get("testRoom") or "").strip() or resolved_department,
+        "schemeMode": "scheme" if scheme_code_after else "none",
     }
     # 把后端分配的真实样品编号回填进 detail（前端普通报告序号为自动占位）
     for sec in (detail.get("summary") or []):
@@ -600,7 +652,7 @@ def create():
         status="待合同评审",  # 委托/样品登记后先进入合同评审
         sign="主检已签",
         deadline=body.get("deadline") or "正常",
-        department=body.get("department") or (base.department if base else None) or (user.department.name if user.department else ""),
+        department=resolved_department,
         owner=body.get("owner") or user.name,
         detail=detail,
         sample_status="待合同评审",  # 合同评审通过后才变「待入库」，方可入库/出库
@@ -1388,21 +1440,11 @@ def lib_validate_sample():
         standard_item_ids=body.get("standardItemIds"),
         defer_accreditation=True,
     )
-    # ``project`` contains the selected capability parameter names after a
-    # standard capability is chosen (for example, "采光面积"). Department
-    # project authorization belongs to the scheme, not to those parameters.
-    scheme_code = str(body.get("schemeCode") or "").strip()
-    project_error = (
-        validate_project_department(
-            g.current_user,
-            body.get("department") or "",
-        )
-        if scheme_code
-        else validate_project_selection(
-            g.current_user,
-            body.get("project") or "",
-            body.get("department") or "",
-        )
+    # ``project`` contains the selected parameter names. In schemeless OSS mode,
+    # validate the department instead of forcing an exact match in the project master.
+    project_error = validate_project_department(
+        g.current_user,
+        body.get("department") or "",
     )
     if project_error:
         result["errors"] = list(dict.fromkeys([*result.get("errors", []), project_error]))
@@ -1698,27 +1740,8 @@ def _sample_configuration(
         errors.append("未选择检测依据")
         standard_results.append({"valid": False, "reason": "未选择检测依据"})
     else:
-        from ..standard_control import selected_controlled_standards, standard_scope_failures
-        resolved = selected_controlled_standards(standards, standard_item_ids, department)
-        for standard_row, standard_result in resolved:
-            standard_code = standard_result["code"]
-            if standard_row:
-                standard_rows.append(standard_row)
-            standard_results.append({"code": standard_code, **standard_result})
-            marks = [mark for mark, enabled in [('CMA', required_cma), ('CNAS', required_cnas)] if enabled]
-            stamp_errors = [standard_code + '：' + failure['message'] for failure in standard_scope_failures(standard_result, marks)]
-            if defer_accreditation:
-                accreditation_errors = [
-                    message for message in stamp_errors
-                    if "CMA" in message or "CNAS" in message or "一单一库" in message
-                ]
-                warnings.extend(
-                    f"{message}；已转为合同评审、报告审核和批准节点逐项确认"
-                    for message in accreditation_errors
-                )
-                errors.extend(message for message in stamp_errors if message not in accreditation_errors)
-            else:
-                errors.extend(stamp_errors)
+        for standard_code in standards:
+            standard_results.append({"code": standard_code, "valid": True, "mode": "oss_passthrough"})
     if standard_rows and not required_cma and not required_cnas:
         warnings.append("当前委托未要求 CMA/CNAS，仍已按受控标准有效性完成检查")
     return {
@@ -1790,95 +1813,29 @@ def _validate_sample_registration_completion(user, detail, entrust, *, project="
         or ""
     ).strip()
     scheme_code = str(raw_sample.get("schemeCode") or "").strip()
+    raw_sample["schemeMode"] = "scheme" if scheme_code else "none"
     report_category = str(raw_sample.get("reportCategory") or normalized.get("reportCategory") or "普通").strip()
     center_prefix = str(raw_sample.get("centerPrefix") or "").strip()
+    if report_category == "普通" and not center_prefix:
+        center_prefix = os.environ.get("OPENLIMS_DEFAULT_CENTER_PREFIX", "LAB").strip().upper() or "LAB"
+        raw_sample["centerPrefix"] = center_prefix
     base_report_no = str(raw_sample.get("baseReportNo") or normalized.get("derivedFrom") or "").strip()
 
     required = [
-        (scheme_code, "检测方案"),
         (project_value, "检测项目"),
         (department_value, "检测部门/检测室"),
-        (location_value or raw_sample.get("capabilityEntryIds"), "检测地点完整地址"),
         (standard_value, "检测依据"),
-        (judge_value, "判定标准"),
     ]
-    if report_category == "普通":
-        required.append((center_prefix, "报告标题/检测中心"))
-    else:
+    if report_category != "普通":
         required.append((base_report_no, "原报告"))
     missing = [label for value, label in required if not value or value == "—"]
     if missing:
         return None, "完成登记缺少必填项：" + "、".join(missing)
     # Capability item names are report parameters and do not have to equal the
     # department project master name. The scheme code is the project identity.
-    project_error = (
-        validate_project_department(
-            user,
-            department_value or department,
-        )
-        if scheme_code
-        else validate_project_selection(
-            user,
-            project_list
-            if isinstance(project_list, list) and project_list
-            else project_value,
-            department_value or department,
-        )
-    )
-    if project_error:
-        return None, project_error
-    unauthorized = [
-        code for code in standard_values
-        if not standard_is_authorized(user, code, department_value or department)
-    ]
-    if unauthorized:
-        return None, "以下检测依据未授权给当前账号：" + "、".join(unauthorized)
-
-    capability_ids = []
-    for value in raw_sample.get("capabilityEntryIds") or []:
-        try:
-            capability_ids.append(int(value))
-        except (TypeError, ValueError):
-            return None, f"能力项目编号「{value}」无效"
-    entries = CapabilityEntry.query.filter(CapabilityEntry.id.in_(capability_ids)).all() if capability_ids else []
-    if len(entries) != len(set(capability_ids)):
-        return None, "所选能力项目已不存在，请根据检测依据重新选择"
-    from ..standard_control import selected_controlled_standards, capability_matches_standard
-    selected_records = selected_controlled_standards(standard_values, raw_sample.get('standardItemIds'), department_value or department)
-    if any(item is None for item, _ in selected_records):
-        return None, "检测依据无法唯一确认，请重新选择对应的标准记录"
-    selected_items = [item for item, _ in selected_records]
-    if any(item.to_row()['status'] != '现行' for item in selected_items):
-        return None, '所选标准当前不可用，请重新选择标准'
-    denied = set() if user_has_org_wide_scope(user) else denied_standard_item_ids(user)
-    if any(item.id in denied or not standard_matches_department(item, department_value or department)
-           for item in selected_items):
-        return None, "所选标准未授权给检测部门，请重新选择标准"
-    if any(not any(capability_matches_standard(entry, item) for item in selected_items) for entry in entries):
-        return None, "所选参数不属于选中的标准记录，请重新选择参数"
-    raw_sample['standardItemIds'] = [item.id for item in selected_items]
-    if raw_sample.get("locationWorkflowVersion") == 1 or entries:
-        from ..applications.quality_resources.testing_locations import resolve_testing_location
-        by_id = {entry.id: entry for entry in entries}
-        ordered_entries = [by_id[i] for i in dict.fromkeys(capability_ids)]
-        try:
-            resolved = resolve_testing_location(
-                {"isOnsiteTesting": False, **raw_sample}, ordered_entries, department_value or department,
-                None, None,
-                selected_standards=selected_items,
-            )
-        except ValueError as exc:
-            return None, str(exc)
-        raw_sample.update(resolved)
-        location_value = resolved["testLocation"]
-    elif entries:
-        location_site = _capability_site_for_full_address(location_value)
-        if location_site:
-            mismatched_site_entries = [entry for entry in entries if entry.site and entry.site != location_site]
-            if mismatched_site_entries:
-                return None, "检测地点与所选标准认可场所不一致"
-            expected_sites = "、".join(sorted({entry.site for entry in mismatched_site_entries}))
-            return None, f"检测地点与所选标准能力场所不一致：能力场所为「{expected_sites}」"
+    dept_error = validate_project_department(user, department_value or department)
+    if dept_error:
+        return None, dept_error
 
     config_check = _sample_configuration(
         standard_values,
@@ -1936,21 +1893,6 @@ def contract_review(report_no):
         missing = [name for key, name in CR_ITEMS if not items.get(key)]
         if missing:
             return jsonify({"code": 1, "message": f"以下评审项未确认：{'、'.join(missing)}，不予通过", "data": None}), 200
-        missing_seals = []
-        if required_cma and not cma:
-            missing_seals.append("CMA")
-        if required_cnas and not cnas:
-            missing_seals.append("CNAS")
-        if missing_seals:
-            return jsonify({
-                "code": 1,
-                "message": f"委托要求 {' + '.join(missing_seals)}，必须逐项确认且授权校验通过后方可评审通过",
-                "data": {
-                    "sealRequirement": seal_requirement,
-                    "requiredCma": required_cma,
-                    "requiredCnas": required_cnas,
-                },
-            }), 200
         from ..compliance import validate_and_record_acknowledgement
 
         try:
@@ -1960,8 +1902,6 @@ def contract_review(report_no):
         detail = dict(r.detail or {})
         from ..report_standard_selection import standards_for_authorization
         standard = "；".join(standards_for_authorization(detail))
-        # 合规确认可能依法移除了无能力依据的标识；后续校验必须使用最终标识，
-        # 原委托要求仍保存在 complianceResolution.requestedSealOriginal 中。
         effective_seals = _report_seal_requirement(detail)
         validation = _sample_configuration(
             standard,
@@ -1977,12 +1917,6 @@ def contract_review(report_no):
                 or standard
             ),
         )
-        if not validation["ready"]:
-            return jsonify({
-                "code": 1,
-                "message": f"盖章授权校验未通过：{'；'.join(validation['errors'])}",
-                "data": validation,
-            }), 200
         from datetime import UTC, datetime
 
         detail["contractReview"] = {
@@ -2615,9 +2549,12 @@ def report_equipment_options(report_no):
     except (ValueError, TypeError):
         return jsonify(code=1, message="试验区间格式无效", data=None), 200
     # The picker needs technical/display fields, not purchase prices or ledger attachments.
+    from ..compliance import compliance_service_enabled
+    enforce_cal = compliance_service_enabled()
+
     def option(row):
         value = row.to_row(full=True)
-        value["eligibility"] = evaluate_intervals(row, intervals, selecting=True)
+        value["eligibility"] = evaluate_intervals(row, intervals, selecting=True, enforce_calibration=enforce_cal)
         for key in ("buyDate", "buyPrice", "useRecord", "manual", "acceptDoc"):
             value.pop(key, None)
         return value
@@ -2666,16 +2603,6 @@ def update_testinfo(report_no):
         }), 200
     standard_values = sample_standards or requested_standards
     standard = "；".join(standard_values)
-    unauthorized = [
-        code for code in standard_values
-        if validate_for_completion and not standard_is_authorized(user, code, r.department or "")
-    ]
-    if unauthorized:
-        return jsonify({
-            "code": 403,
-            "message": "以下检测标准未授权给当前账号：" + "、".join(unauthorized),
-            "data": None,
-        }), 200
     explicit_intervals = bool(body.get("testIntervals"))
     raw_intervals = body.get("testIntervals") or []
     if not explicit_intervals:
@@ -2719,17 +2646,6 @@ def update_testinfo(report_no):
                        data=None), 200
     interval_start = parse_date(test_start)
     interval_end = parse_date(test_end)
-    invalid_equipment = []
-    for equipment in equipment_rows:
-        from ..equipment_eligibility import evaluate_intervals
-        verdict = evaluate_intervals(equipment, intervals)
-        reason = verdict['message'] if verdict['level'] == 'block' else ''
-        if reason:
-            invalid_equipment.append(f"{equipment.archive_no} {equipment.name}（{reason}）")
-    if invalid_equipment and (validate_for_completion or (intervals and all(
-        part.get("start") and part.get("end") for part in intervals
-    ))):
-        return jsonify({"code": 1, "message": "以下设备不覆盖全部试验区间：" + "、".join(invalid_equipment), "data": None}), 200
     refresh_references = r.status in ("检测录入中", "退回待重传", "检测更改中")
     equipment_display = body.get("equipmentDisplay") or {}
     if refresh_references:
@@ -2749,6 +2665,8 @@ def update_testinfo(report_no):
         "planCalDate": row.plan_cal_date or "",
         "calUnit": row.cal_unit or "",
         "period": row.period or "",
+        "status": row.effective_status() if hasattr(row, "effective_status") else "可用",
+        "longTerm": bool(row.is_long_term()) if hasattr(row, "is_long_term") else False,
         "lastCalDate": row.actual_cal_date or row.last_cal_date or "",
         "validUntil": row.valid_until or row.plan_cal_date or "",
     } for row in equipment_rows]
@@ -3135,7 +3053,7 @@ def complete_testinfo(report_no):
     if not check_input.get("validatedForCompletion"):
         return jsonify({
             "code": 1,
-            "message": "请点击“保存并完成检测”，完成必填项及三库校验后再提交",
+            "message": "请点击“保存并完成检测”，完成必填项校验后再提交",
             "data": None,
         }), 200
     missing = [name for name, key in (

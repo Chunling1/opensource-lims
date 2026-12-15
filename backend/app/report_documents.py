@@ -47,17 +47,17 @@ from .models import (
     User,
 )
 
-NCSA_PROFILE = {
+CENTERB_PROFILE = {
     "code": "LAB-2026JF",
     "name": "示例专业检验报告",
-    "report_no_pattern": r"^LAB-\d{4}JF-\d+$",
-    "center_prefix": "NCSA",
+    "report_no_pattern": r"^(?:CENTERB|LAB)-\d{4}JF-\d+$",
+    "center_prefix": "CENTERB",
     "report_type": "检验报告",
     "composition": ["report_home", "result_table", "sample_photos"],
     "required_fields": ["sampleNo", "productName", "client", "testBasis", "testItems", "resultGroups"],
     "requires_version": True,
 }
-NCSA_TEMPLATE_RELEASE = "LAB-2026JF-v2-trademark-dates-cn-20261014"
+CENTERB_TEMPLATE_RELEASE = "LAB-2026JF-v2-trademark-dates-cn-20261014"
 
 FALLBACK_PROFILE = {
     "code": "STANDARD-COVER-HOME",
@@ -73,7 +73,7 @@ FALLBACK_PROFILE = {
 
 def seed_default_profiles():
     """幂等写入系统内置模板配置，不覆盖管理员后续调整。"""
-    for item in (NCSA_PROFILE, FALLBACK_PROFILE):
+    for item in (CENTERB_PROFILE, FALLBACK_PROFILE):
         if ReportTemplateProfile.query.filter_by(code=item["code"]).first():
             continue
         db.session.add(ReportTemplateProfile(**item))
@@ -342,9 +342,9 @@ def source_snapshot(report, content=None, profile=None, output_kind="official", 
     if uses_original_package:
         template = (docparser_field_only.template_snapshot(report) if verify_template
                     else docparser_field_only.template_snapshot(report, verify_package=False))
-    elif profile and profile.code == NCSA_PROFILE["code"]:
+    elif profile and profile.code == CENTERB_PROFILE["code"]:
         template = {
-            "release": NCSA_TEMPLATE_RELEASE,
+            "release": CENTERB_TEMPLATE_RELEASE,
             "effectiveDate": "2026-07-09",
             "files": [],
         }
@@ -444,7 +444,7 @@ def document_preflight(report, output_kind="official", *, render_template=True):
             missing.append('填写完成的报告正文模板')
         elif not has_body and not no_supplement:
             warnings.append('尚未上传填写完成的报告正文模板')
-    if profile and profile.code == NCSA_PROFILE["code"] and not content.get("photos"):
+    if profile and profile.code == CENTERB_PROFILE["code"] and not content.get("photos"):
         warnings.append("样品照片尚未关联，照片页将显示待上传占位")
     if not values["signatures"].get("审核") or not values["signatures"].get("批准"):
         warnings.append("审核/批准签名将随流程完成后写入新版本")
@@ -775,7 +775,7 @@ def _add_photos_page(doc, report, content):
         _set_run_font(run, size=8)
 
 
-def build_ncsa_document(report, content):
+def build_center_b_document(report, content):
     values = report_values(report)
     doc = Document()
     _configure_document(doc, values)
@@ -791,12 +791,12 @@ def build_document(report, content, profile, output_kind="official"):
     from . import docparser_field_only
     if docparser_field_only.applies_to(report):
         blob, _audit = docparser_field_only.render_preview(report)
-    elif profile and profile.code == NCSA_PROFILE["code"]:
-        blob = build_ncsa_document(report, content)
+    elif profile and profile.code == CENTERB_PROFILE["code"]:
+        blob = build_center_b_document(report, content)
     else:
         blob = build_cover_from_template(report)
         if not blob:
-            blob = build_ncsa_document(report, content)
+            blob = build_center_b_document(report, content)
         elif content.get("resultGroups"):
             doc = Document(BytesIO(blob))
             _add_results_page(doc, content)
@@ -955,7 +955,7 @@ def _generated_front_matter_pdf(report, profile):
     Uploaded report pages are the authoritative body.  Rendering the complete
     system document as the prefix duplicates its generated result page.
     """
-    if _profile_code(profile) == NCSA_PROFILE["code"]:
+    if _profile_code(profile) == CENTERB_PROFILE["code"]:
         content = content_dict(report)
         return _first_pdf_pages(docx_to_pdf(build_document(report, content, profile)), 1)
 
@@ -1061,7 +1061,7 @@ def _compose_complete_report_pdf(report):
         pdf_blob = merge_pdf_bytes([pdf_blob, *page_pdfs, *selected_pdfs])
         return add_top_right_page_numbers(
             pdf_blob,
-            skip_first_page=_profile_code(profile) != NCSA_PROFILE["code"],
+            skip_first_page=_profile_code(profile) != CENTERB_PROFILE["code"],
             report_no=report.report_no,
         ), warnings
 
@@ -1075,7 +1075,7 @@ def _compose_complete_report_pdf(report):
         pdf_blob = merge_pdf_bytes([pdf_blob, *selected_pdfs])
     return add_top_right_page_numbers(
         pdf_blob,
-        skip_first_page=_profile_code(profile) != NCSA_PROFILE["code"],
+        skip_first_page=_profile_code(profile) != CENTERB_PROFILE["code"],
         report_no=report.report_no,
     ), warnings
 
