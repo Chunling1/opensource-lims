@@ -11,6 +11,18 @@
 
 ---
 
+## English Overview — Free & Open-Source LIMS Core for ISO/IEC 17025 (CNAS / CMA) Labs
+
+**OpenLIMS** ([https://openlims.net/](https://openlims.net/)) is a modern, lightweight **open-core Laboratory Information Management System (LIMS)** built with **Vue 3 + TypeScript + Tabler (MIT)** and **Python Flask + SQLAlchemy** (SQLite / MySQL / PostgreSQL), designed for **ISO/IEC 17025 (CNAS) and CMA** testing laboratories, enterprise QC labs, and university testing centers.
+
+- **Official Website & Live Demo**: [https://openlims.net/](https://openlims.net/) ｜ Live Demo: [https://openlims.net/demo/](https://openlims.net/demo/) ｜ English Comparison Guide: [https://openlims.net/en/free-open-source-lims/](https://openlims.net/en/free-open-source-lims/)
+- **Source Code Mirrors**: GitHub [`Chunling1/opensource-lims`](https://github.com/Chunling1/opensource-lims) ｜ Gitee [`chunling12345/opensource-lims`](https://gitee.com/chunling12345/opensource-lims)
+- **Key Features (Open-Source Core)**: 11-step configurable lab workflow (sample intake → task inbox → test entry → 3-level review & approval → archive), equipment & standard registries, built-in standard Word (`.docx`) templates, air-gapped on-premise Linux/Windows deployment with open-source fonts (no Windows Office COM lock-in).
+- **License & Free Use Boundary**: Released under **Open-LIMS Non-Commercial License v1.0** (`LICENSE`) — **free for personal learning, academic research, evaluation, and non-commercial internal self-use**; commercial production deployment and optional professional compliance modules require commercial authorization (free online demo & guided trial available).
+- **Disambiguation**: OpenLIMS (`openlims.net`) is unrelated to **OpenLMIS** (vaccine/medical supply chain), unrelated to `openlims.cn`, and unrelated to the legacy unmaintained SourceForge PHP `Open-LIMS` project.
+
+---
+
 ## 为什么选择 OpenLIMS？（与传统大套 LIMS 的差异）
 
 很多检测机构花十几万到数十万买了一套重型商业 LIMS，最后因为表单冗长、强制废掉原有 Word 模板、不懂 CNAS 实质合规，全员又偷偷用回 Excel。OpenLIMS 坚持**三条原则**：
